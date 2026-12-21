@@ -1,0 +1,150 @@
+# Agent Instructions
+
+## Product context
+
+Loknibo is a Bangladesh-first hyperlocal marketplace for services and work. It supports seekers and
+providers through one account, with initial mode selection during onboarding. The accepted product
+SRS and backend API contract are the sources of truth. Neither is present in this repository yet, so
+do not invent endpoints, permissions, state transitions, or product rules.
+
+The initial scope covers worker discovery, one-time and recurring jobs, applications, proposals,
+hiring, post-acceptance messaging, profiles, service areas, availability, reviews, saved workers,
+notifications, and location-aware search. A new implementation must remain compatible with later
+mode switching.
+
+## Architecture
+
+- Keep routes focused on URL mapping, page composition, and route-level loading.
+- Put domain behavior in `src/features/<domain>`.
+- Keep shared visual primitives in `src/components/ui`, shared composition in
+  `src/components/common`, and page chrome in `src/components/layout`.
+- Put API communication in `src/services`.
+- Put typed shared infrastructure in `src/lib`.
+- Put application-wide types in `src/types` and pure helpers in `src/utils`.
+- Use TanStack Query for server state. Do not duplicate fetched records in local React state.
+- Do not add global state libraries without a concrete requirement.
+- Create feature folders only when they contain actual code.
+
+## TanStack Start routing
+
+- Use file-based routes under `src/routes` exclusively.
+- Keep `__root.tsx` as the document shell and top-level providers.
+- Use nested folders and pathless layouts to separate public, auth, onboarding, authenticated
+  seeker/provider, and shared account experiences.
+- Use `$param` for dynamic path segments.
+- Generate the route tree with `pnpm generate-routes`; never edit `src/routeTree.gen.ts`.
+- Use loaders and server functions for trusted server-side work.
+- Protect authenticated and authorized routes on the trusted server/backend boundary. A client
+  redirect alone is not authorization.
+- Never place backend decisions solely in route UI or assume a cookie's presence proves identity.
+
+## Rendering, API, and authentication boundaries
+
+- Keep browser-only APIs outside server execution paths.
+- Use only variables prefixed with `VITE_` from browser code. Keep secrets in server-only variables.
+- Validate inputs and responses with Zod.
+- Use `src/services/api-client.ts` for backend requests and normalize API errors there.
+- Cancel obsolete requests with `AbortSignal` where applicable.
+- Use the API's OpenAPI specification or agreed contract. If it is absent, isolate an unimplemented
+  boundary and document the gap; do not fabricate endpoints.
+- Authentication is replaceable. Integrate Google, email/password, verification, onboarding,
+  session handling, and authorization only against an approved backend contract.
+- Never store passwords or sensitive tokens in local storage or SSR payloads.
+- Users must be able to use seeker and provider capabilities through one account.
+
+## UI and shadcn/Base UI
+
+- The generated project uses `base-nova`, Base UI, Tailwind CSS 4, and Lucide icons.
+- Confirm project state with `pnpm dlx shadcn@4.24.1 info`.
+- Check `pnpm dlx shadcn@4.24.1 docs <component>` before using unfamiliar component APIs.
+- Add components with the pinned CLI, then inspect and test generated files.
+- Keep wrappers in `src/components/ui`.
+- Extend existing wrappers before importing Base UI primitives into pages.
+- Do not mix Base UI and Radix composition props. Use Base UI's `render` API where applicable.
+- Use semantic color tokens, consistent radii, responsive mobile-first layouts, visible focus
+  states, and keyboard-accessible interactions.
+- Do not infer the unavailable Palette 01 or logo direction beyond the current neutral foundation.
+  Replace the temporary letter mark only when approved assets exist.
+
+## Environments
+
+Only development and production are permanent environments. Do not add staging, QA, or preview
+environment modes.
+
+- Commit only `.env.example`.
+- Keep `.env.development.local` and `.env.production.local` ignored and secret-free.
+- Validate environments with `pnpm check:env:dev` and `pnpm check:env:prod`.
+- Fail clearly when required variables are invalid or absent.
+- `start:prod` currently exits because no provider adapter is selected. Do not replace it with a
+  generic SPA preview or an unreviewed custom server. Add an official provider adapter first.
+
+## Formatting and linting
+
+Biome is the only formatter and linter. Do not add ESLint or Prettier.
+
+Use:
+
+```bash
+pnpm format
+pnpm format:check
+pnpm lint
+pnpm lint:fix
+pnpm check
+pnpm check:fix
+pnpm typecheck
+```
+
+Formatting requires two-space indentation, double quotes, semicolons, trailing commas, LF endings,
+and a 100-character line width. Biome import groups must remain:
+
+1. Node.js built-ins
+2. React and React ecosystem packages
+3. Other third-party packages
+4. `@/` aliases
+5. Parent-relative imports
+6. Same-directory imports
+7. Styles
+
+Keep a blank line between those groups. Add an import fixture when changing import organization and
+verify `biome check --write` produces the expected grouping.
+
+## Testing
+
+- Add focused Vitest tests for domain logic, API boundaries, and route authorization.
+- Add React Testing Library component tests for meaningful interaction and accessibility behavior.
+- Add Playwright coverage for critical public and authenticated marketplace paths.
+- Do not claim a check passed unless it was run successfully.
+- Run the smallest relevant test set while editing, then run `pnpm check`, `pnpm test`, browser tests,
+  and the affected build before committing.
+- Install Playwright Chromium locally with `pnpm exec playwright install chromium`.
+
+## Security and privacy
+
+- Never commit secrets, generated credentials, real user data, or private API details.
+- Treat all external and API data as untrusted.
+- Apply authentication and authorization at trusted boundaries.
+- Keep personal, location, contact, job, and messaging data out of logs and analytics.
+- Validate external inputs and outputs.
+- Preserve secure cookie, CSRF, cancellation, and SSR payload behavior when wiring the backend.
+- Keep dependencies pinned and use the committed lockfile for reproducible installs.
+
+## Coding standards
+
+- Prefer explicit, readable TypeScript over casts or unnecessary abstractions.
+- Keep functions and route components narrow.
+- Use existing helpers and components before introducing new dependencies.
+- Use `unknown` with narrowing at external boundaries.
+- Do not silently swallow errors or return success-shaped fallbacks.
+- Match existing naming and formatting.
+- Use descriptive names for user-visible and domain symbols.
+- Avoid comments that restate code; comment only non-obvious security, authorization, or operational
+  behavior.
+
+## Git
+
+- Commit regularly after meaningful, working units.
+- Make small, descriptive commits and run relevant checks first.
+- Never commit secrets, local environment files, generated credentials, or unrelated changes.
+- Never add a `Co-authored-by:` trailer, co-author line, or automatic co-author attribution.
+- Do not rewrite shared history or force-push unless explicitly instructed.
+- Do not push unless explicitly requested.
