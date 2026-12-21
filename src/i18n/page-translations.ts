@@ -1,0 +1,64 @@
+export const pageTranslationKeys = {
+  account: {
+    title: "profile:account.title",
+    description: "profile:account.description",
+  },
+  home: {
+    title: "home:meta.title",
+    description: "home:meta.description",
+  },
+  jobDetails: {
+    title: "jobs:jobDetails.title",
+    description: "jobs:jobDetails.description",
+  },
+  jobs: {
+    title: "jobs:jobs.title",
+    description: "jobs:jobs.description",
+  },
+  login: {
+    title: "auth:login.title",
+    description: "auth:login.description",
+  },
+  onboarding: {
+    title: "auth:onboarding.title",
+    description: "auth:onboarding.description",
+  },
+  privacy: {
+    title: "legal:privacy.title",
+    description: "legal:privacy.description",
+  },
+  profile: {
+    title: "profile:profile.title",
+    description: "profile:profile.description",
+  },
+  provider: {
+    title: "profile:provider.title",
+    description: "profile:provider.description",
+  },
+  register: {
+    title: "auth:register.title",
+    description: "auth:register.description",
+  },
+  seeker: {
+    title: "profile:seeker.title",
+    description: "profile:seeker.description",
+  },
+  settings: {
+    title: "settings:title",
+    description: "settings:description",
+  },
+  terms: {
+    title: "legal:terms.title",
+    description: "legal:terms.description",
+  },
+  workers: {
+    title: "jobs:workers.title",
+    description: "jobs:workers.description",
+  },
+  workspace: {
+    title: "profile:workspace.title",
+    description: "profile:workspace.description",
+  },
+} as const;
+
+export type PageTranslationKey = keyof typeof pageTranslationKeys;

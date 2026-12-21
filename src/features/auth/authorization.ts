@@ -1,5 +1,8 @@
 import { redirect } from "@tanstack/react-router";
 
+import { getLocalizedPath } from "@/i18n/locale-utils";
+import type { Locale } from "@/i18n/locales";
+
 export type AccountMode = "seeker" | "provider";
 
 export type AuthSession = Readonly<{
@@ -14,11 +17,13 @@ export function isAuthenticated(session: AuthSession | null): session is AuthSes
   return session !== null;
 }
 
-export function requireAuthenticatedSession(session: AuthSession | null): AuthSession {
+export function requireAuthenticatedSession(
+  session: AuthSession | null,
+  locale: Locale = "en",
+): AuthSession {
   if (!isAuthenticated(session)) {
     throw redirect({
-      to: "/auth/login",
-      search: { reason: "authentication-required" },
+      href: getLocalizedPath("/login?reason=authentication-required", locale),
     });
   }
 

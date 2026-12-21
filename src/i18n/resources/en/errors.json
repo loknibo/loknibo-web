@@ -1,0 +1,6 @@
+{
+  "unknown": "Something went wrong. Please try again.",
+  "network": "The service is unavailable. Check your connection and try again.",
+  "unauthorized": "Sign in to continue.",
+  "forbidden": "You do not have permission to view this content."
+}

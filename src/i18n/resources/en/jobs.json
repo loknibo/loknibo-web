@@ -1,0 +1,17 @@
+{
+  "workers": {
+    "title": "Find local workers",
+    "description": "Location-aware worker discovery will appear here when the backend API contract is connected.",
+    "metaTitle": "Find workers | Loknibo"
+  },
+  "jobs": {
+    "title": "Find local jobs",
+    "description": "Nearby one-time and recurring jobs will appear here after the jobs API is connected.",
+    "metaTitle": "Find jobs | Loknibo"
+  },
+  "jobDetails": {
+    "title": "Job {{jobId}}",
+    "description": "Job details will appear here after the jobs API contract is connected.",
+    "metaTitle": "Job {{jobId}} | Loknibo"
+  }
+}

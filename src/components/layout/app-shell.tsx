@@ -1,5 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 
+import { LanguageSwitcher } from "@/components/common/language-switcher";
+import { LocalizedLink } from "@/components/common/localized-link";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -8,47 +10,50 @@ type AppShellProps = {
 };
 
 export function AppShell({ children }: AppShellProps) {
+  const { t } = useTranslation(["common", "navigation"]);
+
   return (
     <div className="min-h-svh bg-background text-foreground">
       <a className="skip-link" href="#main-content">
-        Skip to content
+        {t("common:skipToContent")}
       </a>
       <header className="border-b border-border/80 bg-background/95">
         <div className="site-container flex min-h-16 items-center justify-between gap-6">
-          <Link className="flex items-center gap-2 font-semibold tracking-tight" to="/">
+          <LocalizedLink className="flex items-center gap-2 font-semibold tracking-tight" to="/">
             <span
               aria-hidden="true"
               className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"
             >
               L
             </span>
-            <span>Loknibo</span>
-          </Link>
-          <nav aria-label="Primary navigation" className="flex items-center gap-2">
-            <Link className="nav-link hidden sm:inline-flex" to="/workers">
-              Find workers
-            </Link>
-            <Link className="nav-link hidden sm:inline-flex" to="/jobs">
-              Find jobs
-            </Link>
+            <span>{t("common:brand")}</span>
+          </LocalizedLink>
+          <nav aria-label={t("navigation:primary")} className="flex items-center gap-2">
+            <LocalizedLink className="nav-link hidden sm:inline-flex" to="/workers">
+              {t("navigation:workers")}
+            </LocalizedLink>
+            <LocalizedLink className="nav-link hidden sm:inline-flex" to="/jobs">
+              {t("navigation:jobs")}
+            </LocalizedLink>
+            <LanguageSwitcher />
             <ThemeToggle />
-            <Link className={buttonVariants({ size: "sm" })} to="/auth/login">
-              Sign in
-            </Link>
+            <LocalizedLink className={buttonVariants({ size: "sm" })} to="/login">
+              {t("navigation:signIn")}
+            </LocalizedLink>
           </nav>
         </div>
       </header>
       <main id="main-content">{children}</main>
       <footer className="border-t border-border/80">
         <div className="site-container flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">Local services and work, closer to home.</p>
-          <nav aria-label="Legal navigation" className="flex gap-5 text-sm">
-            <Link className="nav-link" to="/legal/privacy">
-              Privacy
-            </Link>
-            <Link className="nav-link" to="/legal/terms">
-              Terms
-            </Link>
+          <p className="text-sm text-muted-foreground">{t("common:siteTagline")}</p>
+          <nav aria-label={t("navigation:legal")} className="flex gap-5 text-sm">
+            <LocalizedLink className="nav-link" to="/legal/privacy">
+              {t("navigation:privacy")}
+            </LocalizedLink>
+            <LocalizedLink className="nav-link" to="/legal/terms">
+              {t("navigation:terms")}
+            </LocalizedLink>
           </nav>
         </div>
       </footer>

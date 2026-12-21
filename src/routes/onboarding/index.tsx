@@ -1,17 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { OnboardingPage } from "@/features/auth/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/onboarding/")({
   component: OnboardingPage,
-  head: () => ({ meta: [{ title: "Set up your account | Loknibo" }] }),
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "onboarding",
+      pathname: match.pathname,
+    }),
 });
-
-function OnboardingPage() {
-  return (
-    <PagePlaceholder
-      description="Choose your initial mode, set your location, and add your phone number after signing in."
-      title="Set up your account"
-    />
-  );
-}

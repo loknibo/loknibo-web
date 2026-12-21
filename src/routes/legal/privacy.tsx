@@ -1,17 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { PrivacyPage } from "@/features/legal/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/legal/privacy")({
   component: PrivacyPage,
-  head: () => ({ meta: [{ title: "Privacy | Loknibo" }] }),
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "privacy",
+      pathname: match.pathname,
+    }),
 });
-
-function PrivacyPage() {
-  return (
-    <PagePlaceholder
-      description="The final privacy notice will be published before production launch."
-      title="Privacy"
-    />
-  );
-}

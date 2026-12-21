@@ -1,55 +1,75 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
+import { I18nextProvider, useTranslation } from "react-i18next";
+
+import { getLocaleFromPathname } from "@/i18n/locale-utils";
+import { localeConfig } from "@/i18n/locales";
 import type { RouterContext } from "@/lib/router-context";
 
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+  beforeLoad: async ({ context, location }) => {
+    const locale = getLocaleFromPathname(location.pathname);
+    await context.i18n.changeLanguage(locale);
+
+    return { locale };
+  },
   component: RootComponent,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      {
-        name: "description",
-        content:
-          "Find local service professionals, post work, and manage jobs across Bangladesh with Loknibo.",
-      },
-      { title: "Loknibo | Local services and work" },
-      { property: "og:title", content: "Loknibo | Local services and work" },
-      {
-        property: "og:description",
-        content: "A Bangladesh-first marketplace for trusted local services and work.",
-      },
       { property: "og:type", content: "website" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),
-  notFoundComponent: () => (
-    <main className="site-container py-16">
-      <h1 className="text-3xl font-semibold">Page not found</h1>
-      <p className="mt-3 text-muted-foreground">Check the address and try again.</p>
-    </main>
-  ),
+  notFoundComponent: NotFoundPage,
   shellComponent: RootDocument,
 });
 
-function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+function NotFoundPage() {
+  const { t } = useTranslation("common");
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <Outlet />
-    </QueryClientProvider>
+    <main className="site-container py-16">
+      <h1 className="text-3xl font-semibold">{t("notFoundTitle")}</h1>
+      <p className="mt-3 text-muted-foreground">{t("notFoundDescription")}</p>
+    </main>
+  );
+}
+
+function RootComponent() {
+  const { i18n, queryClient } = Route.useRouteContext();
+
+  return (
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+      </QueryClientProvider>
+    </I18nextProvider>
   );
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const locale = getLocaleFromPathname(pathname);
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      dir={localeConfig[locale].direction}
+      lang={localeConfig[locale].documentLanguage}
+      suppressHydrationWarning
+    >
       <head>
         <meta content="light dark" name="color-scheme" />
         <script>{`(function(){try{var t=localStorage.getItem("loknibo-theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)}})();`}</script>

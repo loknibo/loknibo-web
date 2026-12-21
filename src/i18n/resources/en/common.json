@@ -1,0 +1,22 @@
+{
+  "brand": "Loknibo",
+  "skipToContent": "Skip to content",
+  "language": "Language",
+  "loading": "Loading...",
+  "save": "Save",
+  "cancel": "Cancel",
+  "continue": "Continue",
+  "search": "Search",
+  "notFoundTitle": "Page not found",
+  "notFoundDescription": "Check the address and try again.",
+  "siteTagline": "Local services and work, closer to home.",
+  "theme": {
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
+  },
+  "locale": {
+    "en": "English",
+    "bn": "বাংলা",
+    "switch": "Switch language"
+  }
+}

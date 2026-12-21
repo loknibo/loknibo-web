@@ -1,0 +1,22 @@
+{
+  "account": {
+    "title": "Account",
+    "description": "Shared account details and current mode live here for every authenticated user."
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Your public profile and service details will be managed here."
+  },
+  "workspace": {
+    "title": "Your Loknibo workspace",
+    "description": "Switch between finding help and providing services with the same account."
+  },
+  "seeker": {
+    "title": "Service seeker workspace",
+    "description": "Manage saved workers, posted jobs, applications, and active hires from here."
+  },
+  "provider": {
+    "title": "Service provider workspace",
+    "description": "Manage availability, service areas, proposals, jobs, and reviews from here."
+  }
+}

@@ -82,6 +82,16 @@
   },
   "overrides": [
     {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "security": {
+            "noSecrets": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["scripts/**"],
       "linter": {
         "rules": {

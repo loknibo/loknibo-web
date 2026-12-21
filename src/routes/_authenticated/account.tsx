@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { AccountPage } from "@/features/account/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/_authenticated/account")({
   component: AccountPage,
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "account",
+      pathname: match.pathname,
+    }),
 });
-
-function AccountPage() {
-  return (
-    <PagePlaceholder
-      description="Shared account details and current mode live here for every authenticated user."
-      title="Account"
-    />
-  );
-}

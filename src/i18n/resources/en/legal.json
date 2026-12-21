@@ -1,0 +1,10 @@
+{
+  "privacy": {
+    "title": "Privacy",
+    "description": "The final privacy notice will be published before production launch."
+  },
+  "terms": {
+    "title": "Terms",
+    "description": "The final terms of service will be published before production launch."
+  }
+}

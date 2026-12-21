@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { SeekerPage } from "@/features/account/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/_authenticated/app/seeker")({
   component: SeekerPage,
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "seeker",
+      pathname: match.pathname,
+    }),
 });
-
-function SeekerPage() {
-  return (
-    <PagePlaceholder
-      description="Manage saved workers, posted jobs, applications, and active hires from here."
-      title="Service seeker workspace"
-    />
-  );
-}

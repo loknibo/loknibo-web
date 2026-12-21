@@ -1,0 +1,15 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { RegisterPage } from "@/features/auth/pages";
+import { createPageHead } from "@/i18n/seo";
+
+export const Route = createFileRoute("/register")({
+  component: RegisterPage,
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "register",
+      pathname: match.pathname,
+    }),
+});

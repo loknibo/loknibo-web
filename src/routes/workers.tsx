@@ -1,17 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { WorkersPage } from "@/features/marketplace/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/workers")({
   component: WorkersPage,
-  head: () => ({ meta: [{ title: "Find workers | Loknibo" }] }),
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "workers",
+      pathname: match.pathname,
+    }),
 });
-
-function WorkersPage() {
-  return (
-    <PagePlaceholder
-      description="Location-aware worker discovery will appear here when the backend API contract is connected."
-      title="Find local workers"
-    />
-  );
-}

@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { AppHomePage } from "@/features/account/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/_authenticated/app/")({
   component: AppHomePage,
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "workspace",
+      pathname: match.pathname,
+    }),
 });
-
-function AppHomePage() {
-  return (
-    <PagePlaceholder
-      description="Switch between finding help and providing services with the same account."
-      title="Your Loknibo workspace"
-    />
-  );
-}

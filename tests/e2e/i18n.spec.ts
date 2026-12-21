@@ -1,0 +1,76 @@
+import { expect, test } from "@playwright/test";
+
+const banglaLoginPattern = /\/bn\/login\?reason=authentication-required$/;
+const banglaClassPattern = /বাংলাদেশকেন্দ্রিক/;
+const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
+const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;
+const englishJobsUrlPattern = /\/jobs\?category=plumbing&page=2#filters$/;
+
+test("renders Bangla SSR language and metadata", async ({ page }) => {
+  const response = await page.goto("/bn");
+  const html = await response?.text();
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByText(banglaClassPattern)).toBeVisible();
+  await expect(page).toHaveTitle("লোকনিবো | স্থানীয় সেবা ও কাজ");
+  expect(html).toMatch(banglaServerHtmlPattern);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://loknibo.com/bn",
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+    "href",
+    "https://loknibo.com/",
+  );
+});
+
+test("switches locale without reloading and preserves URL state", async ({ page }) => {
+  await page.goto("/jobs?category=plumbing&page=2#filters");
+  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+
+  await expect(page).toHaveURL(banglaJobsUrlPattern);
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("heading", { name: "স্থানীয় কাজ খুঁজুন" })).toBeVisible();
+
+  await page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" }).selectOption("en");
+
+  await expect(page).toHaveURL(englishJobsUrlPattern);
+  await expect(page.getByRole("heading", { name: "Find local jobs" })).toBeVisible();
+});
+
+test("supports localized dynamic and authenticated routes", async ({ page }) => {
+  await page.goto("/bn/jobs/123");
+
+  await expect(page.getByRole("heading", { name: "কাজ 123" })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://loknibo.com/bn/jobs/123",
+  );
+
+  await page.goto("/bn/app");
+
+  await expect(page).toHaveURL(banglaLoginPattern);
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("heading", { name: "লোকনিবোতে সাইন ইন করুন" })).toBeVisible();
+});
+
+test("keeps unknown locale prefixes as 404 pages", async ({ page }) => {
+  await page.goto("/fr/jobs");
+
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("renders the Bangla page without mobile overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/bn");
+
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+
+  expect(hasOverflow).toBe(false);
+  await expect(
+    page.getByRole("heading", { name: "প্রয়োজনের সাহায্য খুঁজুন, নিজের এলাকার কাছেই।" }),
+  ).toBeVisible();
+});

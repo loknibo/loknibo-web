@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { Moon01Icon, Sun01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 
@@ -17,6 +18,7 @@ function setTheme(theme: Theme) {
 export function ThemeToggle() {
   const [theme, setThemeState] = useState<Theme>("light");
   const [isReady, setIsReady] = useState(false);
+  const { t } = useTranslation("common");
 
   useEffect(() => {
     setThemeState(document.documentElement.classList.contains("dark") ? "dark" : "light");
@@ -31,7 +33,7 @@ export function ThemeToggle() {
 
   return (
     <Button
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+      aria-label={theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")}
       disabled={!isReady}
       onClick={toggleTheme}
       size="icon"

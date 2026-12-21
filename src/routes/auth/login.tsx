@@ -1,17 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { LoginPage } from "@/features/auth/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/auth/login")({
   component: LoginPage,
-  head: () => ({ meta: [{ title: "Sign in | Loknibo" }] }),
+  head: ({ match }) =>
+    createPageHead({
+      canonicalPath: "/login",
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "login",
+      pathname: match.pathname,
+    }),
 });
-
-function LoginPage() {
-  return (
-    <PagePlaceholder
-      description="Google and email sign-in will be connected here after the authentication backend contract is available."
-      title="Sign in to Loknibo"
-    />
-  );
-}

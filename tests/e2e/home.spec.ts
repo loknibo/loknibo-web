@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const loginUrlPattern = /\/auth\/login(?:\?|$)/;
+const loginUrlPattern = /\/login(?:\?|$)/;
 const darkClassPattern = /dark/;
 
 test("shows the public marketplace entry points", async ({ page }) => {

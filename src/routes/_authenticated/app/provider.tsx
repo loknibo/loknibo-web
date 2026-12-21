@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { ProviderPage } from "@/features/account/pages";
+import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/_authenticated/app/provider")({
   component: ProviderPage,
+  head: ({ match }) =>
+    createPageHead({
+      i18n: match.context.i18n,
+      locale: match.context.locale,
+      page: "provider",
+      pathname: match.pathname,
+    }),
 });
-
-function ProviderPage() {
-  return (
-    <PagePlaceholder
-      description="Manage availability, service areas, proposals, jobs, and reviews from here."
-      title="Service provider workspace"
-    />
-  );
-}

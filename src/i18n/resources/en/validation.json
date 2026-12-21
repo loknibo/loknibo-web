@@ -1,0 +1,7 @@
+{
+  "required": "This field is required.",
+  "invalidEmail": "Enter a valid email address.",
+  "invalidPhone": "Enter a valid phone number.",
+  "passwordMismatch": "Passwords do not match.",
+  "invalidOtp": "Enter a valid OTP."
+}

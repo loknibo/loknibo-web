@@ -1,0 +1,22 @@
+{
+  "brand": "Loknibo",
+  "skipToContent": "মূল কনটেন্টে যান",
+  "language": "ভাষা",
+  "loading": "লোড হচ্ছে...",
+  "save": "সংরক্ষণ করুন",
+  "cancel": "বাতিল করুন",
+  "continue": "চালিয়ে যান",
+  "search": "খুঁজুন",
+  "notFoundTitle": "পাতাটি পাওয়া যায়নি",
+  "notFoundDescription": "ঠিকানা পরীক্ষা করে আবার চেষ্টা করুন।",
+  "siteTagline": "স্থানীয় সেবা ও কাজ, এখন আরও কাছে।",
+  "theme": {
+    "switchToDark": "ডার্ক থিম চালু করুন",
+    "switchToLight": "লাইট থিম চালু করুন"
+  },
+  "locale": {
+    "en": "English",
+    "bn": "বাংলা",
+    "switch": "ভাষা পরিবর্তন করুন"
+  }
+}

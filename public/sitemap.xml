@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://loknibo.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/workers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/workers" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/workers" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/workers" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn/workers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/workers" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/workers" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/workers" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/jobs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/jobs" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/jobs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/jobs" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn/jobs</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/jobs" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/jobs" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/jobs" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/login</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/login" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/login" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/login" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn/login</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/login" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/login" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/login" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/register</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/register" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/register" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/register" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn/register</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/register" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/register" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/register" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/legal/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/legal/privacy" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn/legal/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/legal/privacy" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/legal/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/legal/terms" />
+  </url>
+  <url>
+    <loc>https://loknibo.com/bn/legal/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/legal/terms" />
+  </url>
+</urlset>
