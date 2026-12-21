@@ -34,6 +34,7 @@
   --color-creme: var(--creme);
   --color-paper: var(--paper);
   --color-graphite: var(--graphite);
+  --color-action-green: var(--action-green);
   --color-primary-hover: var(--primary-hover);
   --color-secondary-hover: var(--secondary-hover);
   --color-sidebar: var(--sidebar);
@@ -71,15 +72,16 @@
   --creme: oklch(0.9529 0.0148 70.9);
   --paper: oklch(0.9583 0.007 88.6);
   --graphite: oklch(0.2354 0.0041 84.6);
+  --action-green: oklch(0.62 0.13 157);
   --background: var(--paper);
   --foreground: var(--graphite);
   --card: color-mix(in srgb, var(--creme) 72%, white);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: var(--jungle);
+  --primary: var(--action-green);
   --primary-foreground: var(--creme);
-  --primary-hover: color-mix(in srgb, var(--jungle) 84%, var(--graphite));
+  --primary-hover: color-mix(in srgb, var(--action-green) 84%, var(--jungle));
   --secondary: var(--creme);
   --secondary-foreground: var(--foreground);
   --secondary-hover: color-mix(in srgb, var(--creme) 90%, var(--emerald));
@@ -103,7 +105,7 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --chart-1: var(--jungle);
-  --chart-2: oklch(0.514 0.0822 163.5);
+  --chart-2: var(--action-green);
   --chart-3: var(--emerald);
   --chart-4: oklch(0.799 0.0569 75.8);
   --chart-5: var(--graphite);
