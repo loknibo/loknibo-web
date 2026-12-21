@@ -66,11 +66,11 @@
 }
 
 :root {
-  --jungle: #123331;
-  --emerald: #8eebae;
-  --creme: #f6eee5;
-  --paper: #f3f1ec;
-  --graphite: #1f1e1c;
+  --jungle: oklch(0.296 0.0386 189.9);
+  --emerald: oklch(0.866 0.1237 154.2);
+  --creme: oklch(0.9529 0.0148 70.9);
+  --paper: oklch(0.9583 0.007 88.6);
+  --graphite: oklch(0.2354 0.0041 84.6);
   --background: var(--paper);
   --foreground: var(--graphite);
   --card: color-mix(in srgb, var(--creme) 72%, white);
@@ -87,7 +87,7 @@
   --muted-foreground: color-mix(in srgb, var(--graphite) 72%, var(--jungle));
   --accent: var(--emerald);
   --accent-foreground: var(--jungle);
-  --destructive: #b23b32;
+  --destructive: oklch(0.5226 0.1562 28);
   --destructive-soft: color-mix(in srgb, var(--destructive) 10%, var(--paper));
   --destructive-border: color-mix(in srgb, var(--destructive) 38%, transparent);
   --destructive-ring: color-mix(in srgb, var(--destructive) 24%, transparent);
@@ -103,9 +103,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --chart-1: var(--jungle);
-  --chart-2: #33765a;
+  --chart-2: oklch(0.514 0.0822 163.5);
   --chart-3: var(--emerald);
-  --chart-4: #d3b995;
+  --chart-4: oklch(0.799 0.0569 75.8);
   --chart-5: var(--graphite);
   --radius: 0.75rem;
   color-scheme: light;
@@ -128,7 +128,7 @@
   --muted-foreground: color-mix(in srgb, var(--creme) 70%, var(--emerald));
   --accent: color-mix(in srgb, var(--jungle) 58%, var(--emerald));
   --accent-foreground: var(--creme);
-  --destructive: #ff9e93;
+  --destructive: oklch(0.7953 0.1177 27);
   --destructive-soft: color-mix(in srgb, var(--destructive) 16%, transparent);
   --destructive-border: color-mix(in srgb, var(--destructive) 52%, transparent);
   --destructive-ring: color-mix(in srgb, var(--destructive) 32%, transparent);
@@ -144,9 +144,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --chart-1: var(--emerald);
-  --chart-2: #b6f2ca;
-  --chart-3: #6fc9a0;
-  --chart-4: #d8c5a8;
+  --chart-2: oklch(0.9097 0.0817 155.3);
+  --chart-3: oklch(0.7683 0.106 162.8);
+  --chart-4: oklch(0.8317 0.0446 78.4);
   --chart-5: var(--creme);
   color-scheme: dark;
 }
