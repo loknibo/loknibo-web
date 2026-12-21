@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 
 type AppShellProps = {
@@ -30,6 +31,7 @@ export function AppShell({ children }: AppShellProps) {
             <Link className="nav-link hidden sm:inline-flex" to="/jobs">
               Find jobs
             </Link>
+            <ThemeToggle />
             <Link className={buttonVariants({ size: "sm" })} to="/auth/login">
               Sign in
             </Link>

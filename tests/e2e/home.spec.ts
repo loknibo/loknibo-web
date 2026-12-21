@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const loginUrlPattern = /\/auth\/login(?:\?|$)/;
+const darkClassPattern = /dark/;
 
 test("shows the public marketplace entry points", async ({ page }) => {
   await page.goto("/");
@@ -22,6 +23,18 @@ test("renders the public page without mobile overflow", async ({ page }) => {
 
   expect(hasOverflow).toBe(false);
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("switches to dark theme and keeps the preference", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+
+  await expect(page.locator("html")).toHaveClass(darkClassPattern);
+
+  await page.reload();
+
+  await expect(page.locator("html")).toHaveClass(darkClassPattern);
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
 
 test("protects authenticated routes before authentication is connected", async ({ page }) => {
