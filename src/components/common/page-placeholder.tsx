@@ -1,4 +1,5 @@
-import { BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusinessIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 import { AppShell } from "@/components/layout/app-shell";
 
@@ -12,7 +13,7 @@ export function PagePlaceholder({ title, description }: PagePlaceholderProps) {
     <AppShell>
       <section className="site-container flex min-h-[65svh] flex-col justify-center gap-5 py-16">
         <div className="grid size-12 place-items-center rounded-xl border border-border bg-muted">
-          <BriefcaseBusiness aria-hidden="true" />
+          <HugeiconsIcon aria-hidden="true" icon={BriefcaseBusinessIcon} />
         </div>
         <div className="max-w-2xl">
           <p className="eyebrow">Loknibo</p>

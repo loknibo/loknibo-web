@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { Moon, Sun } from "lucide-react";
+import { Moon01Icon, Sun01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 import { Button } from "@/components/ui/button";
 
@@ -37,8 +38,8 @@ export function ThemeToggle() {
       type="button"
       variant="ghost"
     >
-      <Sun aria-hidden="true" className="dark:hidden" />
-      <Moon aria-hidden="true" className="hidden dark:block" />
+      <HugeiconsIcon aria-hidden="true" className="dark:hidden" icon={Sun01Icon} />
+      <HugeiconsIcon aria-hidden="true" className="hidden dark:block" icon={Moon01Icon} />
     </Button>
   );
 }
