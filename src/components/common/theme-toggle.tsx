@@ -36,7 +36,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       size="icon"
       type="button"
-      variant="ghost"
+      variant="outline"
     >
       <HugeiconsIcon aria-hidden="true" className="dark:hidden" icon={Sun01Icon} />
       <HugeiconsIcon aria-hidden="true" className="hidden dark:block" icon={Moon01Icon} />
