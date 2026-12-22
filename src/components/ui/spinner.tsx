@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 type ClassicProps = Omit<React.ComponentProps<"span">, "children">;
 const segmentAngles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330] as const;
 
-function Classic({ className, ...props }: ClassicProps) {
+function Spinner({ className, ...props }: ClassicProps) {
   return (
     <>
       <style>{`
@@ -50,4 +50,4 @@ function Classic({ className, ...props }: ClassicProps) {
   );
 }
 
-export { Classic };
+export { Spinner };
