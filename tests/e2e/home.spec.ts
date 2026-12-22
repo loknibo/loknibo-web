@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const loginUrlPattern = /\/login(?:\?|$)/;
+const loginUrlPattern = /\/auth\/login(?:\?|$)/;
 const darkClassPattern = /dark/;
 
 test("shows the public marketplace entry points", async ({ page }) => {
@@ -42,4 +42,5 @@ test("protects authenticated routes before authentication is connected", async (
 
   await expect(page).toHaveURL(loginUrlPattern);
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });

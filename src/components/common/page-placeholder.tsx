@@ -11,6 +11,14 @@ type PagePlaceholderProps = {
 };
 
 export function PagePlaceholder({ page, values = {} }: PagePlaceholderProps) {
+  return (
+    <AppShell>
+      <PagePlaceholderContent page={page} values={values} />
+    </AppShell>
+  );
+}
+
+export function PagePlaceholderContent({ page, values = {} }: PagePlaceholderProps) {
   const { t } = useTranslation(["auth", "common", "home", "jobs", "legal", "profile", "settings"]);
   let title = "";
   let description = "";
@@ -79,17 +87,15 @@ export function PagePlaceholder({ page, values = {} }: PagePlaceholderProps) {
   }
 
   return (
-    <AppShell>
-      <section className="site-container flex min-h-[65svh] flex-col justify-center gap-5 py-16">
-        <div className="grid size-12 place-items-center rounded-xl border border-border bg-muted">
-          <HugeiconsIcon aria-hidden="true" icon={BriefcaseBusinessIcon} />
-        </div>
-        <div className="max-w-2xl">
-          <p className="eyebrow">{t("common:brand")}</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">{description}</p>
-        </div>
-      </section>
-    </AppShell>
+    <section className="site-container flex min-h-[65svh] flex-col justify-center gap-5 py-16">
+      <div className="grid size-12 place-items-center rounded-xl border border-border bg-muted">
+        <HugeiconsIcon aria-hidden="true" icon={BriefcaseBusinessIcon} />
+      </div>
+      <div className="max-w-2xl">
+        <p className="eyebrow">{t("common:brand")}</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+        <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">{description}</p>
+      </div>
+    </section>
   );
 }

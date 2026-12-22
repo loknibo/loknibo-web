@@ -1,11 +1,11 @@
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { PagePlaceholder, PagePlaceholderContent } from "@/components/common/page-placeholder";
 
 export function LoginPage() {
-  return <PagePlaceholder page="login" />;
+  return <PagePlaceholderContent page="login" />;
 }
 
 export function RegisterPage() {
-  return <PagePlaceholder page="register" />;
+  return <PagePlaceholderContent page="register" />;
 }
 
 export function OnboardingPage() {

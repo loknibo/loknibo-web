@@ -11,10 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BnRouteImport } from './routes/bn'
 import { Route as JobsRouteImport } from './routes/jobs'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as RegisterRouteImport } from './routes/register'
 import { Route as WorkersRouteImport } from './routes/workers'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -23,9 +22,8 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as BnIndexRouteImport } from './routes/bn/index'
 import { Route as BnAuthenticatedRouteImport } from './routes/bn/_authenticated'
+import { Route as BnAuthRouteImport } from './routes/bn/auth'
 import { Route as BnJobsRouteImport } from './routes/bn/jobs'
-import { Route as BnLoginRouteImport } from './routes/bn/login'
-import { Route as BnRegisterRouteImport } from './routes/bn/register'
 import { Route as BnWorkersRouteImport } from './routes/bn/workers'
 import { Route as JobsIndexRouteImport } from './routes/jobs/index'
 import { Route as JobsJobIdRouteImport } from './routes/jobs/$jobId'
@@ -58,6 +56,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BnRoute = BnRouteImport.update({
   id: '/bn',
   path: '/bn',
@@ -66,16 +69,6 @@ const BnRoute = BnRouteImport.update({
 const JobsRoute = JobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RegisterRoute = RegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkersRoute = WorkersRouteImport.update({
@@ -99,14 +92,14 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/auth/login',
-  path: '/auth/login',
-  getParentRoute: () => rootRouteImport,
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
-  id: '/auth/register',
-  path: '/auth/register',
-  getParentRoute: () => rootRouteImport,
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => AuthRoute,
 } as any)
 const BnIndexRoute = BnIndexRouteImport.update({
   id: '/',
@@ -117,19 +110,14 @@ const BnAuthenticatedRoute = BnAuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => BnRoute,
 } as any)
+const BnAuthRoute = BnAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => BnRoute,
+} as any)
 const BnJobsRoute = BnJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnLoginRoute = BnLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnRegisterRoute = BnRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
   getParentRoute: () => BnRoute,
 } as any)
 const BnWorkersRoute = BnWorkersRouteImport.update({
@@ -194,14 +182,14 @@ const BnAuthenticatedSettingsRoute = BnAuthenticatedSettingsRouteImport.update({
   getParentRoute: () => BnAuthenticatedRoute,
 } as any)
 const BnAuthLoginRoute = BnAuthLoginRouteImport.update({
-  id: '/auth/login',
-  path: '/auth/login',
-  getParentRoute: () => BnRoute,
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => BnAuthRoute,
 } as any)
 const BnAuthRegisterRoute = BnAuthRegisterRouteImport.update({
-  id: '/auth/register',
-  path: '/auth/register',
-  getParentRoute: () => BnRoute,
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => BnAuthRoute,
 } as any)
 const BnJobsIndexRoute = BnJobsIndexRouteImport.update({
   id: '/',
@@ -248,19 +236,17 @@ const BnAuthenticatedAppSeekerRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRouteWithChildren
   '/bn': typeof BnRouteWithChildren
   '/jobs': typeof JobsRouteWithChildren
-  '/login': typeof LoginRoute
-  '/register': typeof RegisterRoute
   '/workers': typeof WorkersRoute
   '/account': typeof AuthenticatedAccountRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/jobs': typeof BnJobsRouteWithChildren
-  '/bn/login': typeof BnLoginRoute
-  '/bn/register': typeof BnRegisterRoute
   '/bn/workers': typeof BnWorkersRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -287,8 +273,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/register': typeof RegisterRoute
+  '/auth': typeof AuthRouteWithChildren
   '/workers': typeof WorkersRoute
   '/account': typeof AuthenticatedAccountRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -296,8 +281,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/bn': typeof BnIndexRoute
-  '/bn/login': typeof BnLoginRoute
-  '/bn/register': typeof BnRegisterRoute
+  '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/workers': typeof BnWorkersRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -325,10 +309,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/auth': typeof AuthRouteWithChildren
   '/bn': typeof BnRouteWithChildren
   '/jobs': typeof JobsRouteWithChildren
-  '/login': typeof LoginRoute
-  '/register': typeof RegisterRoute
   '/workers': typeof WorkersRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -336,9 +319,8 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/bn/_authenticated': typeof BnAuthenticatedRouteWithChildren
+  '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/jobs': typeof BnJobsRouteWithChildren
-  '/bn/login': typeof BnLoginRoute
-  '/bn/register': typeof BnRegisterRoute
   '/bn/workers': typeof BnWorkersRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/legal/privacy': typeof LegalPrivacyRoute
@@ -367,19 +349,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/bn'
     | '/jobs'
-    | '/login'
-    | '/register'
     | '/workers'
     | '/account'
     | '/profile'
     | '/settings'
     | '/auth/login'
     | '/auth/register'
+    | '/bn/auth'
     | '/bn/jobs'
-    | '/bn/login'
-    | '/bn/register'
     | '/bn/workers'
     | '/jobs/$jobId'
     | '/legal/privacy'
@@ -406,8 +386,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/login'
-    | '/register'
+    | '/auth'
     | '/workers'
     | '/account'
     | '/profile'
@@ -415,8 +394,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/bn'
-    | '/bn/login'
-    | '/bn/register'
+    | '/bn/auth'
     | '/bn/workers'
     | '/jobs/$jobId'
     | '/legal/privacy'
@@ -443,10 +421,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/auth'
     | '/bn'
     | '/jobs'
-    | '/login'
-    | '/register'
     | '/workers'
     | '/_authenticated/account'
     | '/_authenticated/profile'
@@ -454,9 +431,8 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/bn/_authenticated'
+    | '/bn/auth'
     | '/bn/jobs'
-    | '/bn/login'
-    | '/bn/register'
     | '/bn/workers'
     | '/jobs/$jobId'
     | '/legal/privacy'
@@ -485,13 +461,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
   BnRoute: typeof BnRouteWithChildren
   JobsRoute: typeof JobsRouteWithChildren
-  LoginRoute: typeof LoginRoute
-  RegisterRoute: typeof RegisterRoute
   WorkersRoute: typeof WorkersRoute
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthRegisterRoute: typeof AuthRegisterRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
   LegalTermsRoute: typeof LegalTermsRoute
   OnboardingIndexRoute: typeof OnboardingIndexRoute
@@ -513,6 +486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bn': {
       id: '/bn'
       path: '/bn'
@@ -525,20 +505,6 @@ declare module '@tanstack/react-router' {
       path: '/jobs'
       fullPath: '/jobs'
       preLoaderRoute: typeof JobsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register': {
-      id: '/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/workers': {
@@ -571,17 +537,17 @@ declare module '@tanstack/react-router' {
     }
     '/auth/login': {
       id: '/auth/login'
-      path: '/auth/login'
+      path: '/login'
       fullPath: '/auth/login'
       preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/auth/register': {
       id: '/auth/register'
-      path: '/auth/register'
+      path: '/register'
       fullPath: '/auth/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/bn/': {
       id: '/bn/'
@@ -597,25 +563,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BnAuthenticatedRouteImport
       parentRoute: typeof BnRoute
     }
+    '/bn/auth': {
+      id: '/bn/auth'
+      path: '/auth'
+      fullPath: '/bn/auth'
+      preLoaderRoute: typeof BnAuthRouteImport
+      parentRoute: typeof BnRoute
+    }
     '/bn/jobs': {
       id: '/bn/jobs'
       path: '/jobs'
       fullPath: '/bn/jobs'
       preLoaderRoute: typeof BnJobsRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/login': {
-      id: '/bn/login'
-      path: '/login'
-      fullPath: '/bn/login'
-      preLoaderRoute: typeof BnLoginRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/register': {
-      id: '/bn/register'
-      path: '/register'
-      fullPath: '/bn/register'
-      preLoaderRoute: typeof BnRegisterRouteImport
       parentRoute: typeof BnRoute
     }
     '/bn/workers': {
@@ -704,17 +663,17 @@ declare module '@tanstack/react-router' {
     }
     '/bn/auth/login': {
       id: '/bn/auth/login'
-      path: '/auth/login'
+      path: '/login'
       fullPath: '/bn/auth/login'
       preLoaderRoute: typeof BnAuthLoginRouteImport
-      parentRoute: typeof BnRoute
+      parentRoute: typeof BnAuthRoute
     }
     '/bn/auth/register': {
       id: '/bn/auth/register'
-      path: '/auth/register'
+      path: '/register'
       fullPath: '/bn/auth/register'
       preLoaderRoute: typeof BnAuthRegisterRouteImport
-      parentRoute: typeof BnRoute
+      parentRoute: typeof BnAuthRoute
     }
     '/bn/jobs/': {
       id: '/bn/jobs/'
@@ -797,6 +756,18 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface AuthRouteChildren {
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthRegisterRoute: typeof AuthRegisterRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthLoginRoute: AuthLoginRoute,
+  AuthRegisterRoute: AuthRegisterRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 interface BnAuthenticatedRouteChildren {
   BnAuthenticatedAccountRoute: typeof BnAuthenticatedAccountRoute
   BnAuthenticatedProfileRoute: typeof BnAuthenticatedProfileRoute
@@ -819,6 +790,19 @@ const BnAuthenticatedRouteWithChildren = BnAuthenticatedRoute._addFileChildren(
   BnAuthenticatedRouteChildren,
 )
 
+interface BnAuthRouteChildren {
+  BnAuthLoginRoute: typeof BnAuthLoginRoute
+  BnAuthRegisterRoute: typeof BnAuthRegisterRoute
+}
+
+const BnAuthRouteChildren: BnAuthRouteChildren = {
+  BnAuthLoginRoute: BnAuthLoginRoute,
+  BnAuthRegisterRoute: BnAuthRegisterRoute,
+}
+
+const BnAuthRouteWithChildren =
+  BnAuthRoute._addFileChildren(BnAuthRouteChildren)
+
 interface BnJobsRouteChildren {
   BnJobsJobIdRoute: typeof BnJobsJobIdRoute
   BnJobsIndexRoute: typeof BnJobsIndexRoute
@@ -834,13 +818,10 @@ const BnJobsRouteWithChildren =
 
 interface BnRouteChildren {
   BnAuthenticatedRoute: typeof BnAuthenticatedRouteWithChildren
+  BnAuthRoute: typeof BnAuthRouteWithChildren
   BnJobsRoute: typeof BnJobsRouteWithChildren
-  BnLoginRoute: typeof BnLoginRoute
-  BnRegisterRoute: typeof BnRegisterRoute
   BnWorkersRoute: typeof BnWorkersRoute
   BnIndexRoute: typeof BnIndexRoute
-  BnAuthLoginRoute: typeof BnAuthLoginRoute
-  BnAuthRegisterRoute: typeof BnAuthRegisterRoute
   BnLegalPrivacyRoute: typeof BnLegalPrivacyRoute
   BnLegalTermsRoute: typeof BnLegalTermsRoute
   BnOnboardingIndexRoute: typeof BnOnboardingIndexRoute
@@ -848,13 +829,10 @@ interface BnRouteChildren {
 
 const BnRouteChildren: BnRouteChildren = {
   BnAuthenticatedRoute: BnAuthenticatedRouteWithChildren,
+  BnAuthRoute: BnAuthRouteWithChildren,
   BnJobsRoute: BnJobsRouteWithChildren,
-  BnLoginRoute: BnLoginRoute,
-  BnRegisterRoute: BnRegisterRoute,
   BnWorkersRoute: BnWorkersRoute,
   BnIndexRoute: BnIndexRoute,
-  BnAuthLoginRoute: BnAuthLoginRoute,
-  BnAuthRegisterRoute: BnAuthRegisterRoute,
   BnLegalPrivacyRoute: BnLegalPrivacyRoute,
   BnLegalTermsRoute: BnLegalTermsRoute,
   BnOnboardingIndexRoute: BnOnboardingIndexRoute,
@@ -877,13 +855,10 @@ const JobsRouteWithChildren = JobsRoute._addFileChildren(JobsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
   BnRoute: BnRouteWithChildren,
   JobsRoute: JobsRouteWithChildren,
-  LoginRoute: LoginRoute,
-  RegisterRoute: RegisterRoute,
   WorkersRoute: WorkersRoute,
-  AuthLoginRoute: AuthLoginRoute,
-  AuthRegisterRoute: AuthRegisterRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
   LegalTermsRoute: LegalTermsRoute,
   OnboardingIndexRoute: OnboardingIndexRoute,

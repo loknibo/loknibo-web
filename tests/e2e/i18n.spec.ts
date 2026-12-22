@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const banglaLoginPattern = /\/bn\/login\?reason=authentication-required$/;
+const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required$/;
 const banglaClassPattern = /বাংলাদেশকেন্দ্রিক/;
 const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
 const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;
@@ -52,6 +52,7 @@ test("supports localized dynamic and authenticated routes", async ({ page }) => 
   await expect(page).toHaveURL(banglaLoginPattern);
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await expect(page.getByRole("heading", { name: "লোকনিবোতে সাইন ইন করুন" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
 test("keeps unknown locale prefixes as 404 pages", async ({ page }) => {

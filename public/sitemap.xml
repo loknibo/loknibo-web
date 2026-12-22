@@ -38,28 +38,28 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/jobs" />
   </url>
   <url>
-    <loc>https://loknibo.com/login</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/login" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/login" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/login" />
+    <loc>https://loknibo.com/auth/login</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/auth/login" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/auth/login" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/auth/login" />
   </url>
   <url>
-    <loc>https://loknibo.com/bn/login</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/login" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/login" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/login" />
+    <loc>https://loknibo.com/bn/auth/login</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/auth/login" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/auth/login" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/auth/login" />
   </url>
   <url>
-    <loc>https://loknibo.com/register</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/register" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/register" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/register" />
+    <loc>https://loknibo.com/auth/register</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/auth/register" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/auth/register" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/auth/register" />
   </url>
   <url>
-    <loc>https://loknibo.com/bn/register</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/register" />
-    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/register" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/register" />
+    <loc>https://loknibo.com/bn/auth/register</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://loknibo.com/auth/register" />
+    <xhtml:link rel="alternate" hreflang="bn" href="https://loknibo.com/bn/auth/register" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://loknibo.com/auth/register" />
   </url>
   <url>
     <loc>https://loknibo.com/legal/privacy</loc>

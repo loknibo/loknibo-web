@@ -7,7 +7,7 @@ export const Route = createFileRoute("/auth/login")({
   component: LoginPage,
   head: ({ match }) =>
     createPageHead({
-      canonicalPath: "/login",
+      canonicalPath: "/auth/login",
       i18n: match.context.i18n,
       locale: match.context.locale,
       page: "login",

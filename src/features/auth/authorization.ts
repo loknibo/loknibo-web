@@ -23,7 +23,7 @@ export function requireAuthenticatedSession(
 ): AuthSession {
   if (!isAuthenticated(session)) {
     throw redirect({
-      href: getLocalizedPath("/login?reason=authentication-required", locale),
+      href: getLocalizedPath("/auth/login?reason=authentication-required", locale),
     });
   }
 

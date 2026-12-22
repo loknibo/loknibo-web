@@ -7,9 +7,10 @@ import { buttonVariants } from "@/components/ui/button";
 
 type AppShellProps = {
   children: React.ReactNode;
+  showFooter?: boolean;
 };
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, showFooter = true }: AppShellProps) {
   const { t } = useTranslation(["common", "navigation"]);
 
   return (
@@ -37,26 +38,28 @@ export function AppShell({ children }: AppShellProps) {
             </LocalizedLink>
             <LanguageSwitcher />
             <ThemeToggle />
-            <LocalizedLink className={buttonVariants({ size: "sm" })} to="/login">
+            <LocalizedLink className={buttonVariants({ size: "sm" })} to="/auth/login">
               {t("navigation:signIn")}
             </LocalizedLink>
           </nav>
         </div>
       </header>
       <main id="main-content">{children}</main>
-      <footer className="border-t border-border/80">
-        <div className="site-container flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted-foreground">{t("common:siteTagline")}</p>
-          <nav aria-label={t("navigation:legal")} className="flex gap-5 text-sm">
-            <LocalizedLink className="nav-link" to="/legal/privacy">
-              {t("navigation:privacy")}
-            </LocalizedLink>
-            <LocalizedLink className="nav-link" to="/legal/terms">
-              {t("navigation:terms")}
-            </LocalizedLink>
-          </nav>
-        </div>
-      </footer>
+      {showFooter && (
+        <footer className="border-t border-border/80">
+          <div className="site-container flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">{t("common:siteTagline")}</p>
+            <nav aria-label={t("navigation:legal")} className="flex gap-5 text-sm">
+              <LocalizedLink className="nav-link" to="/legal/privacy">
+                {t("navigation:privacy")}
+              </LocalizedLink>
+              <LocalizedLink className="nav-link" to="/legal/terms">
+                {t("navigation:terms")}
+              </LocalizedLink>
+            </nav>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
