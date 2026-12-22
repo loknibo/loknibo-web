@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Classic } from "@/components/loading-ui/classic";
@@ -37,7 +38,7 @@ import { authService } from "./services/mock-auth-service";
 import type { GoogleCallbackScenario } from "./types";
 
 export function LoginPage() {
-  const { t } = useTranslation(["auth", "errors", "validation"]);
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
@@ -102,7 +103,13 @@ export function LoginPage() {
                 </LocalizedLink>
               </div>
             </div>
-            {errors.root?.message && <AuthFormError message={errors.root.message} />}
+            {errors.root?.message && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={errors.root.message}
+                onDismiss={() => clearErrors("root")}
+              />
+            )}
             <Button
               className="w-full rounded-xl"
               disabled={!ready}
@@ -122,7 +129,7 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
-  const { t } = useTranslation(["auth", "errors", "validation"]);
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
@@ -203,7 +210,13 @@ export function RegisterPage() {
               placeholder={t("auth:register.confirmPasswordPlaceholder")}
               {...register("confirmPassword")}
             />
-            {errors.root?.message && <AuthFormError message={errors.root.message} />}
+            {errors.root?.message && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={errors.root.message}
+                onDismiss={() => clearErrors("root")}
+              />
+            )}
             <Button
               className="w-full rounded-xl"
               disabled={!ready}
@@ -228,7 +241,7 @@ type VerifyEmailPageProps = {
 };
 
 export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
-  const { t } = useTranslation(["auth", "errors"]);
+  const { t } = useTranslation(["auth", "common", "errors"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const ready = useAuthReady();
   const navigateAfterAuth = useAuthNavigation();
@@ -278,7 +291,13 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
             {t("auth:verifyEmail.resent")}
           </p>
         )}
-        {error && <AuthFormError message={error} />}
+        {error && (
+          <ErrorState
+            dismissLabel={t("common:dismiss")}
+            message={error}
+            onDismiss={() => setError(null)}
+          />
+        )}
         <Button
           className="w-full rounded-xl"
           disabled={!ready || (pending !== null && pending !== "verify")}
@@ -312,7 +331,7 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
 }
 
 export function ForgotPasswordPage() {
-  const { t } = useTranslation(["auth", "errors", "validation"]);
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
@@ -374,7 +393,13 @@ export function ForgotPasswordPage() {
               type="email"
               {...register("email")}
             />
-            {errors.root?.message && <AuthFormError message={errors.root.message} />}
+            {errors.root?.message && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={errors.root.message}
+                onDismiss={() => clearErrors("root")}
+              />
+            )}
             <Button
               className="w-full rounded-xl"
               disabled={!ready}
@@ -399,7 +424,7 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage({ token }: { token: string }) {
-  const { t } = useTranslation(["auth", "errors", "validation"]);
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
@@ -470,8 +495,20 @@ export function ResetPasswordPage({ token }: { token: string }) {
               placeholder={t("auth:resetPassword.confirmPasswordPlaceholder")}
               {...register("confirmPassword")}
             />
-            {errors.token?.message && <AuthFormError message={t("validation:invalidResetToken")} />}
-            {errors.root?.message && <AuthFormError message={errors.root.message} />}
+            {errors.token?.message && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={t("validation:invalidResetToken")}
+                onDismiss={() => clearErrors("token")}
+              />
+            )}
+            {errors.root?.message && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={errors.root.message}
+                onDismiss={() => clearErrors("root")}
+              />
+            )}
             <Button
               className="w-full rounded-xl"
               disabled={!ready}
@@ -488,7 +525,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
 }
 
 export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScenario }) {
-  const { t } = useTranslation(["auth", "errors"]);
+  const { t } = useTranslation(["auth", "common", "errors"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const navigateAfterAuth = useAuthNavigation();
   const started = useRef(false);
@@ -545,7 +582,13 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
         )}
         {status === "error" && (
           <>
-            <AuthFormError message={errorMessage ?? t("errors:unknown")} />
+            {errorMessage && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={errorMessage}
+                onDismiss={() => setErrorMessage(null)}
+              />
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <LocalizedLink
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground"
@@ -569,15 +612,4 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
 
 export function OnboardingPage() {
   return <PagePlaceholder page="onboarding" />;
-}
-
-function AuthFormError({ message }: { message: string }) {
-  return (
-    <div
-      className="rounded-xl border border-destructive-border bg-destructive-soft px-4 py-3 text-sm text-destructive"
-      role="alert"
-    >
-      {message}
-    </div>
-  );
 }
