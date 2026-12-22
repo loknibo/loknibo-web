@@ -113,7 +113,7 @@ Do not use primary teal for every element. Establish a deliberate visual hierarc
 
 ### Typography
 
-- English: Inter.
+- English: Kripa.
 - Bangla: Hind Siliguri.
 
 Use the project's existing typography tokens and locale-aware font configuration.
