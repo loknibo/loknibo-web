@@ -32,7 +32,15 @@ test("signs in with the mock email service", async ({ page }) => {
 
   await page.getByLabel("Email address").fill("demo@loknibo.test");
   await page.getByLabel("Password", { exact: true }).fill("Password1");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const submitButton = page.locator('form button[type="submit"]');
+  const idleWidth = await submitButton.evaluate((element) => element.getBoundingClientRect().width);
+  await submitButton.click();
+  await expect(page.getByRole("status")).toBeVisible();
+  const loadingWidth = await submitButton.evaluate(
+    (element) => element.getBoundingClientRect().width,
+  );
+
+  expect(loadingWidth).toBe(idleWidth);
 
   await expect(page).toHaveURL(appUrlPattern);
   await expect(page.getByRole("heading", { name: "Your Loknibo workspace" })).toBeVisible();

@@ -26,4 +26,20 @@ describe("Button", () => {
 
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it("preserves button content width while showing a loading spinner", () => {
+    render(
+      <Button isLoading onClick={vi.fn()}>
+        Continue
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "Loading" });
+    const content = screen.getByText("Continue");
+
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(content).toHaveClass("invisible");
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
 });
