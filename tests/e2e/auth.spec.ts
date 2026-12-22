@@ -20,6 +20,7 @@ test("renders the focused auth layout and validates login", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
   await expect(page.locator(".eyebrow")).toHaveCount(0);
+  await expect(page.locator("input[placeholder]")).toHaveCount(0);
 
   await page.getByLabel("Email address").fill("not-an-email");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

@@ -293,6 +293,7 @@ Interfaces must therefore be intuitive without requiring users to understand tec
 Forms must:
 
 - Have clear labels.
+- Never use placeholder text unless the user explicitly requests it for a specific field.
 - Explain required fields.
 - Show validation at appropriate times.
 - Preserve user input after validation errors.
