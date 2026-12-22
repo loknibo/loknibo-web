@@ -92,6 +92,8 @@ be added only after the milestone or product decision defining them is confirmed
 ### F-M1-002: Login
 
 - **Flow:** email-based or provider-approved login, pending state, error feedback, successful route.
+- **Recovery:** forgot-password and reset-password screens provide validation, pending, invalid-link,
+  success, and retry states.
 - **Failure cases:** invalid credentials, unverified account, unavailable service, expired session.
 - **Mock requirements:** seeded new and existing users plus controllable failure outcomes.
 - **Privacy:** never persist a password or token in browser storage.

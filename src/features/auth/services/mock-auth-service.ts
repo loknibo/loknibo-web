@@ -110,6 +110,10 @@ export function createMockAuthService({
         throw new AuthServiceError("EMAIL_EXISTS", "An account already uses this email.");
       }
 
+      if (input.email === "network@loknibo.test") {
+        throw new AuthServiceError("NETWORK_ERROR", "Mock network request failed.");
+      }
+
       return {
         email: input.email,
         verificationToken,

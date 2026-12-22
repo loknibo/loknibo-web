@@ -44,6 +44,24 @@
 - **Exit:** Authenticated session or safe return to auth page.
 - **Blocked:** DEC-002.
 
+## UF-M1-005: Recover a password
+
+- **Milestone:** M1
+- **User:** Registered email/password user.
+- **Entry:** `/auth/forgot-password` and localized mirror.
+- **Main path:**
+  1. Enter the account email.
+  2. Submit the reset request.
+  3. Open the secure reset page.
+  4. Enter and confirm a new password.
+  5. Return to login.
+- **Alternatives:** Back to login, resend the reset request, or reopen a valid link.
+- **Failures:** Invalid email, invalid or expired token, network failure, server failure, and
+  validation failure.
+- **Exit:** A success confirmation is shown and the sign-in route is available.
+- **Backend:** Password reset request, token validation, and password update contracts.
+- **Provisional behavior:** The mock reset token is development-only and has no production authority.
+
 ## UF-M1-004: First-time onboarding
 
 - **Milestone:** M1

@@ -8,23 +8,23 @@
 
 No recommendation below is an approved product rule.
 
-| ID      | Milestone | Feature                             | Status |
-| ------- | --------- | ----------------------------------- | ------ |
-| DEC-001 | M1        | Registration credentials            | Open   |
-| DEC-002 | M1        | Account linking                     | Open   |
-| DEC-003 | M1        | Onboarding completion               | Open   |
-| DEC-004 | M1        | Phone verification                  | Open   |
-| DEC-005 | M2        | Job editing and closure             | Open   |
-| DEC-006 | M2        | Recurrence and pricing detail       | Open   |
-| DEC-007 | M2        | Location matching and travel radius | Open   |
-| DEC-008 | M3        | Proposal lifecycle                  | Open   |
-| DEC-009 | M3        | Hiring transition                   | Open   |
-| DEC-010 | M3        | Messaging lifecycle                 | Open   |
-| DEC-011 | M4        | Profile visibility                  | Open   |
-| DEC-012 | M4        | Reviews                             | Open   |
-| DEC-013 | M4        | Reports                             | Open   |
-| DEC-014 | M5        | Notification semantics              | Open   |
-| DEC-015 | M5        | Account and privacy settings        | Open   |
+| ID      | Milestone | Feature                             | Status   |
+| ------- | --------- | ----------------------------------- | -------- |
+| DEC-001 | M1        | Registration credentials            | Approved |
+| DEC-002 | M1        | Account linking                     | Open     |
+| DEC-003 | M1        | Onboarding completion               | Open     |
+| DEC-004 | M1        | Phone verification                  | Open     |
+| DEC-005 | M2        | Job editing and closure             | Open     |
+| DEC-006 | M2        | Recurrence and pricing detail       | Open     |
+| DEC-007 | M2        | Location matching and travel radius | Open     |
+| DEC-008 | M3        | Proposal lifecycle                  | Open     |
+| DEC-009 | M3        | Hiring transition                   | Open     |
+| DEC-010 | M3        | Messaging lifecycle                 | Open     |
+| DEC-011 | M4        | Profile visibility                  | Open     |
+| DEC-012 | M4        | Reviews                             | Open     |
+| DEC-013 | M4        | Reports                             | Open     |
+| DEC-014 | M5        | Notification semantics              | Open     |
+| DEC-015 | M5        | Account and privacy settings        | Open     |
 
 ## DEC-001: Registration credentials
 
@@ -42,6 +42,11 @@ collected in this milestone are unspecified.
 layout and field validation shell.
 
 **Question:** Which credential model is approved for email registration and login?
+
+**Final decision:** Use email and password for login and registration.
+
+**Implementation note:** The mock UI requires at least 8 characters, one letter, and one number.
+The backend password policy remains pending and must be reconciled before API integration.
 
 ## DEC-002: Account linking
 

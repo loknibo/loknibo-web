@@ -15,11 +15,11 @@
 - [x] M0-TEST-001 — Establish Vitest and Playwright test runners.
 - [x] M0-A11Y-001 — Establish AppShell skip link and semantic main content.
 - [ ] M0-SERVICE-001 — Define typed service registry and data-source selection.
-- [ ] M0-MOCK-001 — Add deterministic mock delay and error utilities.
+- [x] M0-MOCK-001 — Add deterministic mock delay and error utilities.
 - [ ] M0-MOCK-002 — Add versioned mock persistence and reset helpers.
-- [ ] M0-SCHEMA-001 — Establish feature request and response schema pattern.
+- [x] M0-SCHEMA-001 — Establish feature request and response schema pattern.
 - [ ] M0-QUERY-001 — Establish reusable query and mutation key conventions.
-- [ ] M0-ERROR-001 — Establish feature error presentation and retry behavior.
+- [x] M0-ERROR-001 — Establish feature error presentation and retry behavior.
 - [ ] M0-A11Y-002 — Add accessibility test tooling where approved.
 
 ## M1: Authentication and onboarding
@@ -34,34 +34,42 @@
 
 ### Registration
 
-- [ ] M1-AUTH-001 — Define auth service interfaces.
-- [ ] M1-AUTH-002 — Implement mock registration service.
-- [ ] M1-AUTH-003 — Implement registration page and form.
-- [ ] M1-AUTH-004 — Add client validation and field-level errors.
-- [ ] M1-AUTH-005 — Add existing-email and server failure states.
-- [ ] M1-AUTH-006 — Add verification pending page.
-- [ ] M1-AUTH-007 — Add verification success, expiry, and failure states.
-- [ ] M1-AUTH-008 — Add resend verification behavior.
+- [x] M1-AUTH-001 — Define auth service interfaces.
+- [x] M1-AUTH-002 — Implement mock registration service.
+- [x] M1-AUTH-003 — Implement registration page and form.
+- [x] M1-AUTH-004 — Add client validation and field-level errors.
+- [x] M1-AUTH-005 — Add existing-email and server failure states.
+- [x] M1-AUTH-006 — Add verification pending page.
+- [x] M1-AUTH-007 — Add verification success, expiry, and failure states.
+- [x] M1-AUTH-008 — Add resend verification behavior.
 - [ ] M1-AUTH-009 — Add incomplete registration restoration.
-- [ ] M1-AUTH-010 — Add English and Bangla registration content.
+- [x] M1-AUTH-010 — Add English and Bangla registration content.
 - [ ] M1-AUTH-011 — Test registration with React Testing Library.
-- [ ] M1-AUTH-012 — Test critical registration journey in Playwright.
+- [x] M1-AUTH-012 — Test critical registration journey in Playwright.
 
 ### Login
 
-- [ ] M1-LOGIN-001 — Replace login placeholder with responsive form.
-- [ ] M1-LOGIN-002 — Implement mock login service.
-- [ ] M1-LOGIN-003 — Add invalid credential, unverified, and network states.
+- [x] M1-LOGIN-001 — Replace login placeholder with responsive form.
+- [x] M1-LOGIN-002 — Implement mock login service.
+- [x] M1-LOGIN-003 — Add invalid credential, unverified, and network states.
 - [ ] M1-LOGIN-004 — Add return destination after protected-route redirect.
-- [ ] M1-LOGIN-005 — Add login English and Bangla content.
+- [x] M1-LOGIN-005 — Add login English and Bangla content.
 - [ ] M1-LOGIN-006 — Add login component and E2E tests.
 
 ### Google authentication
 
-- [ ] M1-GOOGLE-001 — Implement mock provider interaction boundary.
-- [ ] M1-GOOGLE-002 — Add success, cancellation, and failure states.
-- [ ] M1-GOOGLE-003 — Add first-time and existing-user routing.
+- [x] M1-GOOGLE-001 — Implement mock provider interaction boundary.
+- [x] M1-GOOGLE-002 — Add success, cancellation, and failure states.
+- [x] M1-GOOGLE-003 — Add first-time and existing-user routing.
 - [ ] M1-GOOGLE-004 — Add account-linking handoff when approved. BLOCKED: DEC-002.
+
+### Password recovery
+
+- [x] M1-RECOVERY-001 — Implement forgot-password page and mock request.
+- [x] M1-RECOVERY-002 — Implement reset-password page and mock completion.
+- [x] M1-RECOVERY-003 — Add invalid, expired-token, validation, and success states.
+- [x] M1-RECOVERY-004 — Add English and Bangla password recovery content.
+- [x] M1-RECOVERY-005 — Test the complete password recovery journey.
 
 ### Onboarding
 
