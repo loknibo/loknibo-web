@@ -41,7 +41,12 @@ export function Password({
             visible ? "opacity-0" : "opacity-100",
           )}
         >
-          <HugeiconsIcon aria-hidden="true" icon={ViewIcon} size={18} strokeWidth={1.8} />
+          <HugeiconsIcon
+            aria-hidden="true"
+            icon={ViewIcon}
+            size={18}
+            className="text-muted-foreground"
+          />
         </span>
         <span
           className={cn(
@@ -49,7 +54,12 @@ export function Password({
             visible ? "opacity-100" : "opacity-0",
           )}
         >
-          <HugeiconsIcon aria-hidden="true" icon={ViewOffIcon} size={18} strokeWidth={1.8} />
+          <HugeiconsIcon
+            aria-hidden="true"
+            icon={ViewOffIcon}
+            size={18}
+            className="text-muted-foreground"
+          />
         </span>
       </button>
     </div>

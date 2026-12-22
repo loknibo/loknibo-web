@@ -108,12 +108,7 @@ export function LoginPage() {
                 onDismiss={() => clearErrors("root")}
               />
             )}
-            <Button
-              className="w-full rounded-xl"
-              disabled={!ready}
-              isLoading={isSubmitting}
-              type="submit"
-            >
+            <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
               {t("auth:login.submit")}
             </Button>
           </FieldGroup>
@@ -211,12 +206,7 @@ export function RegisterPage() {
                 onDismiss={() => clearErrors("root")}
               />
             )}
-            <Button
-              className="w-full rounded-xl"
-              disabled={!ready}
-              isLoading={isSubmitting}
-              type="submit"
-            >
+            <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
               {t("auth:register.submit")}
             </Button>
           </FieldGroup>
@@ -293,7 +283,7 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
           />
         )}
         <Button
-          className="w-full rounded-xl"
+          className="w-full"
           disabled={!ready || (pending !== null && pending !== "verify")}
           isLoading={pending === "verify"}
           onClick={() => void verify()}
@@ -302,7 +292,7 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
           {t("auth:verifyEmail.verify")}
         </Button>
         <Button
-          className="w-full rounded-xl"
+          className="w-full"
           disabled={!ready || (pending !== null && pending !== "resend")}
           isLoading={pending === "resend"}
           onClick={() => void resend()}
@@ -369,7 +359,7 @@ export function ForgotPasswordPage() {
           </div>
           <p className="text-xs text-muted-foreground">{t("auth:forgotPassword.mockHint")}</p>
           <LocalizedLink
-            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground"
+            className="inline-flex h-11 w-full items-center justify-center bg-primary px-5 text-sm font-medium text-primary-foreground"
             to={getLocalizedPath("/auth/reset-password?token=loknibo-mock-reset", locale)}
           >
             {t("auth:forgotPassword.openMockReset")}
@@ -394,12 +384,7 @@ export function ForgotPasswordPage() {
                 onDismiss={() => clearErrors("root")}
               />
             )}
-            <Button
-              className="w-full rounded-xl"
-              disabled={!ready}
-              isLoading={isSubmitting}
-              type="submit"
-            >
+            <Button className="w-full " disabled={!ready} isLoading={isSubmitting} type="submit">
               {t("auth:forgotPassword.submit")}
             </Button>
           </FieldGroup>
@@ -463,7 +448,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
             </p>
           </div>
           <LocalizedLink
-            className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground"
+            className="inline-flex h-11 w-full items-center justify-center  bg-primary px-5 text-sm font-medium text-primary-foreground"
             to="/auth/login"
           >
             {t("auth:resetPassword.signIn")}
@@ -501,12 +486,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
                 onDismiss={() => clearErrors("root")}
               />
             )}
-            <Button
-              className="w-full rounded-xl"
-              disabled={!ready}
-              isLoading={isSubmitting}
-              type="submit"
-            >
+            <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
               {t("auth:resetPassword.submit")}
             </Button>
           </FieldGroup>
@@ -583,13 +563,13 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               <LocalizedLink
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground"
+                className="inline-flex h-11 items-center justify-center  bg-primary px-5 text-sm font-medium text-primary-foreground"
                 to="/auth/google/callback?scenario=success"
               >
                 {t("auth:googleCallback.retry")}
               </LocalizedLink>
               <LocalizedLink
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-input bg-card px-5 text-sm font-medium"
+                className="inline-flex h-11 items-center justify-center  border border-input bg-card px-5 text-sm font-medium"
                 to="/auth/login"
               >
                 {t("auth:googleCallback.back")}
