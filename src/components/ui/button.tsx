@@ -2,6 +2,8 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
+import { Classic } from "@/components/loading-ui/classic";
+
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap shadow-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 active:not-aria-[haspopup]:translate-y-0 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive-border aria-invalid:ring-3 aria-invalid:ring-destructive-ring motion-reduce:transform-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -41,17 +43,34 @@ const buttonVariants = cva(
 );
 
 function Button({
+  children,
   className,
+  disabled,
+  isLoading = false,
   variant = "default",
   size = "lg",
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    isLoading?: boolean;
+  }) {
   return (
     <ButtonPrimitive
+      aria-busy={isLoading || undefined}
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      data-loading={isLoading || undefined}
+      className={cn("relative", buttonVariants({ variant, size, className }))}
+      disabled={disabled || isLoading}
       {...props}
-    />
+    >
+      <span
+        aria-hidden={isLoading || undefined}
+        className={cn("contents", isLoading && "invisible")}
+      >
+        {children}
+      </span>
+      {isLoading && <Classic className="absolute inset-0 m-auto text-current" />}
+    </ButtonPrimitive>
   );
 }
 

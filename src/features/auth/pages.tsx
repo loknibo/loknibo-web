@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { Classic } from "@/components/loading-ui/classic";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { getLocalizedPath } from "@/i18n/locale-utils";
@@ -102,8 +103,13 @@ export function LoginPage() {
               </div>
             </div>
             {errors.root?.message && <AuthFormError message={errors.root.message} />}
-            <Button className="w-full rounded-xl" disabled={!ready || isSubmitting} type="submit">
-              {t(isSubmitting ? "auth:login.submitting" : "auth:login.submit")}
+            <Button
+              className="w-full rounded-xl"
+              disabled={!ready}
+              isLoading={isSubmitting}
+              type="submit"
+            >
+              {t("auth:login.submit")}
             </Button>
           </FieldGroup>
         </form>
@@ -198,8 +204,13 @@ export function RegisterPage() {
               {...register("confirmPassword")}
             />
             {errors.root?.message && <AuthFormError message={errors.root.message} />}
-            <Button className="w-full rounded-xl" disabled={!ready || isSubmitting} type="submit">
-              {t(isSubmitting ? "auth:register.submitting" : "auth:register.submit")}
+            <Button
+              className="w-full rounded-xl"
+              disabled={!ready}
+              isLoading={isSubmitting}
+              type="submit"
+            >
+              {t("auth:register.submit")}
             </Button>
           </FieldGroup>
         </form>
@@ -270,20 +281,22 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
         {error && <AuthFormError message={error} />}
         <Button
           className="w-full rounded-xl"
-          disabled={!ready || pending !== null}
+          disabled={!ready || (pending !== null && pending !== "verify")}
+          isLoading={pending === "verify"}
           onClick={() => void verify()}
           type="button"
         >
-          {t(pending === "verify" ? "auth:verifyEmail.verifying" : "auth:verifyEmail.verify")}
+          {t("auth:verifyEmail.verify")}
         </Button>
         <Button
           className="w-full rounded-xl"
-          disabled={!ready || pending !== null}
+          disabled={!ready || (pending !== null && pending !== "resend")}
+          isLoading={pending === "resend"}
           onClick={() => void resend()}
           type="button"
           variant="outline"
         >
-          {t(pending === "resend" ? "auth:verifyEmail.resending" : "auth:verifyEmail.resend")}
+          {t("auth:verifyEmail.resend")}
         </Button>
         <div className="text-center">
           <LocalizedLink
@@ -362,8 +375,13 @@ export function ForgotPasswordPage() {
               {...register("email")}
             />
             {errors.root?.message && <AuthFormError message={errors.root.message} />}
-            <Button className="w-full rounded-xl" disabled={!ready || isSubmitting} type="submit">
-              {t(isSubmitting ? "auth:forgotPassword.submitting" : "auth:forgotPassword.submit")}
+            <Button
+              className="w-full rounded-xl"
+              disabled={!ready}
+              isLoading={isSubmitting}
+              type="submit"
+            >
+              {t("auth:forgotPassword.submit")}
             </Button>
           </FieldGroup>
         </form>
@@ -454,8 +472,13 @@ export function ResetPasswordPage({ token }: { token: string }) {
             />
             {errors.token?.message && <AuthFormError message={t("validation:invalidResetToken")} />}
             {errors.root?.message && <AuthFormError message={errors.root.message} />}
-            <Button className="w-full rounded-xl" disabled={!ready || isSubmitting} type="submit">
-              {t(isSubmitting ? "auth:resetPassword.submitting" : "auth:resetPassword.submit")}
+            <Button
+              className="w-full rounded-xl"
+              disabled={!ready}
+              isLoading={isSubmitting}
+              type="submit"
+            >
+              {t("auth:resetPassword.submit")}
             </Button>
           </FieldGroup>
         </form>
@@ -511,10 +534,7 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
       <div aria-live="polite" className="space-y-5 text-center">
         {status === "loading" && (
           <>
-            <div
-              aria-hidden="true"
-              className="mx-auto size-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary motion-reduce:animate-none"
-            />
+            <Classic aria-label={t("auth:googleCallback.loading")} className="mx-auto size-8" />
             <p className="text-sm font-medium">{t("auth:googleCallback.loading")}</p>
           </>
         )}
