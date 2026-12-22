@@ -50,6 +50,16 @@ backend confirmation. None is implemented or claimed to exist.
 - **Response:** Existing/new-user state, required profile fields, and session summary.
 - **Pending:** Account linking (DEC-002).
 
+### API-M1-006: Password recovery
+
+- **Purpose:** Request and complete a password reset.
+- **Request:** Normalized email for the request; opaque one-time token and approved password for
+  completion.
+- **Response:** Generic request acknowledgement and reset completion state.
+- **Errors:** Invalid or expired token, validation, rate limited, and service unavailable.
+- **Security:** Do not reveal whether an email is registered; do not log tokens or passwords.
+- **Pending:** Token expiry, resend policy, and password complexity.
+
 ### API-M1-005: Onboarding
 
 - **Purpose:** Read and update onboarding progress.

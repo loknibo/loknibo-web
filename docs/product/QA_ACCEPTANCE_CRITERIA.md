@@ -45,6 +45,21 @@ returns to the auth screen without a session.
 Given `/auth/login` or `/bn/auth/login`, when rendered, then the page has the shared auth layout,
 contains no `contentinfo`, has the correct document language, and remains usable on mobile.
 
+### QA-M1-AUTH-007
+
+Given a password reset request, when the mock service succeeds, then the reset form is reachable and
+the entered email is not exposed in another user's context.
+
+### QA-M1-AUTH-008
+
+Given an invalid or expired password reset token, when the form submits, then no success state appears
+and the user receives an actionable link error.
+
+### QA-M1-AUTH-009
+
+Given the Google callback scenarios `success`, `cancelled`, `failure`, and `incomplete`, when each
+callback resolves, then the user sees the matching redirect or recoverable callback state.
+
 ## Onboarding
 
 ### QA-M1-ONBOARD-001

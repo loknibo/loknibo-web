@@ -29,6 +29,26 @@ describe("mock auth service", () => {
     });
   });
 
+  it("rejects known registration failures without a success fallback", async () => {
+    const service = createMockAuthService({ delay: 0 });
+    const validInput = {
+      name: "Nadia Rahman",
+      email: "existing@loknibo.test",
+      password: "Password1",
+      confirmPassword: "Password1",
+    };
+
+    await expect(service.register(validInput)).rejects.toMatchObject({
+      code: "EMAIL_EXISTS",
+    });
+
+    await expect(
+      service.register({ ...validInput, email: "network@loknibo.test" }),
+    ).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+    });
+  });
+
   it("handles Google callback scenarios explicitly", async () => {
     const service = createMockAuthService({ delay: 0 });
 
