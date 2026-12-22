@@ -23,7 +23,7 @@ export function AuthPageShell({ children, description, title }: AuthPageShellPro
         <aside className="relative hidden overflow-hidden border-r border-border/70 bg-secondary/75 p-10 lg:flex lg:flex-col lg:justify-between">
           <div
             aria-hidden="true"
-            className="absolute -top-24 -right-24 size-72 rounded-full border-[48px] border-primary/10"
+            className="absolute -top-24 -right-24 size-72 rounded-full border-48 border-primary/10"
           />
           <div className="relative">
             <p className="eyebrow">{t("shared.eyebrow")}</p>
