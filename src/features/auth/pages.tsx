@@ -8,9 +8,9 @@ import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
-import { Classic } from "@/components/loading-ui/classic";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
@@ -336,6 +336,7 @@ export function ForgotPasswordPage() {
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
   const locale = useLocale();
+
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const {
     clearErrors,
@@ -571,7 +572,7 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
       <div aria-live="polite" className="space-y-5 text-center">
         {status === "loading" && (
           <>
-            <Classic aria-label={t("auth:googleCallback.loading")} className="mx-auto size-8" />
+            <Spinner aria-label={t("auth:googleCallback.loading")} className="mx-auto size-8" />
             <p className="text-sm font-medium">{t("auth:googleCallback.loading")}</p>
           </>
         )}
