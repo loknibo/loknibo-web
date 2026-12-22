@@ -3,7 +3,6 @@
     "title": "Loknibo | Local services and work",
     "description": "Find local service professionals, post work, and build a dependable work network across Bangladesh."
   },
-  "eyebrow": "Bangladesh-first local marketplace",
   "title": "Find the help you need, close to home.",
   "description": "Discover local service professionals, post jobs, and build a dependable work network in your area.",
   "actions": {
@@ -40,7 +39,6 @@
     }
   },
   "steps": {
-    "eyebrow": "Built around everyday work",
     "describe": {
       "title": "Describe the work",
       "description": "Search for a service or post a one-time or recurring job."

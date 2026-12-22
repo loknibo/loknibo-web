@@ -29,7 +29,6 @@ export function HomePage() {
     <AppShell>
       <section className="hero-grid site-container py-16 sm:py-24">
         <div className="flex max-w-2xl flex-col items-start gap-7">
-          <p className="eyebrow">{t("eyebrow")}</p>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
             {t("title")}
           </h1>
@@ -86,8 +85,7 @@ export function HomePage() {
       </section>
       <section className="border-y border-border bg-muted/40 py-14">
         <div className="site-container">
-          <p className="eyebrow">{t("steps.eyebrow")}</p>
-          <div className="mt-8 grid gap-8 md:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-3">
             <article>
               <span className="step-number">01</span>
               <h2 className="mt-4 text-xl font-medium">{t("steps.describe.title")}</h2>

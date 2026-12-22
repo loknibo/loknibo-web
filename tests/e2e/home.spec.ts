@@ -11,6 +11,7 @@ test("shows the public marketplace entry points", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Find a worker" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Browse jobs" })).toBeVisible();
+  await expect(page.locator(".eyebrow")).toHaveCount(0);
 });
 
 test("renders the public page without mobile overflow", async ({ page }) => {

@@ -133,8 +133,10 @@ Pay particular attention to Bangla line-height, wrapping, button widths, form la
 - Avoid unnecessary animations.
 - Avoid excessive decorative elements.
 - Avoid excessive pill-shaped elements.
+- Never use eyebrow or kicker text; let hierarchy come from headings, spacing, and contrast.
 - Use whitespace to create hierarchy.
 - Use authentic, relevant imagery when imagery genuinely improves understanding.
+- Use animation where seems fit using Emil's skill.
 
 The design should feel premium through precision and consistency, not visual decoration.
 

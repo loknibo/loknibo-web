@@ -92,8 +92,7 @@ export function PagePlaceholderContent({ page, values = {} }: PagePlaceholderPro
         <HugeiconsIcon aria-hidden="true" icon={BriefcaseBusinessIcon} />
       </div>
       <div className="max-w-2xl">
-        <p className="eyebrow">{t("common:brand")}</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
         <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground">{description}</p>
       </div>
     </section>
