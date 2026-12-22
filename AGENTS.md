@@ -148,3 +148,71 @@ verify `biome check --write` produces the expected grouping.
 - Never add a `Co-authored-by:` trailer, co-author line, or automatic co-author attribution.
 - Do not rewrite shared history or force-push unless explicitly instructed.
 - Do not push unless explicitly requested.
+
+## Specialist Agent Delegation
+
+Loknibo uses two specialist instruction files:
+
+- `agents/frontend-specialist.md`
+- `agents/qa-specialist.md`
+
+### Frontend Specialist
+
+Consult and follow `agents/frontend-specialist.md` whenever:
+
+- Building or modifying UI.
+- Creating new pages or layouts.
+- Implementing forms and interactions.
+- Creating or modifying shared components.
+- Improving visual design.
+- Working on responsive behavior.
+- Implementing accessibility improvements.
+- Implementing frontend internationalization.
+
+The Frontend Specialist is responsible for design consistency, shadcn/ui usage, Base UI integration, usability, and implementation quality.
+
+### QA Specialist
+
+Consult and follow `agents/qa-specialist.md` whenever:
+
+- Implementing a significant feature.
+- Modifying shared components.
+- Changing routing or authentication.
+- Changing internationalization.
+- Modifying forms or complex interactions.
+- Fixing bugs.
+- Preparing a feature for release.
+
+The QA Specialist must independently verify functionality, accessibility, localization, responsive behavior, and regression risks.
+
+### Collaboration Workflow
+
+For significant frontend features:
+
+1. Understand the product requirements and existing architecture.
+2. Consult the Frontend Specialist instructions.
+3. Implement the feature using the established design system.
+4. Consult the QA Specialist instructions.
+5. Run relevant automated and manual tests.
+6. Fix identified defects.
+7. Repeat testing after fixes.
+8. Report the final implementation and QA status.
+
+Do not treat the existence of these files as a substitute for actually following their instructions.
+
+### Design System Enforcement
+
+- shadcn/ui is the mandatory default UI component system.
+- Follow the project's established Base UI-based implementation.
+- Do not introduce competing component libraries without approval.
+- Use centralized Loknibo design tokens.
+- Prioritize accessibility and excellent user experience.
+- Avoid generic, unpolished, or inconsistent UI.
+- Do not mark a frontend feature complete without reviewing its actual rendered appearance and behavior.
+
+### Quality and Git Rules
+
+- Use Biome, not ESLint.
+- Commit regularly in small, logical commits.
+- Never add a co-author trailer to commit messages.
+- Never claim a test, build, or audit passed without executing it.
