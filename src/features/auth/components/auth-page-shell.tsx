@@ -26,8 +26,7 @@ export function AuthPageShell({ children, description, title }: AuthPageShellPro
             className="absolute -top-24 -right-24 size-72 rounded-full border-48 border-primary/10"
           />
           <div className="relative">
-            <p className="eyebrow">{t("shared.eyebrow")}</p>
-            <h2 className="mt-5 max-w-sm text-4xl font-semibold tracking-tight text-balance">
+            <h2 className="max-w-sm text-4xl font-semibold tracking-tight text-balance">
               {t("shared.title")}
             </h2>
             <p className="mt-5 max-w-sm leading-7 text-muted-foreground">
@@ -49,11 +48,8 @@ export function AuthPageShell({ children, description, title }: AuthPageShellPro
           </div>
         </aside>
         <div className="p-6 sm:p-10 lg:p-12">
-          <div className="mx-auto max-w-md">
+          <div className="max-w-md">
             <div className="mb-8">
-              <p className="mb-3 text-sm font-semibold text-primary lg:hidden">
-                {t("common:brand")}
-              </p>
               <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">{description}</p>
             </div>
