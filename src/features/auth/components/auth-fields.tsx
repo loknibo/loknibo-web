@@ -1,11 +1,11 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Password } from "@/components/ui/password";
 
 import { useAuthReady } from "../hooks/use-auth-ready";
 
@@ -69,21 +69,29 @@ export function useValidationErrorMessage() {
 export function AuthPasswordField(props: AuthFieldProps) {
   const { t } = useTranslation("auth");
   const ready = useAuthReady();
-  const [visible, setVisible] = useState(false);
+  const { className, description, error, id, label, ...inputProps } = props;
+  const descriptionId = description ? `${id}-description` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
 
   return (
-    <div className="relative">
-      <AuthField {...props} className="pr-20" type={visible ? "text" : "password"} />
-      <Button
-        aria-label={t(visible ? "shared.hidePassword" : "shared.showPassword")}
-        className="absolute top-[1.55rem] right-1.5 h-8 px-2 text-xs"
-        disabled={!ready}
-        onClick={() => setVisible((current) => !current)}
-        type="button"
-        variant="ghost"
-      >
-        {t(visible ? "shared.hidePassword" : "shared.showPassword")}
-      </Button>
-    </div>
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Password
+        {...inputProps}
+        aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
+        aria-invalid={Boolean(error)}
+        className={cn("h-11 rounded-xl bg-background/50 px-3", className)}
+        hideLabel={t("shared.hidePassword")}
+        id={id}
+        showLabel={t("shared.showPassword")}
+        toggleDisabled={!ready}
+      />
+      {description && <FieldDescription id={descriptionId}>{description}</FieldDescription>}
+      {error && (
+        <FieldError id={errorId}>
+          <span>{error}</span>
+        </FieldError>
+      )}
+    </Field>
   );
 }

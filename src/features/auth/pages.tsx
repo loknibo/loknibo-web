@@ -8,12 +8,17 @@ import { useTranslation } from "react-i18next";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Button } from "@/components/ui/button";
-import { FieldGroup, FieldSeparator } from "@/components/ui/field";
+import { FieldGroup } from "@/components/ui/field";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
 import { AuthField, AuthPasswordField, useValidationErrorMessage } from "./components/auth-fields";
-import { AuthFooterLink, AuthPageShell, useAuthErrorMessage } from "./components/auth-page-shell";
+import {
+  AuthDivider,
+  AuthFooterLink,
+  AuthPageShell,
+  useAuthErrorMessage,
+} from "./components/auth-page-shell";
 import { GoogleAuthButton } from "./components/google-auth-button";
 import { useAuthNavigation } from "./hooks/use-auth-navigation";
 import { useAuthReady } from "./hooks/use-auth-ready";
@@ -65,7 +70,7 @@ export function LoginPage() {
     <AuthPageShell description={t("auth:login.description")} title={t("auth:login.title")}>
       <div className="space-y-6">
         <GoogleAuthButton labelKey="login.google" />
-        <FieldSeparator>{t("auth:shared.or")}</FieldSeparator>
+        <AuthDivider>{t("auth:shared.or")}</AuthDivider>
         <form noValidate onSubmit={onSubmit}>
           <FieldGroup>
             <AuthField
@@ -87,12 +92,14 @@ export function LoginPage() {
                 placeholder={t("auth:login.passwordPlaceholder")}
                 {...register("password")}
               />
-              <LocalizedLink
-                className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
-                to="/auth/forgot-password"
-              >
-                {t("auth:login.forgotPassword")}
-              </LocalizedLink>
+              <div className="mt-2 flex justify-end">
+                <LocalizedLink
+                  className="text-sm font-medium text-primary hover:underline"
+                  to="/auth/forgot-password"
+                >
+                  {t("auth:login.forgotPassword")}
+                </LocalizedLink>
+              </div>
             </div>
             {errors.root?.message && <AuthFormError message={errors.root.message} />}
             <Button className="w-full rounded-xl" disabled={!ready || isSubmitting} type="submit">
@@ -152,7 +159,7 @@ export function RegisterPage() {
     <AuthPageShell description={t("auth:register.description")} title={t("auth:register.title")}>
       <div className="space-y-6">
         <GoogleAuthButton labelKey="register.google" />
-        <FieldSeparator>{t("auth:shared.or")}</FieldSeparator>
+        <AuthDivider>{t("auth:shared.or")}</AuthDivider>
         <form noValidate onSubmit={onSubmit}>
           <FieldGroup>
             <AuthField
