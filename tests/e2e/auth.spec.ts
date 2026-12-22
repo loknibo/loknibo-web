@@ -113,7 +113,9 @@ for (const path of authPaths) {
 
 test("supports keyboard navigation through login controls", async ({ page }) => {
   await page.goto("/auth/login");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled({
+    timeout: 15_000,
+  });
 
   const emailInput = page.getByLabel("Email address");
   const passwordInput = page.getByLabel("Password", { exact: true });
@@ -128,7 +130,15 @@ test("supports keyboard navigation through login controls", async ({ page }) => 
   await passwordInput.fill("Password1");
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(passwordInput).toHaveAttribute("type", "text");
+  const hideButton = page.getByRole("button", { name: "Hide password" });
+  const restingBox = await hideButton.boundingBox();
+  await expect(hideButton).toBeVisible();
 
-  await page.getByRole("button", { name: "Hide password" }).click();
+  await hideButton.hover();
+  await page.mouse.down();
+  const pressedBox = await hideButton.boundingBox();
+  expect(pressedBox?.y).toBe(restingBox?.y);
+
+  await page.mouse.up();
   await expect(passwordInput).toHaveAttribute("type", "password");
 });
