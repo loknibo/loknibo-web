@@ -124,4 +124,11 @@ test("supports keyboard navigation through login controls", async ({ page }) => 
   await expect(passwordInput).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Show password" })).toBeFocused();
+
+  await passwordInput.fill("Password1");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(passwordInput).toHaveAttribute("type", "text");
+
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(passwordInput).toHaveAttribute("type", "password");
 });
