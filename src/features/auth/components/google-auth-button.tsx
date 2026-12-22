@@ -21,7 +21,7 @@ export function GoogleAuthButton({ labelKey, scenario = "success" }: GoogleAuthB
 
   return (
     <Button
-      className="w-full rounded-xl bg-card"
+      className="w-full bg-card"
       disabled={!ready}
       onClick={() => {
         void router.navigate({

@@ -19,7 +19,7 @@ export function AuthPageShell({ children, description, title }: AuthPageShellPro
 
   return (
     <section className="site-container py-8 sm:py-12 lg:py-16">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-border/80 bg-card shadow-xl lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-border/80 bg-card lg:grid-cols-[0.9fr_1.1fr]">
         <aside className="relative hidden overflow-hidden border-r border-border/70 bg-secondary/75 p-10 lg:flex lg:flex-col lg:justify-between">
           <div
             aria-hidden="true"
