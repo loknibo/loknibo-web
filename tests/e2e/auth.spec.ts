@@ -1,0 +1,127 @@
+import { expect, test } from "@playwright/test";
+
+const appUrlPattern = /\/app$/;
+const loginUrlPattern = /\/auth\/login$/;
+const onboardingUrlPattern = /\/onboarding$/;
+const verificationUrlPattern = /\/auth\/verify-email\?/;
+const authPaths = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/verify-email?email=nadia%40loknibo.test&token=loknibo-mock-verification",
+  "/auth/forgot-password",
+  "/auth/reset-password?token=loknibo-mock-reset",
+  "/auth/google/callback?scenario=cancelled",
+];
+
+test("renders the focused auth layout and validates login", async ({ page }) => {
+  await page.goto("/auth/login");
+
+  await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+
+  await page.getByLabel("Email address").fill("not-an-email");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await expect(page.getByText("This field is required.")).toBeVisible();
+});
+
+test("signs in with the mock email service", async ({ page }) => {
+  await page.goto("/auth/login");
+
+  await page.getByLabel("Email address").fill("demo@loknibo.test");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page).toHaveURL(appUrlPattern);
+  await expect(page.getByRole("heading", { name: "Your Loknibo workspace" })).toBeVisible();
+});
+
+test("completes registration and mock email verification", async ({ page }) => {
+  await page.goto("/auth/register");
+
+  await page.getByLabel("Full name").fill("Nadia Rahman");
+  await page.getByLabel("Email address").fill("nadia@loknibo.test");
+  await page.getByLabel("Create a password", { exact: true }).fill("Password1");
+  await page.getByLabel("Confirm password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+
+  await expect(page).toHaveURL(verificationUrlPattern);
+  await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Verify email", exact: true }).click();
+
+  await expect(page).toHaveURL(onboardingUrlPattern);
+  await expect(page.getByRole("heading", { name: "Set up your account" })).toBeVisible();
+});
+
+test("completes the mock password reset flow", async ({ page }) => {
+  await page.goto("/auth/forgot-password");
+
+  await page.getByLabel("Email address").fill("nadia@loknibo.test");
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Open reset form" }).click();
+  await page.getByLabel("New password", { exact: true }).fill("NewPassword1");
+  await page.getByLabel("Confirm new password", { exact: true }).fill("NewPassword1");
+  await page.getByRole("button", { name: "Update password" }).click();
+
+  await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
+  await page.getByRole("link", { name: "Continue to sign in" }).click();
+  await expect(page).toHaveURL(loginUrlPattern);
+});
+
+test("handles Google callback success and cancellation", async ({ page }) => {
+  await page.goto("/auth/login");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+
+  await expect(page).toHaveURL(appUrlPattern);
+
+  await page.goto("/auth/google/callback?scenario=cancelled");
+  await expect(page.getByRole("heading", { name: "Google sign-in was cancelled" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to sign in" })).toBeVisible();
+});
+
+test("supports the Bangla auth flow without a footer", async ({ page }) => {
+  await page.goto("/bn/auth/login");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })).toHaveValue("bn");
+  await expect(page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })).toBeEnabled({
+    timeout: 15_000,
+  });
+  await expect(page.getByRole("heading", { name: "লোকনিবোতে সাইন ইন করুন" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Google দিয়ে চালিয়ে যান" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+});
+
+for (const path of authPaths) {
+  test(`keeps ${path} usable on a narrow mobile viewport`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(path);
+    await expect(page.locator("main")).toBeVisible();
+
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+
+    expect(hasOverflow, path).toBe(false);
+  });
+}
+
+test("supports keyboard navigation through login controls", async ({ page }) => {
+  await page.goto("/auth/login");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
+
+  const emailInput = page.getByLabel("Email address");
+  const passwordInput = page.getByLabel("Password", { exact: true });
+
+  await emailInput.focus();
+  await page.keyboard.press("Tab");
+
+  await expect(passwordInput).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Show password" })).toBeFocused();
+});

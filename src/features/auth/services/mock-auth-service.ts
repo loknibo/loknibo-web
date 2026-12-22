@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type { AuthSession } from "../authorization";
 import { loginSchema, registerSchema, resetPasswordSchema } from "../schemas";
 import type {
@@ -15,6 +17,13 @@ const mockSessionStorageKey = "loknibo:mock-auth-session";
 const registeredEmail = "existing@loknibo.test";
 const verificationToken = "loknibo-mock-verification";
 const resetToken = "loknibo-mock-reset";
+const authSessionSchema = z.object({
+  user: z.object({
+    id: z.string(),
+    mode: z.enum(["seeker", "provider"]),
+    verified: z.boolean(),
+  }),
+});
 
 export const mockAuthErrorCodes = [
   "AUTH_CANCELLED",
@@ -221,26 +230,15 @@ function readSession(storage: Storage | null): AuthSession | null {
   }
 
   try {
-    const candidate: unknown = JSON.parse(rawSession);
+    const result = authSessionSchema.safeParse(JSON.parse(rawSession));
 
-    if (
-      candidate &&
-      typeof candidate === "object" &&
-      "user" in candidate &&
-      candidate.user &&
-      typeof candidate.user === "object" &&
-      "id" in candidate.user &&
-      typeof candidate.user.id === "string" &&
-      "mode" in candidate.user &&
-      (candidate.user.mode === "seeker" || candidate.user.mode === "provider") &&
-      "verified" in candidate.user &&
-      typeof candidate.user.verified === "boolean"
-    ) {
-      return candidate as AuthSession;
+    if (result.success) {
+      return result.data;
     }
   } catch {
     storage.removeItem(mockSessionStorageKey);
   }
 
+  storage.removeItem(mockSessionStorageKey);
   return null;
 }

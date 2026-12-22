@@ -3,6 +3,14 @@ export const pageTranslationKeys = {
     title: "profile:account.title",
     description: "profile:account.description",
   },
+  forgotPassword: {
+    title: "auth:forgotPassword.title",
+    description: "auth:forgotPassword.description",
+  },
+  googleCallback: {
+    title: "auth:googleCallback.title",
+    description: "auth:googleCallback.description",
+  },
   home: {
     title: "home:meta.title",
     description: "home:meta.description",
@@ -39,6 +47,10 @@ export const pageTranslationKeys = {
     title: "auth:register.title",
     description: "auth:register.description",
   },
+  resetPassword: {
+    title: "auth:resetPassword.title",
+    description: "auth:resetPassword.description",
+  },
   seeker: {
     title: "profile:seeker.title",
     description: "profile:seeker.description",
@@ -50,6 +62,10 @@ export const pageTranslationKeys = {
   terms: {
     title: "legal:terms.title",
     description: "legal:terms.description",
+  },
+  verifyEmail: {
+    title: "auth:verifyEmail.title",
+    description: "auth:verifyEmail.description",
   },
   workers: {
     title: "jobs:workers.title",

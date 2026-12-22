@@ -1,6 +1,11 @@
 {
   "required": "This field is required.",
   "invalidEmail": "Enter a valid email address.",
+  "nameTooShort": "Enter at least 2 characters.",
+  "passwordTooShort": "Use at least 8 characters.",
+  "passwordLetterRequired": "Include at least one letter.",
+  "passwordNumberRequired": "Include at least one number.",
+  "invalidResetToken": "This reset link is invalid or expired.",
   "invalidPhone": "Enter a valid phone number.",
   "passwordMismatch": "Passwords do not match.",
   "invalidOtp": "Enter a valid OTP."

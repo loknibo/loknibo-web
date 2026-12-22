@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 
 import { createI18nInstance } from "@/i18n/config";
+import { getLocaleFromPathname } from "@/i18n/locale-utils";
 import { createQueryClient } from "@/lib/query-client";
 import type { RouterContext } from "@/lib/router-context";
 
@@ -8,13 +9,15 @@ import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
   const queryClient = createQueryClient();
-  const i18n = createI18nInstance();
+  const locale =
+    typeof window === "undefined" ? "en" : getLocaleFromPathname(window.location.pathname);
+  const i18n = createI18nInstance(locale);
   const router = createTanStackRouter({
     routeTree,
     context: {
       authSession: null,
       i18n,
-      locale: "en",
+      locale,
       queryClient,
     } satisfies RouterContext,
     scrollRestoration: true,
