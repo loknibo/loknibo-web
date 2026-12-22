@@ -81,7 +81,6 @@ export function LoginPage() {
               id="login-email"
               inputMode="email"
               label={t("auth:login.emailLabel")}
-              placeholder={t("auth:login.emailPlaceholder")}
               type="email"
               {...register("email")}
             />
@@ -91,7 +90,6 @@ export function LoginPage() {
                 error={getValidationErrorMessage(errors.password?.message)}
                 id="login-password"
                 label={t("auth:login.passwordLabel")}
-                placeholder={t("auth:login.passwordPlaceholder")}
                 {...register("password")}
               />
               <div className="mt-2 flex justify-end">
@@ -180,7 +178,6 @@ export function RegisterPage() {
               error={getValidationErrorMessage(errors.name?.message)}
               id="register-name"
               label={t("auth:register.nameLabel")}
-              placeholder={t("auth:register.namePlaceholder")}
               {...register("name")}
             />
             <AuthField
@@ -189,7 +186,6 @@ export function RegisterPage() {
               id="register-email"
               inputMode="email"
               label={t("auth:register.emailLabel")}
-              placeholder={t("auth:register.emailPlaceholder")}
               type="email"
               {...register("email")}
             />
@@ -199,7 +195,6 @@ export function RegisterPage() {
               error={getValidationErrorMessage(errors.password?.message)}
               id="register-password"
               label={t("auth:register.passwordLabel")}
-              placeholder={t("auth:register.passwordPlaceholder")}
               {...register("password")}
             />
             <AuthPasswordField
@@ -207,7 +202,6 @@ export function RegisterPage() {
               error={getValidationErrorMessage(errors.confirmPassword?.message)}
               id="register-confirm-password"
               label={t("auth:register.confirmPasswordLabel")}
-              placeholder={t("auth:register.confirmPasswordPlaceholder")}
               {...register("confirmPassword")}
             />
             {errors.root?.message && (
@@ -390,7 +384,6 @@ export function ForgotPasswordPage() {
               id="forgot-password-email"
               inputMode="email"
               label={t("auth:forgotPassword.emailLabel")}
-              placeholder={t("auth:forgotPassword.emailPlaceholder")}
               type="email"
               {...register("email")}
             />
@@ -485,7 +478,6 @@ export function ResetPasswordPage({ token }: { token: string }) {
               error={getValidationErrorMessage(errors.password?.message)}
               id="reset-password"
               label={t("auth:resetPassword.passwordLabel")}
-              placeholder={t("auth:resetPassword.passwordPlaceholder")}
               {...register("password")}
             />
             <AuthPasswordField
@@ -493,7 +485,6 @@ export function ResetPasswordPage({ token }: { token: string }) {
               error={getValidationErrorMessage(errors.confirmPassword?.message)}
               id="reset-confirm-password"
               label={t("auth:resetPassword.confirmPasswordLabel")}
-              placeholder={t("auth:resetPassword.confirmPasswordPlaceholder")}
               {...register("confirmPassword")}
             />
             {errors.token?.message && (
