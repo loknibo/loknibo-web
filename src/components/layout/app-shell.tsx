@@ -27,7 +27,7 @@ export function AppShell({ children, showFooter = true }: AppShellProps) {
             >
               L
             </span>
-            <span>{t("common:brand")}</span>
+            <span className="hidden min-[360px]:inline">{t("common:brand")}</span>
           </LocalizedLink>
           <nav aria-label={t("navigation:primary")} className="flex items-center gap-2">
             <LocalizedLink className="nav-link hidden sm:inline-flex" to="/workers">

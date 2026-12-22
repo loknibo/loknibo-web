@@ -36,6 +36,10 @@ describe("mock auth service", () => {
       code: "AUTH_CANCELLED",
     });
 
+    await expect(service.completeGoogleCallback({ scenario: "failure" })).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+    });
+
     await expect(service.completeGoogleCallback({ scenario: "incomplete" })).resolves.toEqual({
       requiresOnboarding: true,
       redirectTo: "/onboarding",

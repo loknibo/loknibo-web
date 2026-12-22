@@ -1,23 +1,23 @@
 import { z } from "zod";
 
-const emailSchema = z.email();
+const emailSchema = z.email("invalidEmail");
 const passwordSchema = z
   .string()
-  .min(8)
-  .regex(/[A-Za-z]/)
-  .regex(/\d/);
+  .min(8, "passwordTooShort")
+  .regex(/[A-Za-z]/, "passwordLetterRequired")
+  .regex(/\d/, "passwordNumberRequired");
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1),
+  password: z.string().min(1, "required"),
 });
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(2),
+    name: z.string().trim().min(2, "nameTooShort"),
     email: emailSchema,
     password: passwordSchema,
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(1, "required"),
   })
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "passwordMismatch",
@@ -30,9 +30,9 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(1),
+    token: z.string().min(1, "invalidResetToken"),
     password: passwordSchema,
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(1, "required"),
   })
   .refine(({ password, confirmPassword }) => password === confirmPassword, {
     message: "passwordMismatch",

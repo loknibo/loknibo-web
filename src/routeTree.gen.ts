@@ -18,8 +18,11 @@ import { Route as WorkersRouteImport } from './routes/workers'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
+import { Route as AuthVerifyEmailRouteImport } from './routes/auth/verify-email'
 import { Route as BnIndexRouteImport } from './routes/bn/index'
 import { Route as BnAuthenticatedRouteImport } from './routes/bn/_authenticated'
 import { Route as BnAuthRouteImport } from './routes/bn/auth'
@@ -33,11 +36,15 @@ import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
 import { Route as AuthenticatedAppProviderRouteImport } from './routes/_authenticated/app/provider'
 import { Route as AuthenticatedAppSeekerRouteImport } from './routes/_authenticated/app/seeker'
+import { Route as AuthGoogleCallbackRouteImport } from './routes/auth/google/callback'
 import { Route as BnAuthenticatedAccountRouteImport } from './routes/bn/_authenticated/account'
 import { Route as BnAuthenticatedProfileRouteImport } from './routes/bn/_authenticated/profile'
 import { Route as BnAuthenticatedSettingsRouteImport } from './routes/bn/_authenticated/settings'
+import { Route as BnAuthForgotPasswordRouteImport } from './routes/bn/auth/forgot-password'
 import { Route as BnAuthLoginRouteImport } from './routes/bn/auth/login'
 import { Route as BnAuthRegisterRouteImport } from './routes/bn/auth/register'
+import { Route as BnAuthResetPasswordRouteImport } from './routes/bn/auth/reset-password'
+import { Route as BnAuthVerifyEmailRouteImport } from './routes/bn/auth/verify-email'
 import { Route as BnJobsIndexRouteImport } from './routes/bn/jobs/index'
 import { Route as BnJobsJobIdRouteImport } from './routes/bn/jobs/$jobId'
 import { Route as BnLegalPrivacyRouteImport } from './routes/bn/legal/privacy'
@@ -46,6 +53,7 @@ import { Route as BnOnboardingIndexRouteImport } from './routes/bn/onboarding/in
 import { Route as BnAuthenticatedAppIndexRouteImport } from './routes/bn/_authenticated/app/index'
 import { Route as BnAuthenticatedAppProviderRouteImport } from './routes/bn/_authenticated/app/provider'
 import { Route as BnAuthenticatedAppSeekerRouteImport } from './routes/bn/_authenticated/app/seeker'
+import { Route as BnAuthGoogleCallbackRouteImport } from './routes/bn/auth/google/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -91,6 +99,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -99,6 +112,16 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => AuthRoute,
 } as any)
 const BnIndexRoute = BnIndexRouteImport.update({
@@ -166,6 +189,11 @@ const AuthenticatedAppSeekerRoute = AuthenticatedAppSeekerRouteImport.update({
   path: '/app/seeker',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
+  id: '/google/callback',
+  path: '/google/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
 const BnAuthenticatedAccountRoute = BnAuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -181,6 +209,11 @@ const BnAuthenticatedSettingsRoute = BnAuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => BnAuthenticatedRoute,
 } as any)
+const BnAuthForgotPasswordRoute = BnAuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => BnAuthRoute,
+} as any)
 const BnAuthLoginRoute = BnAuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -189,6 +222,16 @@ const BnAuthLoginRoute = BnAuthLoginRouteImport.update({
 const BnAuthRegisterRoute = BnAuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => BnAuthRoute,
+} as any)
+const BnAuthResetPasswordRoute = BnAuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => BnAuthRoute,
+} as any)
+const BnAuthVerifyEmailRoute = BnAuthVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => BnAuthRoute,
 } as any)
 const BnJobsIndexRoute = BnJobsIndexRouteImport.update({
@@ -233,6 +276,11 @@ const BnAuthenticatedAppSeekerRoute =
     path: '/app/seeker',
     getParentRoute: () => BnAuthenticatedRoute,
   } as any)
+const BnAuthGoogleCallbackRoute = BnAuthGoogleCallbackRouteImport.update({
+  id: '/google/callback',
+  path: '/google/callback',
+  getParentRoute: () => BnAuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -243,8 +291,11 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/jobs': typeof BnJobsRouteWithChildren
   '/bn/workers': typeof BnWorkersRoute
@@ -256,11 +307,15 @@ export interface FileRoutesByFullPath {
   '/onboarding/': typeof OnboardingIndexRoute
   '/app/provider': typeof AuthenticatedAppProviderRoute
   '/app/seeker': typeof AuthenticatedAppSeekerRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/bn/account': typeof BnAuthenticatedAccountRoute
   '/bn/profile': typeof BnAuthenticatedProfileRoute
   '/bn/settings': typeof BnAuthenticatedSettingsRoute
+  '/bn/auth/forgot-password': typeof BnAuthForgotPasswordRoute
   '/bn/auth/login': typeof BnAuthLoginRoute
   '/bn/auth/register': typeof BnAuthRegisterRoute
+  '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
+  '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
   '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
   '/bn/legal/privacy': typeof BnLegalPrivacyRoute
   '/bn/legal/terms': typeof BnLegalTermsRoute
@@ -269,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/bn/onboarding/': typeof BnOnboardingIndexRoute
   '/bn/app/provider': typeof BnAuthenticatedAppProviderRoute
   '/bn/app/seeker': typeof BnAuthenticatedAppSeekerRoute
+  '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
   '/bn/app/': typeof BnAuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
@@ -278,8 +334,11 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/bn': typeof BnIndexRoute
   '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/workers': typeof BnWorkersRoute
@@ -290,11 +349,15 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingIndexRoute
   '/app/provider': typeof AuthenticatedAppProviderRoute
   '/app/seeker': typeof AuthenticatedAppSeekerRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/bn/account': typeof BnAuthenticatedAccountRoute
   '/bn/profile': typeof BnAuthenticatedProfileRoute
   '/bn/settings': typeof BnAuthenticatedSettingsRoute
+  '/bn/auth/forgot-password': typeof BnAuthForgotPasswordRoute
   '/bn/auth/login': typeof BnAuthLoginRoute
   '/bn/auth/register': typeof BnAuthRegisterRoute
+  '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
+  '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
   '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
   '/bn/legal/privacy': typeof BnLegalPrivacyRoute
   '/bn/legal/terms': typeof BnLegalTermsRoute
@@ -303,6 +366,7 @@ export interface FileRoutesByTo {
   '/bn/onboarding': typeof BnOnboardingIndexRoute
   '/bn/app/provider': typeof BnAuthenticatedAppProviderRoute
   '/bn/app/seeker': typeof BnAuthenticatedAppSeekerRoute
+  '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
   '/bn/app': typeof BnAuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
@@ -316,8 +380,11 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/auth/forgot-password': typeof AuthForgotPasswordRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/bn/_authenticated': typeof BnAuthenticatedRouteWithChildren
   '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/jobs': typeof BnJobsRouteWithChildren
@@ -330,11 +397,15 @@ export interface FileRoutesById {
   '/onboarding/': typeof OnboardingIndexRoute
   '/_authenticated/app/provider': typeof AuthenticatedAppProviderRoute
   '/_authenticated/app/seeker': typeof AuthenticatedAppSeekerRoute
+  '/auth/google/callback': typeof AuthGoogleCallbackRoute
   '/bn/_authenticated/account': typeof BnAuthenticatedAccountRoute
   '/bn/_authenticated/profile': typeof BnAuthenticatedProfileRoute
   '/bn/_authenticated/settings': typeof BnAuthenticatedSettingsRoute
+  '/bn/auth/forgot-password': typeof BnAuthForgotPasswordRoute
   '/bn/auth/login': typeof BnAuthLoginRoute
   '/bn/auth/register': typeof BnAuthRegisterRoute
+  '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
+  '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
   '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
   '/bn/legal/privacy': typeof BnLegalPrivacyRoute
   '/bn/legal/terms': typeof BnLegalTermsRoute
@@ -343,6 +414,7 @@ export interface FileRoutesById {
   '/bn/onboarding/': typeof BnOnboardingIndexRoute
   '/bn/_authenticated/app/provider': typeof BnAuthenticatedAppProviderRoute
   '/bn/_authenticated/app/seeker': typeof BnAuthenticatedAppSeekerRoute
+  '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
   '/bn/_authenticated/app/': typeof BnAuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
@@ -356,8 +428,11 @@ export interface FileRouteTypes {
     | '/account'
     | '/profile'
     | '/settings'
+    | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/register'
+    | '/auth/reset-password'
+    | '/auth/verify-email'
     | '/bn/auth'
     | '/bn/jobs'
     | '/bn/workers'
@@ -369,11 +444,15 @@ export interface FileRouteTypes {
     | '/onboarding/'
     | '/app/provider'
     | '/app/seeker'
+    | '/auth/google/callback'
     | '/bn/account'
     | '/bn/profile'
     | '/bn/settings'
+    | '/bn/auth/forgot-password'
     | '/bn/auth/login'
     | '/bn/auth/register'
+    | '/bn/auth/reset-password'
+    | '/bn/auth/verify-email'
     | '/bn/jobs/$jobId'
     | '/bn/legal/privacy'
     | '/bn/legal/terms'
@@ -382,6 +461,7 @@ export interface FileRouteTypes {
     | '/bn/onboarding/'
     | '/bn/app/provider'
     | '/bn/app/seeker'
+    | '/bn/auth/google/callback'
     | '/bn/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -391,8 +471,11 @@ export interface FileRouteTypes {
     | '/account'
     | '/profile'
     | '/settings'
+    | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/register'
+    | '/auth/reset-password'
+    | '/auth/verify-email'
     | '/bn'
     | '/bn/auth'
     | '/bn/workers'
@@ -403,11 +486,15 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/app/provider'
     | '/app/seeker'
+    | '/auth/google/callback'
     | '/bn/account'
     | '/bn/profile'
     | '/bn/settings'
+    | '/bn/auth/forgot-password'
     | '/bn/auth/login'
     | '/bn/auth/register'
+    | '/bn/auth/reset-password'
+    | '/bn/auth/verify-email'
     | '/bn/jobs/$jobId'
     | '/bn/legal/privacy'
     | '/bn/legal/terms'
@@ -416,6 +503,7 @@ export interface FileRouteTypes {
     | '/bn/onboarding'
     | '/bn/app/provider'
     | '/bn/app/seeker'
+    | '/bn/auth/google/callback'
     | '/bn/app'
   id:
     | '__root__'
@@ -428,8 +516,11 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/profile'
     | '/_authenticated/settings'
+    | '/auth/forgot-password'
     | '/auth/login'
     | '/auth/register'
+    | '/auth/reset-password'
+    | '/auth/verify-email'
     | '/bn/_authenticated'
     | '/bn/auth'
     | '/bn/jobs'
@@ -442,11 +533,15 @@ export interface FileRouteTypes {
     | '/onboarding/'
     | '/_authenticated/app/provider'
     | '/_authenticated/app/seeker'
+    | '/auth/google/callback'
     | '/bn/_authenticated/account'
     | '/bn/_authenticated/profile'
     | '/bn/_authenticated/settings'
+    | '/bn/auth/forgot-password'
     | '/bn/auth/login'
     | '/bn/auth/register'
+    | '/bn/auth/reset-password'
+    | '/bn/auth/verify-email'
     | '/bn/jobs/$jobId'
     | '/bn/legal/privacy'
     | '/bn/legal/terms'
@@ -455,6 +550,7 @@ export interface FileRouteTypes {
     | '/bn/onboarding/'
     | '/bn/_authenticated/app/provider'
     | '/bn/_authenticated/app/seeker'
+    | '/bn/auth/google/callback'
     | '/bn/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
@@ -535,6 +631,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/auth/forgot-password': {
+      id: '/auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/auth/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/auth/login': {
       id: '/auth/login'
       path: '/login'
@@ -547,6 +650,20 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/auth/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/verify-email': {
+      id: '/auth/verify-email'
+      path: '/verify-email'
+      fullPath: '/auth/verify-email'
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport
       parentRoute: typeof AuthRoute
     }
     '/bn/': {
@@ -640,6 +757,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppSeekerRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/auth/google/callback': {
+      id: '/auth/google/callback'
+      path: '/google/callback'
+      fullPath: '/auth/google/callback'
+      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/bn/_authenticated/account': {
       id: '/bn/_authenticated/account'
       path: '/account'
@@ -661,6 +785,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BnAuthenticatedSettingsRouteImport
       parentRoute: typeof BnAuthenticatedRoute
     }
+    '/bn/auth/forgot-password': {
+      id: '/bn/auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/bn/auth/forgot-password'
+      preLoaderRoute: typeof BnAuthForgotPasswordRouteImport
+      parentRoute: typeof BnAuthRoute
+    }
     '/bn/auth/login': {
       id: '/bn/auth/login'
       path: '/login'
@@ -673,6 +804,20 @@ declare module '@tanstack/react-router' {
       path: '/register'
       fullPath: '/bn/auth/register'
       preLoaderRoute: typeof BnAuthRegisterRouteImport
+      parentRoute: typeof BnAuthRoute
+    }
+    '/bn/auth/reset-password': {
+      id: '/bn/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/bn/auth/reset-password'
+      preLoaderRoute: typeof BnAuthResetPasswordRouteImport
+      parentRoute: typeof BnAuthRoute
+    }
+    '/bn/auth/verify-email': {
+      id: '/bn/auth/verify-email'
+      path: '/verify-email'
+      fullPath: '/bn/auth/verify-email'
+      preLoaderRoute: typeof BnAuthVerifyEmailRouteImport
       parentRoute: typeof BnAuthRoute
     }
     '/bn/jobs/': {
@@ -731,6 +876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BnAuthenticatedAppSeekerRouteImport
       parentRoute: typeof BnAuthenticatedRoute
     }
+    '/bn/auth/google/callback': {
+      id: '/bn/auth/google/callback'
+      path: '/google/callback'
+      fullPath: '/bn/auth/google/callback'
+      preLoaderRoute: typeof BnAuthGoogleCallbackRouteImport
+      parentRoute: typeof BnAuthRoute
+    }
   }
 }
 
@@ -757,13 +909,21 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 )
 
 interface AuthRouteChildren {
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
+  AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
+  AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
@@ -791,13 +951,21 @@ const BnAuthenticatedRouteWithChildren = BnAuthenticatedRoute._addFileChildren(
 )
 
 interface BnAuthRouteChildren {
+  BnAuthForgotPasswordRoute: typeof BnAuthForgotPasswordRoute
   BnAuthLoginRoute: typeof BnAuthLoginRoute
   BnAuthRegisterRoute: typeof BnAuthRegisterRoute
+  BnAuthResetPasswordRoute: typeof BnAuthResetPasswordRoute
+  BnAuthVerifyEmailRoute: typeof BnAuthVerifyEmailRoute
+  BnAuthGoogleCallbackRoute: typeof BnAuthGoogleCallbackRoute
 }
 
 const BnAuthRouteChildren: BnAuthRouteChildren = {
+  BnAuthForgotPasswordRoute: BnAuthForgotPasswordRoute,
   BnAuthLoginRoute: BnAuthLoginRoute,
   BnAuthRegisterRoute: BnAuthRegisterRoute,
+  BnAuthResetPasswordRoute: BnAuthResetPasswordRoute,
+  BnAuthVerifyEmailRoute: BnAuthVerifyEmailRoute,
+  BnAuthGoogleCallbackRoute: BnAuthGoogleCallbackRoute,
 }
 
 const BnAuthRouteWithChildren =
