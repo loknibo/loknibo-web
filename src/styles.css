@@ -29,7 +29,7 @@
   --secondary-foreground: var(--brand-primary);
   --secondary-hover: color-mix(in oklch, var(--brand-soft) 78%, var(--brand-secondary));
   --muted: color-mix(in oklch, var(--brand-soft) 46%, var(--brand-surface));
-  --muted-foreground: color-mix(in oklch, var(--brand-text) 68%, var(--brand-primary));
+  --muted-foreground: color-mix(in oklch, var(--brand-text) 72%, var(--brand-surface));
   --accent: var(--brand-secondary);
   --accent-foreground: var(--brand-surface);
   --destructive: oklch(0.6271 0.1936 33.339);
@@ -99,7 +99,7 @@
   --secondary-foreground: var(--brand-text);
   --secondary-hover: color-mix(in oklch, var(--brand-soft) 78%, var(--brand-primary));
   --muted: color-mix(in oklch, var(--brand-surface) 78%, var(--brand-soft));
-  --muted-foreground: color-mix(in oklch, var(--brand-text) 72%, var(--brand-secondary));
+  --muted-foreground: color-mix(in oklch, var(--brand-text) 70%, var(--brand-surface));
   --accent: var(--brand-secondary);
   --accent-foreground: var(--brand-background);
   --destructive: oklch(0.7953 0.1177 27);
