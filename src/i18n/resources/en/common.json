@@ -5,6 +5,7 @@
   "loading": "Loading...",
   "save": "Save",
   "cancel": "Cancel",
+  "dismiss": "Dismiss error",
   "continue": "Continue",
   "search": "Search",
   "notFoundTitle": "Page not found",

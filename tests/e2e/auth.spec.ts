@@ -25,6 +25,15 @@ test("renders the focused auth layout and validates login", async ({ page }) => 
 
   await expect(page.getByText("Enter a valid email address.")).toBeVisible();
   await expect(page.getByText("This field is required.")).toBeVisible();
+
+  await page.getByLabel("Email address").fill("network@loknibo.test");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const errorState = page.getByRole("alert");
+
+  await expect(errorState).toContainText("The authentication service is unavailable. Try again.");
+  await page.getByRole("button", { name: "Dismiss error" }).click();
+  await expect(errorState).toHaveCount(0);
 });
 
 test("signs in with the mock email service", async ({ page }) => {
