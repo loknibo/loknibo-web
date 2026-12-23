@@ -11,6 +11,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
 import { I18nextProvider, useTranslation } from "react-i18next";
 
+import { AuthFormDraftProvider } from "@/features/auth/auth-form-draft";
 import { getLocaleFromPathname } from "@/i18n/locale-utils";
 import { localeConfig } from "@/i18n/locales";
 import type { RouterContext } from "@/lib/router-context";
@@ -54,7 +55,9 @@ function RootComponent() {
   return (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
-        <Outlet />
+        <AuthFormDraftProvider>
+          <Outlet />
+        </AuthFormDraftProvider>
       </QueryClientProvider>
     </I18nextProvider>
   );

@@ -1,13 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { renderHook, waitFor } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   authMethodPreferenceStorageKey,
   readAuthMethodPreference,
   resolvePrimaryLoginMethod,
+  useAuthMethodPreference,
   writeAuthMethodPreference,
 } from "@/features/auth/auth-method-preference";
 
 describe("auth method preference", () => {
+  afterEach(() => localStorage.clear());
+
   it.each(["phone", "email", "google"] as const)("reads the %s preference", (method) => {
     const storage = createStorage();
     storage.setItem(authMethodPreferenceStorageKey, method);
@@ -70,7 +77,34 @@ describe("auth method preference", () => {
   it("defaults to phone when no preference is stored", () => {
     expect(resolvePrimaryLoginMethod(undefined, null)).toBe("phone");
   });
+
+  it("keeps the server render pending until the mounted client reads storage", () => {
+    localStorage.setItem(authMethodPreferenceStorageKey, "email");
+
+    expect(renderToString(createElement(PreferenceProbe))).toBe("<span>pending</span>");
+  });
+
+  it("snapshots the preference for one mount and reads changes on a future mount", async () => {
+    localStorage.setItem(authMethodPreferenceStorageKey, "phone");
+    const currentVisit = renderHook(() => useAuthMethodPreference());
+    await waitFor(() => expect(currentVisit.result.current).toBe("phone"));
+
+    localStorage.setItem(authMethodPreferenceStorageKey, "email");
+    currentVisit.rerender();
+
+    expect(currentVisit.result.current).toBe("phone");
+    currentVisit.unmount();
+
+    const futureVisit = renderHook(() => useAuthMethodPreference());
+    await waitFor(() => expect(futureVisit.result.current).toBe("email"));
+  });
 });
+
+function PreferenceProbe() {
+  const preference = useAuthMethodPreference();
+
+  return createElement("span", null, preference ?? "pending");
+}
 
 function createStorage(): Storage {
   const values = new Map<string, string>();
