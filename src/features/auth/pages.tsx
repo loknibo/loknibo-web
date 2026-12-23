@@ -1,9 +1,8 @@
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckmarkCircle02Icon, Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Controller, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -12,22 +11,28 @@ import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
-import { AuthField, AuthPasswordField, useValidationErrorMessage } from "./components/auth-fields";
-import { AuthDevNote, AuthNotice } from "./components/auth-notice";
-import { AuthOtpField } from "./components/auth-otp-field";
 import {
-  AuthDivider,
-  AuthFooterLink,
-  AuthPageShell,
-  useAuthErrorMessage,
-} from "./components/auth-page-shell";
+  resolvePrimaryLoginMethod,
+  useAuthMethodPreference,
+  writeAuthMethodPreference,
+} from "./auth-method-preference";
+import {
+  AuthField,
+  AuthPasswordField,
+  AuthPhoneField,
+  useValidationErrorMessage,
+} from "./components/auth-fields";
+import { AuthDevNote, AuthNotice } from "./components/auth-notice";
+import { AuthOtherOptions } from "./components/auth-other-options";
+import { AuthOtpField } from "./components/auth-otp-field";
+import { AuthFooterLink, AuthPageShell, useAuthErrorMessage } from "./components/auth-page-shell";
 import { GoogleAuthButton } from "./components/google-auth-button";
-import { PhoneLoginForm } from "./components/phone-login-form";
-import { useAuthNavigation } from "./hooks/use-auth-navigation";
+import { useAuthNavigation, useCompleteAuthentication } from "./hooks/use-auth-navigation";
 import { useAuthReady } from "./hooks/use-auth-ready";
 import {
   type ForgotPasswordFormValues,
@@ -38,44 +43,56 @@ import {
   type ResetPasswordFormValues,
   registerSchema,
   resetPasswordSchema,
-  type VerifyEmailFormValues,
-  verifyEmailCodeSchema,
-  verifyEmailRequestSchema,
+  type VerificationCodeFormValues,
+  verificationCodeSchema,
 } from "./schemas";
 import { authService } from "./services/mock-auth-service";
-import type { GoogleCallbackScenario } from "./types";
+import type {
+  AuthMethod,
+  CredentialAuthMethod,
+  GoogleCallbackScenario,
+  VerificationChallenge,
+  VerificationPurpose,
+} from "./types";
+import { readVerificationChallenge } from "./verification-state";
 
-export function LoginPage() {
+type LoginPageProps = {
+  method?: AuthMethod;
+};
+
+export function LoginPage({ method: searchMethod }: LoginPageProps) {
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
-  const getAuthErrorMessage = useAuthErrorMessage();
-  const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
-  const navigateAfterAuth = useAuthNavigation();
-  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
-  const {
-    clearErrors,
-    formState: { errors, isSubmitting },
-    handleSubmit,
-    register,
-    setError,
-  } = useForm<LoginFormValues>({
-    defaultValues: {
-      email: "",
-      password: "",
-    },
-    resolver: zodResolver(loginSchema),
-  });
+  const preference = useAuthMethodPreference();
+  const locale = useLocale();
+  const router = useRouter();
+  const location = useRouterState({ select: (state) => state.location });
+  const [pending, setPending] = useState(false);
+  const [focusMethod, setFocusMethod] = useState<CredentialAuthMethod | null>(null);
+  const primaryMethod = resolvePrimaryLoginMethod(searchMethod, preference);
 
-  const onSubmit = handleSubmit(async (values) => {
-    clearErrors("root");
-
-    try {
-      const result = await authService.login(values);
-      await navigateAfterAuth(result.redirectTo);
-    } catch (error) {
-      setError("root", { message: getAuthErrorMessage(error) });
+  const selectMethod = (method: AuthMethod) => {
+    if (method === "google") {
+      setPending(true);
+      void router
+        .navigate({
+          href: getLocalizedPath("/auth/google/callback?scenario=success", locale),
+        })
+        .finally(() => setPending(false));
+      return;
     }
-  });
+
+    setFocusMethod(method);
+    const currentUrl = new URL(location.href, "https://loknibo.test");
+    currentUrl.searchParams.set("method", method);
+    void router.navigate({
+      href: getLocalizedPath(
+        `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`,
+        locale,
+      ),
+      replace: true,
+    });
+  };
 
   return (
     <AuthPageShell
@@ -89,85 +106,60 @@ export function LoginPage() {
       title={t("auth:login.title")}
     >
       <div className="space-y-6">
-        <GoogleAuthButton labelKey="login.google" />
-        <AuthDivider>{t("auth:login.alternativeLabel")}</AuthDivider>
-        <fieldset className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-          <legend className="sr-only">{t("auth:login.methodLabel")}</legend>
-          <Button
-            aria-pressed={loginMethod === "email"}
-            className="w-full rounded-lg"
-            disabled={!ready}
-            onClick={() => setLoginMethod("email")}
-            size="lg"
-            type="button"
-            variant={loginMethod === "email" ? "secondary" : "ghost"}
-          >
-            <HugeiconsIcon aria-hidden="true" icon={Mail01Icon} />
-            {t("auth:login.emailMethod")}
-          </Button>
-          <Button
-            aria-pressed={loginMethod === "phone"}
-            className="w-full rounded-lg"
-            disabled={!ready}
-            onClick={() => setLoginMethod("phone")}
-            size="lg"
-            type="button"
-            variant={loginMethod === "phone" ? "secondary" : "ghost"}
-          >
-            <HugeiconsIcon aria-hidden="true" icon={SmartPhone01Icon} />
-            {t("auth:login.phoneMethod")}
-          </Button>
-        </fieldset>
-        {loginMethod === "email" ? (
-          <form noValidate onSubmit={onSubmit}>
-            <FieldGroup>
-              <AuthField
-                autoComplete="email"
-                error={getValidationErrorMessage(errors.email?.message)}
-                id="login-email"
-                inputMode="email"
-                label={t("auth:login.emailLabel")}
-                type="email"
-                {...register("email")}
-              />
-              <div>
-                <AuthPasswordField
-                  autoComplete="current-password"
-                  error={getValidationErrorMessage(errors.password?.message)}
-                  id="login-password"
-                  label={t("auth:login.passwordLabel")}
-                  {...register("password")}
-                />
-                <div className="mt-1 flex justify-end">
-                  <LocalizedLink
-                    className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-                    to="/auth/forgot-password"
-                  >
-                    {t("auth:login.forgotPassword")}
-                  </LocalizedLink>
-                </div>
-              </div>
-              {errors.root?.message && (
-                <ErrorState
-                  dismissLabel={t("common:dismiss")}
-                  message={errors.root.message}
-                  onDismiss={() => clearErrors("root")}
-                />
-              )}
-              <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
-                {t("auth:login.submit")}
-              </Button>
-            </FieldGroup>
-          </form>
+        {primaryMethod === undefined ? (
+          <LoginMethodSkeleton />
+        ) : primaryMethod === "google" ? (
+          <GoogleAuthButton
+            disabled={pending}
+            labelKey="login.google"
+            onPendingChange={setPending}
+          />
         ) : (
-          <PhoneLoginForm />
+          <CredentialLoginForm
+            focusIdentifier={focusMethod === primaryMethod}
+            key={primaryMethod}
+            method={primaryMethod}
+            onIdentifierFocused={() => setFocusMethod(null)}
+            onPendingChange={setPending}
+          />
+        )}
+        {primaryMethod && (
+          <AuthOtherOptions
+            disabled={!ready || pending}
+            onSelect={selectMethod}
+            primaryMethod={primaryMethod}
+            purpose="login"
+          />
         )}
       </div>
     </AuthPageShell>
   );
 }
 
-export function RegisterPage() {
+function LoginMethodSkeleton() {
+  return (
+    <div aria-busy="true" className="min-h-48 space-y-4" role="status">
+      <span className="sr-only">Loading</span>
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-xl" />
+    </div>
+  );
+}
+
+type CredentialLoginFormProps = {
+  focusIdentifier: boolean;
+  method: CredentialAuthMethod;
+  onIdentifierFocused: () => void;
+  onPendingChange: (pending: boolean) => void;
+};
+
+function CredentialLoginForm({
+  focusIdentifier,
+  method,
+  onIdentifierFocused,
+  onPendingChange,
+}: CredentialLoginFormProps) {
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
@@ -180,31 +172,181 @@ export function RegisterPage() {
     handleSubmit,
     register,
     setError,
+    setFocus,
+  } = useForm<LoginFormValues>({
+    defaultValues: {
+      method,
+      email: "",
+      phone: "",
+      password: "",
+    },
+    resolver: zodResolver(loginSchema),
+  });
+
+  useEffect(() => {
+    if (!focusIdentifier || !ready) {
+      return;
+    }
+
+    setFocus(method);
+    onIdentifierFocused();
+  }, [focusIdentifier, method, onIdentifierFocused, ready, setFocus]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    clearErrors("root");
+    onPendingChange(true);
+
+    try {
+      const challenge = await authService.startPasswordLogin({
+        method,
+        identifier: method === "phone" ? values.phone : values.email,
+        password: values.password,
+      });
+      await router.navigate({
+        href: getLocalizedPath(
+          `/auth/verify?method=${challenge.method}&purpose=${challenge.purpose}`,
+          locale,
+        ),
+        state: { authVerification: challenge },
+      });
+    } catch (error) {
+      setError("root", { message: getAuthErrorMessage(error, { method }) });
+    } finally {
+      onPendingChange(false);
+    }
+  });
+
+  const identifierError =
+    method === "phone"
+      ? getValidationErrorMessage(errors.phone?.message)
+      : getValidationErrorMessage(errors.email?.message);
+
+  return (
+    <form noValidate onSubmit={onSubmit}>
+      <FieldGroup>
+        {method === "phone" ? (
+          <AuthPhoneField
+            autoComplete="username"
+            description={t("auth:login.phoneHint")}
+            error={identifierError}
+            id="login-phone"
+            label={t("auth:login.phoneLabel")}
+            {...register("phone")}
+          />
+        ) : (
+          <AuthField
+            autoComplete="email"
+            error={identifierError}
+            id="login-email"
+            inputMode="email"
+            label={t("auth:login.emailLabel")}
+            type="email"
+            {...register("email")}
+          />
+        )}
+        <div>
+          <AuthPasswordField
+            autoComplete="current-password"
+            error={getValidationErrorMessage(errors.password?.message)}
+            id="login-password"
+            label={t("auth:login.passwordLabel")}
+            {...register("password")}
+          />
+          {method === "email" && (
+            <div className="mt-1 flex justify-end">
+              <LocalizedLink
+                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                to="/auth/forgot-password"
+              >
+                {t("auth:login.forgotPassword")}
+              </LocalizedLink>
+            </div>
+          )}
+        </div>
+        {errors.root?.message && (
+          <ErrorState
+            dismissLabel={t("common:dismiss")}
+            message={errors.root.message}
+            onDismiss={() => clearErrors("root")}
+          />
+        )}
+        <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
+          {t("auth:login.submit")}
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+}
+
+type RegisterPageProps = {
+  method?: CredentialAuthMethod;
+};
+
+export function RegisterPage({ method: initialMethod = "phone" }: RegisterPageProps) {
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
+  const getAuthErrorMessage = useAuthErrorMessage();
+  const getValidationErrorMessage = useValidationErrorMessage();
+  const ready = useAuthReady();
+  const locale = useLocale();
+  const router = useRouter();
+  const [googlePending, setGooglePending] = useState(false);
+  const {
+    clearErrors,
+    formState: { errors, isSubmitting },
+    handleSubmit,
+    register,
+    setError,
+    setValue,
+    watch,
   } = useForm<RegisterFormValues>({
     defaultValues: {
+      method: initialMethod,
       name: "",
+      phone: "",
       email: "",
       password: "",
-      confirmPassword: "",
     },
     resolver: zodResolver(registerSchema),
   });
+  const method = watch("method");
 
   const onSubmit = handleSubmit(async (values) => {
     clearErrors("root");
 
     try {
-      const result = await authService.register(values);
-      const search = new URLSearchParams({
-        email: result.email,
+      const challenge = await authService.register({
+        method,
+        name: values.name,
+        identifier: method === "phone" ? values.phone : values.email,
+        password: values.password,
       });
       await router.navigate({
-        href: getLocalizedPath(`/auth/verify-email?${search.toString()}`, locale),
+        href: getLocalizedPath(
+          `/auth/verify?method=${challenge.method}&purpose=${challenge.purpose}`,
+          locale,
+        ),
+        state: { authVerification: challenge },
       });
     } catch (error) {
-      setError("root", { message: getAuthErrorMessage(error) });
+      setError("root", { message: getAuthErrorMessage(error, { method }) });
     }
   });
+
+  const selectMethod = (selectedMethod: AuthMethod) => {
+    if (selectedMethod === "google") {
+      setGooglePending(true);
+      void router
+        .navigate({
+          href: getLocalizedPath("/auth/google/callback?scenario=success", locale),
+        })
+        .finally(() => setGooglePending(false));
+      return;
+    }
+
+    setValue("method", selectedMethod);
+    clearErrors(["email", "phone"]);
+    clearErrors("root");
+  };
 
   return (
     <AuthPageShell
@@ -217,18 +359,25 @@ export function RegisterPage() {
       showSummary
       title={t("auth:register.title")}
     >
-      <div className="space-y-6">
-        <GoogleAuthButton labelKey="register.google" />
-        <AuthDivider>{t("auth:shared.or")}</AuthDivider>
-        <form noValidate onSubmit={onSubmit}>
-          <FieldGroup>
-            <AuthField
-              autoComplete="name"
-              error={getValidationErrorMessage(errors.name?.message)}
-              id="register-name"
-              label={t("auth:register.nameLabel")}
-              {...register("name")}
+      <form noValidate onSubmit={onSubmit}>
+        <FieldGroup>
+          <AuthField
+            autoComplete="name"
+            error={getValidationErrorMessage(errors.name?.message)}
+            id="register-name"
+            label={t("auth:register.nameLabel")}
+            {...register("name")}
+          />
+          {method === "phone" ? (
+            <AuthPhoneField
+              autoComplete="tel-national"
+              description={t("auth:register.phoneHint")}
+              error={getValidationErrorMessage(errors.phone?.message)}
+              id="register-phone"
+              label={t("auth:register.phoneLabel")}
+              {...register("phone")}
             />
+          ) : (
             <AuthField
               autoComplete="email"
               error={getValidationErrorMessage(errors.email?.message)}
@@ -238,48 +387,92 @@ export function RegisterPage() {
               type="email"
               {...register("email")}
             />
-            <AuthPasswordField
-              autoComplete="new-password"
-              description={t("auth:register.passwordHint")}
-              error={getValidationErrorMessage(errors.password?.message)}
-              id="register-password"
-              label={t("auth:register.passwordLabel")}
-              {...register("password")}
+          )}
+          <AuthPasswordField
+            autoComplete="new-password"
+            description={t("auth:register.passwordHint")}
+            error={getValidationErrorMessage(errors.password?.message)}
+            id="register-password"
+            label={t("auth:register.passwordLabel")}
+            {...register("password")}
+          />
+          {errors.root?.message && (
+            <ErrorState
+              dismissLabel={t("common:dismiss")}
+              message={errors.root.message}
+              onDismiss={() => clearErrors("root")}
             />
-            <AuthPasswordField
-              autoComplete="new-password"
-              error={getValidationErrorMessage(errors.confirmPassword?.message)}
-              id="register-confirm-password"
-              label={t("auth:register.confirmPasswordLabel")}
-              {...register("confirmPassword")}
-            />
-            {errors.root?.message && (
-              <ErrorState
-                dismissLabel={t("common:dismiss")}
-                message={errors.root.message}
-                onDismiss={() => clearErrors("root")}
-              />
-            )}
-            <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
-              {t("auth:register.submit")}
-            </Button>
-          </FieldGroup>
-        </form>
-      </div>
+          )}
+          <Button
+            className="w-full"
+            disabled={!ready || googlePending}
+            isLoading={isSubmitting}
+            type="submit"
+          >
+            {t("auth:register.submit")}
+          </Button>
+          <AuthOtherOptions
+            disabled={!ready || isSubmitting || googlePending}
+            onSelect={selectMethod}
+            primaryMethod={method}
+            purpose="register"
+          />
+        </FieldGroup>
+      </form>
     </AuthPageShell>
   );
 }
 
-type VerifyEmailPageProps = {
-  email: string;
+type VerifyPageProps = {
+  method?: CredentialAuthMethod;
+  purpose?: VerificationPurpose;
 };
 
-export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
+export function VerifyPage({ method, purpose }: VerifyPageProps) {
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
+  const ready = useAuthReady();
+  const location = useRouterState({ select: (state) => state.location });
+  const challenge = readVerificationChallenge(location.state?.authVerification, method, purpose);
+
+  if (!ready) {
+    return (
+      <AuthPageShell
+        description={
+          purpose === "login"
+            ? t("auth:verify.loginDescription")
+            : t("auth:verify.registerDescription")
+        }
+        title={method === "phone" ? t("auth:verify.phoneTitle") : t("auth:verify.emailTitle")}
+      >
+        <VerificationLoadingSkeleton />
+      </AuthPageShell>
+    );
+  }
+
+  if (!challenge) {
+    return <VerificationRecovery method={method} purpose={purpose} />;
+  }
+
+  return <VerificationForm challenge={challenge} />;
+}
+
+function VerificationLoadingSkeleton() {
+  return (
+    <div aria-busy="true" className="min-h-80 space-y-5" role="status">
+      <span className="sr-only">Loading verification</span>
+      <Skeleton className="h-20 w-full rounded-xl" />
+      <Skeleton className="h-8 w-full rounded-lg" />
+      <Skeleton className="h-12 w-full rounded-xl" />
+      <Skeleton className="h-11 w-full rounded-full" />
+    </div>
+  );
+}
+
+function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
-  const ready = useAuthReady();
-  const navigateAfterAuth = useAuthNavigation();
+  const completeAuthentication = useCompleteAuthentication();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<"resend" | "verify" | null>(null);
   const [resent, setResent] = useState(false);
@@ -289,49 +482,45 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
     formState: { errors },
     handleSubmit,
     setValue,
-  } = useForm<VerifyEmailFormValues>({
-    defaultValues: {
-      code: "",
-    },
-    resolver: zodResolver(verifyEmailCodeSchema),
+  } = useForm<VerificationCodeFormValues>({
+    defaultValues: { code: "" },
+    resolver: zodResolver(verificationCodeSchema),
   });
+  const destination =
+    challenge.method === "phone" ? `+880${challenge.identifier.slice(1)}` : challenge.identifier;
+  // biome-ignore lint/security/noSecrets: Translation keys are not credentials.
+  const verifyAndSignInKey = "auth:verify.verifyAndSignIn";
+  const verifyLabel =
+    challenge.purpose === "login"
+      ? t(verifyAndSignInKey)
+      : challenge.method === "phone"
+        ? t("auth:verify.verifyPhone")
+        : t("auth:verify.verifyEmail");
 
   const verify = handleSubmit(async ({ code }) => {
     setError(null);
-
-    if (!verifyEmailRequestSchema.safeParse({ email }).success) {
-      setError(t("validation:invalidEmail"));
-      return;
-    }
-
     setPending("verify");
 
     try {
-      const result = await authService.verifyEmail({ code, email });
-      await navigateAfterAuth(result.redirectTo);
+      const result = await authService.verifyCode({ ...challenge, code });
+      await completeAuthentication(challenge.method, result.redirectTo);
     } catch (serviceError) {
-      setError(getAuthErrorMessage(serviceError));
+      setError(getAuthErrorMessage(serviceError, { method: challenge.method }));
       setPending(null);
     }
   });
 
   const resend = async () => {
     setError(null);
-
-    if (!verifyEmailRequestSchema.safeParse({ email }).success) {
-      setError(t("validation:invalidEmail"));
-      return;
-    }
-
     setPending("resend");
 
     try {
-      await authService.resendVerification(email);
+      await authService.resendCode(challenge);
       setValue("code", "");
       clearErrors("code");
       setResent(true);
     } catch (serviceError) {
-      setError(getAuthErrorMessage(serviceError));
+      setError(getAuthErrorMessage(serviceError, { method: challenge.method }));
     } finally {
       setPending(null);
     }
@@ -339,38 +528,43 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
 
   return (
     <AuthPageShell
-      description={t("auth:verifyEmail.description")}
+      description={
+        challenge.purpose === "login"
+          ? t("auth:verify.loginDescription")
+          : t("auth:verify.registerDescription")
+      }
       footer={
         <LocalizedLink
-          className="font-medium text-primary underline-offset-4 hover:underline"
-          to="/auth/register"
+          className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+          to={`/auth/${challenge.purpose === "login" ? "login" : "register"}?method=${challenge.method}`}
         >
-          {t("auth:verifyEmail.changeEmail")}
+          {challenge.method === "phone"
+            ? t("auth:verify.changePhone")
+            : t("auth:verify.changeEmail")}
         </LocalizedLink>
       }
-      title={t("auth:verifyEmail.title")}
+      title={
+        challenge.method === "phone" ? t("auth:verify.phoneTitle") : t("auth:verify.emailTitle")
+      }
     >
       <div className="flex flex-col gap-5">
-        <AuthNotice icon={Mail01Icon}>
+        <AuthNotice icon={challenge.method === "phone" ? SmartPhone01Icon : Mail01Icon}>
           <p>
             <Trans
               components={{
                 strong: <strong className="font-medium break-all text-foreground" />,
               }}
-              i18nKey="verifyEmail.sentTo"
+              i18nKey="verify.sentTo"
               ns="auth"
               t={t}
-              values={{ email: email || "you@example.com" }}
+              values={{ destination }}
             />
           </p>
-          <p
-            aria-live="polite"
-            className="mt-2 font-medium text-primary empty:mt-0 motion-safe:animate-in motion-safe:fade-in-0"
-          >
-            {resent ? t("auth:verifyEmail.resent") : null}
+          <p aria-live="polite" className="mt-2 font-medium text-primary empty:mt-0" role="status">
+            {resent ? t("auth:verify.resent") : null}
           </p>
         </AuthNotice>
-        <AuthDevNote>{t("auth:verifyEmail.mockHint")}</AuthDevNote>
+        <AuthDevNote>{t("auth:verify.mockHint")}</AuthDevNote>
         <form noValidate onSubmit={verify}>
           <FieldGroup>
             <Controller
@@ -378,11 +572,12 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
               name="code"
               render={({ field }) => (
                 <AuthOtpField
-                  disabled={!ready || pending !== null}
+                  autoFocus
+                  disabled={pending !== null}
                   error={getValidationErrorMessage(errors.code?.message)}
-                  hint={t("auth:verifyEmail.codeHint")}
-                  id="verify-email-code"
-                  label={t("auth:verifyEmail.codeLabel")}
+                  hint={t("auth:verify.codeHint")}
+                  id="verify-code"
+                  label={t("auth:verify.codeLabel")}
                   name={field.name}
                   onBlur={field.onBlur}
                   onChange={(value) => {
@@ -404,25 +599,60 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
             <div className="grid gap-3">
               <Button
                 className="w-full"
-                disabled={!ready || pending === "resend"}
+                disabled={pending === "resend"}
                 isLoading={pending === "verify"}
                 type="submit"
               >
-                {t("auth:verifyEmail.verify")}
+                {verifyLabel}
               </Button>
               <Button
                 className="w-full"
-                disabled={!ready || pending === "verify"}
+                disabled={pending === "verify"}
                 isLoading={pending === "resend"}
                 onClick={() => void resend()}
                 type="button"
                 variant="outline"
               >
-                {t("auth:verifyEmail.resend")}
+                {t("auth:verify.resend")}
               </Button>
             </div>
           </FieldGroup>
         </form>
+      </div>
+    </AuthPageShell>
+  );
+}
+
+function VerificationRecovery({ method, purpose }: VerifyPageProps) {
+  const { t } = useTranslation("auth");
+  const hasCompleteSearch = Boolean(method && purpose);
+
+  return (
+    <AuthPageShell description={t("verify.missingDescription")} title={t("verify.missingTitle")}>
+      <div className="grid gap-3">
+        {hasCompleteSearch ? (
+          <LocalizedLink
+            className={buttonVariants({ className: "w-full" })}
+            to={`/auth/${purpose === "register" ? "register" : "login"}?method=${method}`}
+          >
+            {purpose === "register" ? t("verify.backToRegister") : t("shared.backToLogin")}
+          </LocalizedLink>
+        ) : (
+          <>
+            <LocalizedLink
+              className={buttonVariants({ className: "w-full" })}
+              to={`/auth/login${method ? `?method=${method}` : ""}`}
+            >
+              {t("shared.backToLogin")}
+            </LocalizedLink>
+            <LocalizedLink
+              className={buttonVariants({ className: "w-full", variant: "outline" })}
+              to={`/auth/register${method ? `?method=${method}` : ""}`}
+            >
+              {t("verify.backToRegister")}
+            </LocalizedLink>
+          </>
+        )}
       </div>
     </AuthPageShell>
   );
@@ -434,7 +664,6 @@ export function ForgotPasswordPage() {
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
   const locale = useLocale();
-
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const {
     clearErrors,
@@ -630,6 +859,7 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
     const complete = async () => {
       try {
         const result = await authService.completeGoogleCallback({ scenario });
+        writeAuthMethodPreference("google");
         setStatus("success");
         await new Promise((resolve) => setTimeout(resolve, 450));
         await navigateAfterAuth(result.redirectTo);

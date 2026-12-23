@@ -6,6 +6,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 const codeSlotIndexes = [0, 1, 2, 3, 4, 5] as const;
 
 type AuthOtpFieldProps = {
+  autoFocus?: boolean;
   disabled?: boolean;
   error?: string;
   hint: string;
@@ -18,6 +19,7 @@ type AuthOtpFieldProps = {
 };
 
 export function AuthOtpField({
+  autoFocus = false,
   disabled = false,
   error,
   hint,
@@ -37,6 +39,7 @@ export function AuthOtpField({
       <InputOTP
         aria-describedby={error ? `${hintId} ${errorId}` : hintId}
         aria-invalid={Boolean(error)}
+        autoFocus={autoFocus}
         autoComplete="one-time-code"
         containerClassName="justify-center"
         disabled={disabled}

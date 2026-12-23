@@ -1,0 +1,89 @@
+import { useEffect, useState } from "react";
+
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+
+import type { AuthMethod } from "../types";
+
+import { GoogleMark } from "./google-auth-button";
+
+type AuthOtherOptionsProps = {
+  disabled?: boolean;
+  onSelect: (method: AuthMethod) => void;
+  primaryMethod: AuthMethod;
+  purpose: "login" | "register";
+};
+
+const orderedMethods = ["google", "phone", "email"] as const;
+
+export function AuthOtherOptions({
+  disabled = false,
+  onSelect,
+  primaryMethod,
+  purpose,
+}: AuthOtherOptionsProps) {
+  const { t } = useTranslation("auth");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    void primaryMethod;
+    setOpen(false);
+  }, [primaryMethod]);
+
+  return (
+    <Collapsible onOpenChange={setOpen} open={open}>
+      <CollapsibleTrigger
+        disabled={disabled}
+        render={
+          <Button
+            className="w-full text-muted-foreground"
+            size="lg"
+            type="button"
+            variant="ghost"
+          />
+        }
+      >
+        <span>{t(`${purpose}.otherOptions`)}</span>
+        <HugeiconsIcon
+          aria-hidden="true"
+          className="ms-auto transition-transform duration-200 group-data-[panel-open]/button:rotate-180 motion-reduce:transition-none"
+          icon={ArrowDown01Icon}
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="pt-2">
+        <div className="grid gap-2">
+          {orderedMethods.map((method) => {
+            if (method === primaryMethod) {
+              return null;
+            }
+
+            const label =
+              method === "google"
+                ? t(`${purpose}.google`)
+                : method === "phone"
+                  ? t(`${purpose}.usePhone`)
+                  : t(`${purpose}.useEmail`);
+
+            return (
+              <Button
+                className="w-full"
+                disabled={disabled}
+                key={method}
+                onClick={() => onSelect(method)}
+                type="button"
+                variant="outline"
+              >
+                {method === "google" && <GoogleMark />}
+                {label}
+              </Button>
+            );
+          })}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}

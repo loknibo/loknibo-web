@@ -9,6 +9,7 @@ import { LocalizedLink } from "@/components/common/localized-link";
 import { Separator } from "@/components/ui/separator";
 
 import type { AuthServiceError } from "../services/mock-auth-service";
+import type { AuthMethod } from "../types";
 
 type AuthPageShellProps = {
   children: React.ReactNode;
@@ -134,17 +135,20 @@ const authErrorKeys = {
   INVALID_OR_EXPIRED_TOKEN: "auth:errors.INVALID_OR_EXPIRED_TOKEN",
   MOCK_AUTH_UNAVAILABLE: "auth:errors.MOCK_AUTH_UNAVAILABLE",
   NETWORK_ERROR: "auth:errors.NETWORK_ERROR",
-  UNVERIFIED_EMAIL: "auth:errors.UNVERIFIED_EMAIL",
+  PHONE_EXISTS: "auth:errors.PHONE_EXISTS",
 } as const;
 
 export function useAuthErrorMessage() {
   const { t } = useTranslation(["auth", "errors"]);
 
   return useCallback(
-    (error: unknown): string => {
+    (error: unknown, options: { method?: AuthMethod } = {}): string => {
       if (error && typeof error === "object" && "code" in error) {
         const code = (error as AuthServiceError).code;
-        const key = authErrorKeys[code];
+        const key =
+          code === "INVALID_CREDENTIALS" && options.method === "phone"
+            ? "auth:errors.INVALID_CREDENTIALS_PHONE"
+            : authErrorKeys[code];
 
         if (key) {
           return t(key);

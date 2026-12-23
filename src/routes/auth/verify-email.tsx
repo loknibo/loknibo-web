@@ -1,23 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { VerifyEmailPage } from "@/features/auth/pages";
-import { verifyEmailSearchSchema } from "@/features/auth/route-search";
-import { createPageHead } from "@/i18n/seo";
+import { getLocalizedPath } from "@/i18n/locale-utils";
+
+const redirectSearch = new URLSearchParams({ method: "email", purpose: "register" });
 
 export const Route = createFileRoute("/auth/verify-email")({
-  component: VerifyEmailRoute,
-  validateSearch: verifyEmailSearchSchema,
-  head: ({ match }) =>
-    createPageHead({
-      i18n: match.context.i18n,
-      locale: match.context.locale,
-      page: "verifyEmail",
-      pathname: match.pathname,
-    }),
+  beforeLoad: ({ context }) => {
+    throw redirect({
+      href: getLocalizedPath(`/auth/verify?${redirectSearch}`, context.locale),
+    });
+  },
 });
-
-function VerifyEmailRoute() {
-  const search = Route.useSearch();
-
-  return <VerifyEmailPage email={search.email} />;
-}

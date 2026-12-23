@@ -1,7 +1,22 @@
 import { z } from "zod";
 
-export const verifyEmailSearchSchema = z.object({
-  email: z.string().default(""),
+import { authMethodSchema, credentialAuthMethodSchema } from "./auth-method-preference";
+
+export const loginSearchSchema = z
+  .object({
+    method: authMethodSchema.optional().catch(undefined),
+  })
+  .loose();
+
+export const registerSearchSchema = z
+  .object({
+    method: credentialAuthMethodSchema.optional().catch(undefined),
+  })
+  .loose();
+
+export const verifySearchSchema = z.object({
+  method: credentialAuthMethodSchema.optional().catch(undefined),
+  purpose: z.enum(["login", "register"]).optional().catch(undefined),
 });
 
 export const resetPasswordSearchSchema = z.object({

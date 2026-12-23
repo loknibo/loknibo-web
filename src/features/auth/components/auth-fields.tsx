@@ -9,7 +9,7 @@ import { Password } from "@/components/ui/password";
 
 import { useAuthReady } from "../hooks/use-auth-ready";
 
-type AuthFieldProps = React.ComponentProps<typeof Input> & {
+export type AuthFieldProps = React.ComponentProps<typeof Input> & {
   description?: string;
   error?: string;
   id: string;
@@ -126,4 +126,15 @@ export function AuthPasswordField(props: AuthFieldProps) {
       )}
     </Field>
   );
+}
+
+type AuthPhoneFieldProps = Omit<
+  AuthFieldProps,
+  "autoComplete" | "inputMode" | "maxLength" | "prefix" | "type"
+> & {
+  autoComplete: "tel-national" | "username";
+};
+
+export function AuthPhoneField(props: AuthPhoneFieldProps) {
+  return <AuthField {...props} inputMode="tel" maxLength={11} prefix="+880" type="tel" />;
 }
