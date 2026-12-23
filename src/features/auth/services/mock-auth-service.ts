@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { getBrowserStorage } from "@/lib/browser-storage";
+
 import type { AuthSession } from "../authorization";
 import {
   loginSchema,
@@ -238,18 +240,6 @@ function createUnavailableAuthService(): AuthService {
     completeGoogleCallback: unavailable,
     getStoredSession: () => null,
   };
-}
-
-function getBrowserStorage(): Storage | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
 }
 
 function persistSession(storage: Storage | null, session: AuthSession) {

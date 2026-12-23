@@ -1,6 +1,6 @@
 import type { AuthSession } from "./authorization";
 
-export type AuthProvider = "email" | "google" | "phone";
+export type AuthMethod = "phone" | "email" | "google";
 
 export type AuthRedirect = {
   requiresOnboarding: boolean;
