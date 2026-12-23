@@ -56,7 +56,7 @@ export function ErrorState({
       )}
       <button
         aria-label={dismissLabel}
-        className="absolute top-2 right-2 grid size-8 place-items-center rounded-lg text-current opacity-70 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-100 active:opacity-50 motion-reduce:transition-none"
+        className="absolute top-1 right-1 grid size-(--control-height) place-items-center rounded-lg text-current opacity-70 transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:opacity-100 active:opacity-50 motion-reduce:transition-none"
         onClick={onDismiss}
         type="button"
       >

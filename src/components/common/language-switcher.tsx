@@ -48,10 +48,7 @@ export function LanguageSwitcher() {
 
   return (
     <Select disabled={!isReady} items={items} onValueChange={switchLocale} value={locale}>
-      <SelectTrigger
-        aria-label={t("locale.switch")}
-        className="min-w-24 bg-card data-[size=default]:h-11"
-      >
+      <SelectTrigger aria-label={t("locale.switch")} className="min-w-24 bg-card">
         <SelectValue />
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>

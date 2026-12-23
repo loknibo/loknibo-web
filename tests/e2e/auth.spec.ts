@@ -57,6 +57,7 @@ test("renders the focused auth layout and defaults login to phone", async ({ pag
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
   await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveCount(0);
   await expect(page.getByRole("combobox", { name: "Switch language" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Switch language" })).toHaveCSS("height", "36px");
   await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
   await expect(
     page.getByRole("complementary").getByRole("heading", {
@@ -64,6 +65,11 @@ test("renders the focused auth layout and defaults login to phone", async ({ pag
     }),
   ).toBeVisible();
   await expect(page.getByLabel("Mobile number")).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toHaveCSS("height", "36px");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCSS(
+    "height",
+    "36px",
+  );
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Email address")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
@@ -92,6 +98,7 @@ test("requires OTP for phone login and writes preference only after success", as
   await submitPhoneLogin(page);
 
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
+  await expect(page.locator('[data-slot="input-otp-slot"]').first()).toHaveCSS("height", "36px");
   await page.getByLabel("Verification code").fill("000000");
   await page.getByRole("button", { name: "Verify and sign in" }).click();
   await expect(page.getByText("This verification code is invalid or expired.")).toBeVisible();
@@ -341,7 +348,7 @@ test("shows recovery for direct, new-tab, and legacy verification access", async
   await expect(page.getByRole("heading", { name: "Start again to get a code" })).toBeVisible();
   const recoveryLink = page.getByRole("link", { name: "Back to sign in" });
   await expect(recoveryLink).toHaveAttribute("href", "/auth/login?method=email");
-  await expect(recoveryLink).toHaveCSS("height", "44px");
+  await expect(recoveryLink).toHaveCSS("height", "36px");
 
   await page.goto("/auth/verify-email?email=nadia%40loknibo.test");
   await expect(page).toHaveURL(verifyEmailRegisterPattern);
@@ -463,7 +470,7 @@ for (const path of authPaths) {
     if (await trigger.count()) {
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(trigger).toHaveCSS("height", "44px");
+      await expect(trigger).toHaveCSS("height", "36px");
     }
 
     const hasOverflow = await page.evaluate(
@@ -481,7 +488,7 @@ test("keeps the real verification form usable at 320px", async ({ page }) => {
   await expect(page.getByLabel("Verification code")).toBeVisible();
   await expect(page.getByLabel("Verification code")).toBeFocused();
   await expect(page.getByRole("button", { name: "Verify and sign in" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send a new code" })).toHaveCSS("height", "44px");
+  await expect(page.getByRole("button", { name: "Send a new code" })).toHaveCSS("height", "36px");
   const hasOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );

@@ -60,6 +60,7 @@
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
     monospace;
   --radius: 0.75rem;
+  --control-height: 2.25rem;
   --shadow-x: 0;
   --shadow-y: 1px;
   --shadow-blur: 3px;
@@ -200,7 +201,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
@@ -250,7 +250,7 @@
   }
 
   .nav-link {
-    @apply min-h-9 items-center rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground;
+    @apply min-h-(--control-height) items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground;
   }
 
   .hero-grid {

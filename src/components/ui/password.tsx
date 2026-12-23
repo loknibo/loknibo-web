@@ -30,7 +30,7 @@ export function Password({
       <button
         aria-label={label}
         aria-pressed={visible}
-        className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-[color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:opacity-70 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+        className="absolute top-0 right-0 grid size-(--control-height) place-items-center rounded-r-lg text-muted-foreground transition-[color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:text-foreground active:opacity-70 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
         disabled={toggleDisabled}
         onClick={() => setVisible((current) => !current)}
         type="button"
