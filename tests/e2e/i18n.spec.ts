@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required$/;
@@ -5,6 +6,11 @@ const banglaClassPattern = /স্থানীয় সেবা প্রদ�
 const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
 const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;
 const englishJobsUrlPattern = /\/jobs\?category=plumbing&page=2#filters$/;
+
+async function selectLanguage(page: Page, currentName: string, targetName: string) {
+  await page.getByRole("combobox", { name: currentName }).click();
+  await page.getByRole("option", { name: targetName, exact: true }).click();
+}
 
 test("renders Bangla SSR language and metadata", async ({ page }) => {
   const response = await page.goto("/bn");
@@ -26,13 +32,13 @@ test("renders Bangla SSR language and metadata", async ({ page }) => {
 
 test("switches locale without reloading and preserves URL state", async ({ page }) => {
   await page.goto("/jobs?category=plumbing&page=2#filters");
-  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+  await selectLanguage(page, "Switch language", "বাংলা");
 
   await expect(page).toHaveURL(banglaJobsUrlPattern);
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await expect(page.getByRole("heading", { name: "স্থানীয় কাজ খুঁজুন" })).toBeVisible();
 
-  await page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" }).selectOption("en");
+  await selectLanguage(page, "ভাষা পরিবর্তন করুন", "English");
 
   await expect(page).toHaveURL(englishJobsUrlPattern);
   await expect(page.getByRole("heading", { name: "Find local jobs" })).toBeVisible();

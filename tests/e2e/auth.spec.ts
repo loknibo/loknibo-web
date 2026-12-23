@@ -29,6 +29,11 @@ async function openOtherOptions(page: Page) {
   await page.getByRole("button", { name: otherOptionsPattern }).click();
 }
 
+async function selectLanguage(page: Page, currentName: string, targetName: string) {
+  await page.getByRole("combobox", { name: currentName }).click();
+  await page.getByRole("option", { name: targetName, exact: true }).click();
+}
+
 async function submitPhoneLogin(page: Page, phone = "01712345678") {
   await page.getByLabel("Mobile number").fill(phone);
   await page.getByLabel("Password", { exact: true }).fill("Password1");
@@ -243,7 +248,7 @@ test("keeps registration identifiers and method focus across method and language
   const englishLanguageSwitcher = page.getByRole("combobox", { name: "Switch language" });
   const registerHistoryLength = await page.evaluate(() => history.length);
   await expect(englishLanguageSwitcher).toBeEnabled();
-  await englishLanguageSwitcher.selectOption("bn");
+  await selectLanguage(page, "Switch language", "বাংলা");
 
   await expect(page).toHaveURL("/bn/auth/register?method=phone");
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
@@ -315,7 +320,7 @@ test("keeps verification state through reload and replaces localized history", a
   await page.reload();
   await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
   const verificationHistoryLength = await page.evaluate(() => history.length);
-  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+  await selectLanguage(page, "Switch language", "বাংলা");
   await expect(page).toHaveURL(banglaVerifyPhonePattern);
   expect(await page.evaluate(() => history.length)).toBe(verificationHistoryLength);
   await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
