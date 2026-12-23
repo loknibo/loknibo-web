@@ -67,9 +67,17 @@ export const pageTranslationKeys = {
     title: "auth:verify.emailTitle",
     description: "auth:verify.registerDescription",
   },
+  verifyEmailLogin: {
+    title: "auth:verify.emailTitle",
+    description: "auth:verify.loginDescription",
+  },
   verifyPhone: {
     title: "auth:verify.phoneTitle",
     description: "auth:verify.registerDescription",
+  },
+  verifyPhoneLogin: {
+    title: "auth:verify.phoneTitle",
+    description: "auth:verify.loginDescription",
   },
   workers: {
     title: "jobs:workers.title",

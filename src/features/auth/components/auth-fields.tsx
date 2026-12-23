@@ -136,5 +136,5 @@ type AuthPhoneFieldProps = Omit<
 };
 
 export function AuthPhoneField(props: AuthPhoneFieldProps) {
-  return <AuthField {...props} inputMode="tel" maxLength={11} prefix="+880" type="tel" />;
+  return <AuthField {...props} inputMode="tel" maxLength={20} prefix="+880" type="tel" />;
 }

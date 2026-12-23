@@ -7,6 +7,7 @@ import { getBrowserStorage } from "@/lib/browser-storage";
 import type { AuthMethod } from "./types";
 
 export const authMethodPreferenceStorageKey = "loknibo:last-auth-method";
+const authMethodPreferenceChangeEvent = "loknibo:auth-method-preference-change";
 export const authMethodSchema = z.enum(["phone", "email", "google"]);
 export const credentialAuthMethodSchema = z.enum(["phone", "email"]);
 
@@ -41,6 +42,9 @@ export function writeAuthMethodPreference(
 ) {
   try {
     storage?.setItem(authMethodPreferenceStorageKey, method);
+    if (storage && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(authMethodPreferenceChangeEvent));
+    }
   } catch {
     // A preference failure must never prevent a successful authentication flow.
   }
@@ -51,18 +55,8 @@ function subscribeToAuthMethodPreference(onStoreChange: () => void) {
     return () => undefined;
   }
 
-  const storage = getBrowserStorage();
-  const handleStorage = (event: StorageEvent) => {
-    if (
-      event.key === authMethodPreferenceStorageKey &&
-      (!storage || event.storageArea === storage)
-    ) {
-      onStoreChange();
-    }
-  };
-
-  window.addEventListener("storage", handleStorage);
-  return () => window.removeEventListener("storage", handleStorage);
+  window.addEventListener(authMethodPreferenceChangeEvent, onStoreChange);
+  return () => window.removeEventListener(authMethodPreferenceChangeEvent, onStoreChange);
 }
 
 export function useAuthMethodPreference() {

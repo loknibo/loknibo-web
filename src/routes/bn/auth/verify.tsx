@@ -12,7 +12,14 @@ export const Route = createFileRoute("/bn/auth/verify")({
       canonicalPath: "/auth/verify",
       i18n: match.context.i18n,
       locale: match.context.locale,
-      page: match.search.method === "phone" ? "verifyPhone" : "verifyEmail",
+      page:
+        match.search.method === "phone"
+          ? match.search.purpose === "login"
+            ? "verifyPhoneLogin"
+            : "verifyPhone"
+          : match.search.purpose === "login"
+            ? "verifyEmailLogin"
+            : "verifyEmail",
       pathname: match.pathname,
     }),
 });

@@ -8,14 +8,22 @@ const passwordSchema = z
   .min(8, "passwordTooShort")
   .regex(/[A-Za-z]/, "passwordLetterRequired")
   .regex(/\d/, "passwordNumberRequired");
-export const bangladeshiPhoneSchema = z.string().regex(/^01[3-9]\d{8}$/, "invalidPhone");
+const bangladeshiPhonePattern = /^01[3-9]\d{8}$/;
+const banglaDigitPattern = /[০-৯]/g;
+const phoneSeparatorPattern = /[\s-]/g;
+const bangladeshiCountryCodePattern = /^\+?880/;
+const bangladeshiPhoneInputSchema = z.string().transform(normalizeBangladeshiPhone);
+export const bangladeshiPhoneSchema = bangladeshiPhoneInputSchema.refine(
+  (phone) => bangladeshiPhonePattern.test(phone),
+  "invalidPhone",
+);
 
 const verificationPurposeSchema = z.enum(["login", "register"]);
 
 export const loginSchema = z
   .object({
     method: credentialAuthMethodSchema,
-    phone: z.string(),
+    phone: bangladeshiPhoneInputSchema,
     email: z.string(),
     password: z.string().min(1, "required"),
   })
@@ -39,7 +47,7 @@ export const registerSchema = z
   .object({
     method: credentialAuthMethodSchema,
     name: z.string().trim().min(2, "nameTooShort"),
-    phone: z.string(),
+    phone: bangladeshiPhoneInputSchema,
     email: z.string(),
     password: passwordSchema,
   })
@@ -96,3 +104,12 @@ export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
 export type VerificationCodeFormValues = z.infer<typeof verificationCodeSchema>;
+
+export function normalizeBangladeshiPhone(value: string) {
+  const normalizedDigits = value
+    .replace(banglaDigitPattern, (digit) => String(digit.charCodeAt(0) - "০".charCodeAt(0)))
+    .replace(phoneSeparatorPattern, "");
+  const withoutCountryCode = normalizedDigits.replace(bangladeshiCountryCodePattern, "");
+
+  return withoutCountryCode.length === 10 ? `0${withoutCountryCode}` : withoutCountryCode;
+}
