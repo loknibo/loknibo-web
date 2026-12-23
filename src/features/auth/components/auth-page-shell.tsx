@@ -1,5 +1,8 @@
-import { useCallback } from "react";
+import { useCallback, useId } from "react";
 
+import { CallLocked02Icon, Location01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
@@ -10,54 +13,86 @@ import type { AuthServiceError } from "../services/mock-auth-service";
 type AuthPageShellProps = {
   children: React.ReactNode;
   description: string;
+  footer?: React.ReactNode;
+  showSummary?: boolean;
   title: string;
 };
 
-export function AuthPageShell({ children, description, title }: AuthPageShellProps) {
-  const { t } = useTranslation(["auth", "common"]);
-  const points = t("shared.points", { returnObjects: true });
+export function AuthPageShell({
+  children,
+  description,
+  footer,
+  showSummary = false,
+  title,
+}: AuthPageShellProps) {
+  const titleId = useId();
 
   return (
-    <section className="site-container py-8 sm:py-12 lg:py-16">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-border/80 bg-card lg:grid-cols-[0.9fr_1.1fr]">
-        <aside className="relative hidden overflow-hidden border-r border-border/70 bg-secondary/75 p-10 lg:flex lg:flex-col lg:justify-between">
-          <div
-            aria-hidden="true"
-            className="absolute -top-24 -right-24 size-72 rounded-full border-48 border-primary/10"
-          />
-          <div className="relative">
-            <h2 className="max-w-sm text-4xl font-semibold tracking-tight text-balance">
-              {t("shared.title")}
-            </h2>
-            <p className="mt-5 max-w-sm leading-7 text-muted-foreground">
-              {t("shared.description")}
-            </p>
+    <section aria-labelledby={titleId} className="site-container pt-8 pb-12 sm:py-12 lg:py-16">
+      <div
+        className={cn(
+          "mx-auto w-full max-w-md sm:max-w-[30rem]",
+          showSummary &&
+            "lg:grid lg:max-w-5xl lg:grid-cols-[30rem_minmax(0,1fr)] lg:items-start lg:gap-16 xl:gap-20",
+        )}
+      >
+        <div className="sm:rounded-2xl sm:border sm:border-border/80 sm:bg-card sm:p-10">
+          <div className="mb-8">
+            <h1
+              className="text-2xl leading-8 font-semibold tracking-tight text-balance sm:text-[1.75rem] sm:leading-9 [&:lang(bn)]:tracking-normal"
+              id={titleId}
+            >
+              {title}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
           </div>
-          <div className="relative mt-16">
-            <ol className="space-y-5">
-              {points.map((point, index) => (
-                <li className="flex gap-4" key={point}>
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                    {index + 1}
-                  </span>
-                  <p className="pt-1 text-sm leading-6 text-foreground/85">{point}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-10 text-xs leading-5 text-muted-foreground">{t("shared.privacy")}</p>
-          </div>
-        </aside>
-        <div className="p-6 sm:p-10 lg:p-12">
-          <div className="max-w-md">
-            <div className="mb-8">
-              <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">{description}</p>
+          {children}
+          {footer && (
+            <div className="mt-8 border-t border-border/70 pt-6 text-center text-sm text-muted-foreground">
+              {footer}
             </div>
-            {children}
-          </div>
+          )}
         </div>
+        {showSummary && <AuthAccountSummary />}
       </div>
     </section>
+  );
+}
+
+const accountHighlights = [
+  { icon: Location01Icon, key: "local" },
+  { icon: UserSwitchIcon, key: "oneAccount" },
+  { icon: CallLocked02Icon, key: "contactPrivacy" },
+] as const;
+
+function AuthAccountSummary() {
+  const { t } = useTranslation("auth");
+  const headingId = useId();
+
+  return (
+    <aside aria-labelledby={headingId} className="hidden lg:block lg:pt-10">
+      <h2
+        className="max-w-sm text-xl leading-7 font-semibold tracking-tight text-balance [&:lang(bn)]:tracking-normal"
+        id={headingId}
+      >
+        {t("shared.title")}
+      </h2>
+      <ul className="mt-8 max-w-sm space-y-5">
+        {accountHighlights.map(({ icon, key }) => (
+          <li className="flex gap-3" key={key}>
+            <HugeiconsIcon
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-primary"
+              icon={icon}
+              strokeWidth={1.8}
+            />
+            <p className="text-sm leading-6 text-muted-foreground">
+              {t(`shared.highlights.${key}`)}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }
 
@@ -69,9 +104,12 @@ type AuthFooterLinkProps = {
 
 export function AuthFooterLink({ children, prompt, to }: AuthFooterLinkProps) {
   return (
-    <p className="mt-7 text-center text-sm text-muted-foreground">
+    <p>
       {prompt}{" "}
-      <LocalizedLink className="font-semibold text-primary hover:underline" to={to}>
+      <LocalizedLink
+        className="font-semibold text-primary underline-offset-4 hover:underline"
+        to={to}
+      >
         {children}
       </LocalizedLink>
     </p>

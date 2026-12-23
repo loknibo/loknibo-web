@@ -27,7 +27,7 @@ export function AuthField({ className, description, error, label, id, ...props }
         {...props}
         aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
         aria-invalid={Boolean(error)}
-        className={cn("h-11 rounded-xl bg-background/50 px-3", className)}
+        className={cn("h-11 rounded-xl bg-card px-3", className)}
         id={id}
       />
       {description && <FieldDescription id={descriptionId}>{description}</FieldDescription>}
@@ -80,7 +80,7 @@ export function AuthPasswordField(props: AuthFieldProps) {
         {...inputProps}
         aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
         aria-invalid={Boolean(error)}
-        className={cn("h-11 rounded-xl bg-background/50 px-3", className)}
+        className={cn("h-11 rounded-xl bg-card px-3", className)}
         hideLabel={t("shared.hidePassword")}
         id={id}
         showLabel={t("shared.showPassword")}

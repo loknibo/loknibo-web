@@ -8,9 +8,10 @@ import { buttonVariants } from "@/components/ui/button";
 type AppShellProps = {
   children: React.ReactNode;
   showFooter?: boolean;
+  variant?: "default" | "focused";
 };
 
-export function AppShell({ children, showFooter = true }: AppShellProps) {
+export function AppShell({ children, showFooter = true, variant = "default" }: AppShellProps) {
   const { t } = useTranslation(["common", "navigation"]);
 
   return (
@@ -29,19 +30,26 @@ export function AppShell({ children, showFooter = true }: AppShellProps) {
             </span>
             <span className="hidden min-[360px]:inline">{t("common:brand")}</span>
           </LocalizedLink>
-          <nav aria-label={t("navigation:primary")} className="flex items-center gap-2">
-            <LocalizedLink className="nav-link hidden sm:inline-flex" to="/workers">
-              {t("navigation:workers")}
-            </LocalizedLink>
-            <LocalizedLink className="nav-link hidden sm:inline-flex" to="/jobs">
-              {t("navigation:jobs")}
-            </LocalizedLink>
-            <LanguageSwitcher />
-            <ThemeToggle />
-            <LocalizedLink className={buttonVariants({ size: "sm" })} to="/auth/login">
-              {t("navigation:signIn")}
-            </LocalizedLink>
-          </nav>
+          {variant === "focused" ? (
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher />
+              <ThemeToggle />
+            </div>
+          ) : (
+            <nav aria-label={t("navigation:primary")} className="flex items-center gap-2">
+              <LocalizedLink className="nav-link hidden sm:inline-flex" to="/workers">
+                {t("navigation:workers")}
+              </LocalizedLink>
+              <LocalizedLink className="nav-link hidden sm:inline-flex" to="/jobs">
+                {t("navigation:jobs")}
+              </LocalizedLink>
+              <LanguageSwitcher />
+              <ThemeToggle />
+              <LocalizedLink className={buttonVariants({ size: "sm" })} to="/auth/login">
+                {t("navigation:signIn")}
+              </LocalizedLink>
+            </nav>
+          )}
         </div>
       </header>
       <main id="main-content">{children}</main>

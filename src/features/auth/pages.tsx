@@ -2,19 +2,21 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckmarkCircle02Icon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
 import { AuthField, AuthPasswordField, useValidationErrorMessage } from "./components/auth-fields";
+import { AuthDevNote, AuthNotice } from "./components/auth-notice";
 import {
   AuthDivider,
   AuthFooterLink,
@@ -69,7 +71,16 @@ export function LoginPage() {
   });
 
   return (
-    <AuthPageShell description={t("auth:login.description")} title={t("auth:login.title")}>
+    <AuthPageShell
+      description={t("auth:login.description")}
+      footer={
+        <AuthFooterLink prompt={t("auth:login.registerPrompt")} to="/auth/register">
+          {t("auth:login.registerLink")}
+        </AuthFooterLink>
+      }
+      showSummary
+      title={t("auth:login.title")}
+    >
       <div className="space-y-6">
         <GoogleAuthButton labelKey="login.google" />
         <AuthDivider>{t("auth:shared.or")}</AuthDivider>
@@ -92,9 +103,9 @@ export function LoginPage() {
                 label={t("auth:login.passwordLabel")}
                 {...register("password")}
               />
-              <div className="mt-2 flex justify-end">
+              <div className="mt-1 flex justify-end">
                 <LocalizedLink
-                  className="text-sm font-medium text-primary hover:underline"
+                  className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
                   to="/auth/forgot-password"
                 >
                   {t("auth:login.forgotPassword")}
@@ -113,9 +124,6 @@ export function LoginPage() {
             </Button>
           </FieldGroup>
         </form>
-        <AuthFooterLink prompt={t("auth:login.registerPrompt")} to="/auth/register">
-          {t("auth:login.registerLink")}
-        </AuthFooterLink>
       </div>
     </AuthPageShell>
   );
@@ -162,7 +170,16 @@ export function RegisterPage() {
   });
 
   return (
-    <AuthPageShell description={t("auth:register.description")} title={t("auth:register.title")}>
+    <AuthPageShell
+      description={t("auth:register.description")}
+      footer={
+        <AuthFooterLink prompt={t("auth:register.loginPrompt")} to="/auth/login">
+          {t("auth:register.loginLink")}
+        </AuthFooterLink>
+      }
+      showSummary
+      title={t("auth:register.title")}
+    >
       <div className="space-y-6">
         <GoogleAuthButton labelKey="register.google" />
         <AuthDivider>{t("auth:shared.or")}</AuthDivider>
@@ -211,9 +228,6 @@ export function RegisterPage() {
             </Button>
           </FieldGroup>
         </form>
-        <AuthFooterLink prompt={t("auth:register.loginPrompt")} to="/auth/login">
-          {t("auth:register.loginLink")}
-        </AuthFooterLink>
       </div>
     </AuthPageShell>
   );
@@ -263,18 +277,37 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
   return (
     <AuthPageShell
       description={t("auth:verifyEmail.description")}
+      footer={
+        <LocalizedLink
+          className="font-medium text-primary underline-offset-4 hover:underline"
+          to="/auth/register"
+        >
+          {t("auth:verifyEmail.changeEmail")}
+        </LocalizedLink>
+      }
       title={t("auth:verifyEmail.title")}
     >
       <div className="space-y-5">
-        <div className="rounded-2xl border border-border bg-muted/50 p-4 text-sm leading-6 text-muted-foreground">
-          <p>{t("auth:verifyEmail.sentTo", { email: email || "you@example.com" })}</p>
-          <p className="mt-2 text-xs">{t("auth:verifyEmail.mockHint")}</p>
-        </div>
-        {resent && (
-          <p aria-live="polite" className="text-sm font-medium text-primary">
-            {t("auth:verifyEmail.resent")}
+        <AuthNotice icon={Mail01Icon}>
+          <p>
+            <Trans
+              components={{
+                strong: <strong className="font-medium break-all text-foreground" />,
+              }}
+              i18nKey="verifyEmail.sentTo"
+              ns="auth"
+              t={t}
+              values={{ email: email || "you@example.com" }}
+            />
           </p>
-        )}
+          <p
+            aria-live="polite"
+            className="mt-2 font-medium text-primary empty:mt-0 motion-safe:animate-in motion-safe:fade-in-0"
+          >
+            {resent ? t("auth:verifyEmail.resent") : null}
+          </p>
+        </AuthNotice>
+        <AuthDevNote>{t("auth:verifyEmail.mockHint")}</AuthDevNote>
         {error && (
           <ErrorState
             dismissLabel={t("common:dismiss")}
@@ -282,32 +315,26 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
             onDismiss={() => setError(null)}
           />
         )}
-        <Button
-          className="w-full"
-          disabled={!ready || (pending !== null && pending !== "verify")}
-          isLoading={pending === "verify"}
-          onClick={() => void verify()}
-          type="button"
-        >
-          {t("auth:verifyEmail.verify")}
-        </Button>
-        <Button
-          className="w-full"
-          disabled={!ready || (pending !== null && pending !== "resend")}
-          isLoading={pending === "resend"}
-          onClick={() => void resend()}
-          type="button"
-          variant="outline"
-        >
-          {t("auth:verifyEmail.resend")}
-        </Button>
-        <div className="text-center">
-          <LocalizedLink
-            className="text-sm font-medium text-primary hover:underline"
-            to="/auth/register"
+        <div className="grid gap-3">
+          <Button
+            className="w-full"
+            disabled={!ready || (pending !== null && pending !== "verify")}
+            isLoading={pending === "verify"}
+            onClick={() => void verify()}
+            type="button"
           >
-            {t("auth:verifyEmail.changeEmail")}
-          </LocalizedLink>
+            {t("auth:verifyEmail.verify")}
+          </Button>
+          <Button
+            className="w-full"
+            disabled={!ready || (pending !== null && pending !== "resend")}
+            isLoading={pending === "resend"}
+            onClick={() => void resend()}
+            type="button"
+            variant="outline"
+          >
+            {t("auth:verifyEmail.resend")}
+          </Button>
         </div>
       </div>
     </AuthPageShell>
@@ -347,19 +374,29 @@ export function ForgotPasswordPage() {
   return (
     <AuthPageShell
       description={t("auth:forgotPassword.description")}
+      footer={
+        <LocalizedLink
+          className="font-medium text-primary underline-offset-4 hover:underline"
+          to="/auth/login"
+        >
+          {t("auth:shared.backToLogin")}
+        </LocalizedLink>
+      }
       title={t("auth:forgotPassword.title")}
     >
       {submittedEmail ? (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-border bg-muted/50 p-5">
-            <h2 className="font-semibold">{t("auth:forgotPassword.sentTitle")}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {t("auth:forgotPassword.sentDescription", { email: submittedEmail })}
-            </p>
-          </div>
-          <p className="text-xs text-muted-foreground">{t("auth:forgotPassword.mockHint")}</p>
+          <AuthNotice
+            announce
+            className="motion-safe:animate-in motion-safe:fade-in-0 duration-200"
+            icon={Mail01Icon}
+            title={t("auth:forgotPassword.sentTitle")}
+          >
+            <p>{t("auth:forgotPassword.sentDescription", { email: submittedEmail })}</p>
+          </AuthNotice>
+          <AuthDevNote>{t("auth:forgotPassword.mockHint")}</AuthDevNote>
           <LocalizedLink
-            className="inline-flex h-11 w-full items-center justify-center bg-primary px-5 text-sm font-medium text-primary-foreground"
+            className={buttonVariants({ className: "w-full" })}
             to={getLocalizedPath("/auth/reset-password?token=loknibo-mock-reset", locale)}
           >
             {t("auth:forgotPassword.openMockReset")}
@@ -384,20 +421,12 @@ export function ForgotPasswordPage() {
                 onDismiss={() => clearErrors("root")}
               />
             )}
-            <Button className="w-full " disabled={!ready} isLoading={isSubmitting} type="submit">
+            <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
               {t("auth:forgotPassword.submit")}
             </Button>
           </FieldGroup>
         </form>
       )}
-      <div className="mt-7 text-center">
-        <LocalizedLink
-          className="text-sm font-medium text-primary hover:underline"
-          to="/auth/login"
-        >
-          {t("auth:shared.backToLogin")}
-        </LocalizedLink>
-      </div>
     </AuthPageShell>
   );
 }
@@ -441,16 +470,16 @@ export function ResetPasswordPage({ token }: { token: string }) {
     >
       {success ? (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-primary/20 bg-secondary/60 p-5">
-            <h2 className="font-semibold">{t("auth:resetPassword.successTitle")}</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {t("auth:resetPassword.successDescription")}
-            </p>
-          </div>
-          <LocalizedLink
-            className="inline-flex h-11 w-full items-center justify-center  bg-primary px-5 text-sm font-medium text-primary-foreground"
-            to="/auth/login"
+          <AuthNotice
+            announce
+            className="motion-safe:animate-in motion-safe:fade-in-0 duration-200"
+            icon={CheckmarkCircle02Icon}
+            title={t("auth:resetPassword.successTitle")}
+            tone="success"
           >
+            <p>{t("auth:resetPassword.successDescription")}</p>
+          </AuthNotice>
+          <LocalizedLink className={buttonVariants({ className: "w-full" })} to="/auth/login">
             {t("auth:resetPassword.signIn")}
           </LocalizedLink>
         </div>
@@ -548,9 +577,9 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
           </>
         )}
         {status === "success" && (
-          <p className="rounded-2xl border border-primary/20 bg-secondary/60 p-5 text-sm font-medium text-primary">
-            {t("auth:googleCallback.success")}
-          </p>
+          <AuthNotice icon={CheckmarkCircle02Icon} tone="success">
+            <p>{t("auth:googleCallback.success")}</p>
+          </AuthNotice>
         )}
         {status === "error" && (
           <>
@@ -563,15 +592,12 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               <LocalizedLink
-                className="inline-flex h-11 items-center justify-center  bg-primary px-5 text-sm font-medium text-primary-foreground"
+                className={buttonVariants()}
                 to="/auth/google/callback?scenario=success"
               >
                 {t("auth:googleCallback.retry")}
               </LocalizedLink>
-              <LocalizedLink
-                className="inline-flex h-11 items-center justify-center  border border-input bg-card px-5 text-sm font-medium"
-                to="/auth/login"
-              >
+              <LocalizedLink className={buttonVariants({ variant: "outline" })} to="/auth/login">
                 {t("auth:googleCallback.back")}
               </LocalizedLink>
             </div>
