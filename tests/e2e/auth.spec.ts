@@ -7,7 +7,7 @@ const verificationUrlPattern = /\/auth\/verify-email\?/;
 const authPaths = [
   "/auth/login",
   "/auth/register",
-  "/auth/verify-email?email=nadia%40loknibo.test&token=loknibo-mock-verification",
+  "/auth/verify-email?email=nadia%40loknibo.test",
   "/auth/forgot-password",
   "/auth/reset-password?token=loknibo-mock-reset",
   "/auth/google/callback?scenario=cancelled",
@@ -79,9 +79,15 @@ test("completes registration and mock email verification", async ({ page }) => {
   await expect(page).toHaveURL(verificationUrlPattern);
   await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
   await expect(page.locator("strong", { hasText: "nadia@loknibo.test" })).toBeVisible();
-  await page.getByRole("button", { name: "Resend verification email" }).click();
-  await expect(page.getByText("A new verification link is ready.")).toBeVisible();
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByText("A new verification code is ready.")).toBeVisible();
 
+  await page.getByLabel("Verification code").fill("000000");
+  await page.getByRole("button", { name: "Verify email", exact: true }).click();
+  await expect(page.getByText("This verification code is invalid or expired.")).toBeVisible();
+  await page.getByLabel("Verification code").clear();
+  await page.getByLabel("Verification code").fill("123456");
+  await expect(page.getByLabel("Verification code")).toHaveValue("123456");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
 
   await expect(page).toHaveURL(onboardingUrlPattern);

@@ -30,10 +30,11 @@ backend confirmation. None is implemented or claimed to exist.
 ### API-M1-002: Email verification
 
 - **Purpose:** Verify or resend email verification.
-- **Request:** Opaque verification token or authenticated registration state.
+- **Request:** Registration reference plus the one-time verification code, or the approved
+  resumable registration state.
 - **Response:** verified state and next onboarding route.
 - **Errors:** Invalid, expired, already used, rate limited, not found.
-- **Pending:** Token delivery and resend policy.
+- **Pending:** Code delivery channel, expiry, attempt limit, and resend policy.
 
 ### API-M1-003: Session authentication
 

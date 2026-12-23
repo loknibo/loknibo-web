@@ -11,10 +11,10 @@
   2. Submit valid data.
   3. See pending state.
   4. Receive mock verification-required state.
-  5. Complete mock verification.
+  5. Enter the one-time email verification code.
   6. Enter onboarding.
 - **Alternatives:** Back to login, refresh verification state, resend, resume incomplete registration.
-- **Failures:** Invalid input, duplicate email, expired link, verification failure, network or server
+- **Failures:** Invalid input, duplicate email, expired code, verification failure, network or server
   failure.
 - **Exit:** Verified account exists in mock state and onboarding begins.
 - **Backend:** Registration, verification, resend, and status contracts.

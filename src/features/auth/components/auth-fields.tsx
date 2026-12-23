@@ -42,6 +42,7 @@ export function AuthField({ className, description, error, label, id, ...props }
 
 const validationErrorKeys = {
   invalidEmail: "invalidEmail",
+  invalidOtp: "invalidOtp",
   invalidResetToken: "invalidResetToken",
   nameTooShort: "nameTooShort",
   passwordLetterRequired: "passwordLetterRequired",

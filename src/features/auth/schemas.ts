@@ -39,7 +39,12 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const verifyEmailCodeSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, "invalidOtp"),
+});
+
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+export type VerifyEmailFormValues = z.infer<typeof verifyEmailCodeSchema>;

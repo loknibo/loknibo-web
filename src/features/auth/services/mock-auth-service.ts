@@ -15,7 +15,7 @@ import type {
 
 const mockSessionStorageKey = "loknibo:mock-auth-session";
 const registeredEmail = "existing@loknibo.test";
-const verificationToken = "loknibo-mock-verification";
+const verificationCode = "123456";
 const resetToken = "loknibo-mock-reset";
 const authSessionSchema = z.object({
   user: z.object({
@@ -29,6 +29,7 @@ export const mockAuthErrorCodes = [
   "AUTH_CANCELLED",
   "EMAIL_EXISTS",
   "INVALID_CREDENTIALS",
+  "INVALID_OR_EXPIRED_CODE",
   "INVALID_OR_EXPIRED_TOKEN",
   "MOCK_AUTH_UNAVAILABLE",
   "NETWORK_ERROR",
@@ -116,17 +117,18 @@ export function createMockAuthService({
 
       return {
         email: input.email,
-        verificationToken,
       };
     },
 
     async verifyEmail(input: VerifyEmailInput) {
       await wait();
 
-      if (input.token !== verificationToken) {
+      const validEmail = z.email().safeParse(input.email).success;
+
+      if (!validEmail || input.code !== verificationCode) {
         throw new AuthServiceError(
-          "INVALID_OR_EXPIRED_TOKEN",
-          "This verification link is invalid or expired.",
+          "INVALID_OR_EXPIRED_CODE",
+          "This verification code is invalid or expired.",
         );
       }
 

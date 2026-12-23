@@ -79,4 +79,27 @@ describe("mock auth service", () => {
       code: "INVALID_OR_EXPIRED_TOKEN",
     });
   });
+
+  it("verifies email only with the expected OTP", async () => {
+    const service = createMockAuthService({ delay: 0 });
+
+    await expect(
+      service.verifyEmail({
+        code: "000000",
+        email: "nadia@loknibo.test",
+      }),
+    ).rejects.toMatchObject({
+      code: "INVALID_OR_EXPIRED_CODE",
+    });
+
+    await expect(
+      service.verifyEmail({
+        code: "123456",
+        email: "nadia@loknibo.test",
+      }),
+    ).resolves.toEqual({
+      requiresOnboarding: true,
+      redirectTo: "/onboarding",
+    });
+  });
 });
