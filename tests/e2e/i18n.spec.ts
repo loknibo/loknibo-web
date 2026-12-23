@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required$/;
-const banglaClassPattern = /বাংলাদেশকেন্দ্রিক/;
+const banglaClassPattern = /স্থানীয় সেবা প্রদানকারী/;
 const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
 const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;
 const englishJobsUrlPattern = /\/jobs\?category=plumbing&page=2#filters$/;

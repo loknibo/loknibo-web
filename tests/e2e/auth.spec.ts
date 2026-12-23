@@ -356,8 +356,7 @@ for (const path of authPaths) {
     if (await trigger.count()) {
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      const triggerBox = await trigger.boundingBox();
-      expect(triggerBox?.height).toBeGreaterThanOrEqual(44);
+      await expect(trigger).toHaveCSS("height", "44px");
     }
 
     const hasOverflow = await page.evaluate(
