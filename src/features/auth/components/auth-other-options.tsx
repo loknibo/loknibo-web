@@ -1,12 +1,10 @@
-import { useState } from "react";
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 import type { AuthMethod } from "../types";
 
@@ -28,41 +26,17 @@ export function AuthOtherOptions({
   purpose,
 }: AuthOtherOptionsProps) {
   const { t } = useTranslation("auth");
-  const reduceMotion = useReducedMotion();
-  const [disclosure, setDisclosure] = useState({ open: false, primaryMethod });
-  const open = disclosure.primaryMethod === primaryMethod && disclosure.open;
 
   return (
     <Collapsible
-      onOpenChange={(nextOpen) => setDisclosure({ open: nextOpen, primaryMethod })}
-      open={open}
     >
       <CollapsibleTrigger
-        disabled={disabled}
-        render={
-          <Button
-            className="w-full text-muted-foreground px-0"
-            size="lg"
-            type="button"
-            variant="link"
-          />
-        }
+       className="w-full inline-flex items-center gap-1 text-sm justify-center data-panel-open:[&_svg]:rotate-180 text-center text-muted-foreground"
       >
         <span>{t(`${purpose}.otherOptions`)}</span>
-        <motion.span
-          animate={{ rotate: open ? 180 : 0 }}
-          aria-hidden="true"
-          className="ms-auto"
-          initial={false}
-          transition={{
-            duration: reduceMotion ? 0 : 0.2,
-            ease: [0.23, 1, 0.32, 1],
-          }}
-        >
-          <HugeiconsIcon icon={ArrowDown01Icon} />
-        </motion.span>
+        <HugeiconsIcon icon={ArrowDown01Icon} size={18} />
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-2">
+      <CollapsiblePanel className="pt-4">
         <div className="grid gap-2">
           {orderedMethods.map((method) => {
             if (method === primaryMethod) {
@@ -91,7 +65,7 @@ export function AuthOtherOptions({
             );
           })}
         </div>
-      </CollapsibleContent>
+      </CollapsiblePanel>
     </Collapsible>
   );
 }

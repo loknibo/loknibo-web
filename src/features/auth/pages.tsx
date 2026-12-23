@@ -125,12 +125,14 @@ export function LoginPage({ method: searchMethod }: LoginPageProps) {
           />
         )}
         {primaryMethod && (
+          <div className="flex w-full justify-center flex-col">
           <AuthOtherOptions
             disabled={!ready || pending}
             onSelect={selectMethod}
             primaryMethod={primaryMethod}
             purpose="login"
           />
+          </div>
         )}
       </div>
     </AuthPageShell>
@@ -448,12 +450,15 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
           >
             {t("auth:register.submit")}
           </Button>
+           <div className="flex w-full justify-center flex-col">
+
           <AuthOtherOptions
             disabled={!ready || isSubmitting || googlePending}
             onSelect={selectMethod}
             primaryMethod={method}
             purpose="register"
-          />
+            />
+            </div>
         </FieldGroup>
       </form>
     </AuthPageShell>
