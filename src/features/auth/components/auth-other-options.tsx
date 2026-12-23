@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export function AuthOtherOptions({
   purpose,
 }: AuthOtherOptionsProps) {
   const { t } = useTranslation("auth");
+  const reduceMotion = useReducedMotion();
   const [disclosure, setDisclosure] = useState({ open: false, primaryMethod });
   const open = disclosure.primaryMethod === primaryMethod && disclosure.open;
 
@@ -47,11 +49,18 @@ export function AuthOtherOptions({
         }
       >
         <span>{t(`${purpose}.otherOptions`)}</span>
-        <HugeiconsIcon
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
           aria-hidden="true"
-          className="ms-auto transition-transform duration-200 group-data-panel-open/button:rotate-180 motion-reduce:transition-none"
-          icon={ArrowDown01Icon}
-        />
+          className="ms-auto"
+          initial={false}
+          transition={{
+            duration: reduceMotion ? 0 : 0.2,
+            ease: [0.23, 1, 0.32, 1],
+          }}
+        >
+          <HugeiconsIcon icon={ArrowDown01Icon} />
+        </motion.span>
       </CollapsibleTrigger>
       <CollapsibleContent className="pt-2">
         <div className="grid gap-2">
