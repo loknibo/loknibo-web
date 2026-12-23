@@ -4,7 +4,9 @@ import { useCallback } from "react";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
+import { writeAuthMethodPreference } from "../auth-method-preference";
 import { authService } from "../services/mock-auth-service";
+import type { AuthMethod } from "../types";
 
 export function useAuthNavigation() {
   const locale = useLocale();
@@ -19,5 +21,17 @@ export function useAuthNavigation() {
       await router.navigate({ href: getLocalizedPath(path, locale), replace: true });
     },
     [locale, router],
+  );
+}
+
+export function useCompleteAuthentication() {
+  const navigateAfterAuth = useAuthNavigation();
+
+  return useCallback(
+    async (method: AuthMethod, path: string) => {
+      writeAuthMethodPreference(method);
+      await navigateAfterAuth(path);
+    },
+    [navigateAfterAuth],
   );
 }

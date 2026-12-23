@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LoginPage } from "@/features/auth/pages";
+import { loginSearchSchema } from "@/features/auth/route-search";
 import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/bn/auth/login")({
-  component: LoginPage,
+  component: LoginRoute,
+  validateSearch: loginSearchSchema,
   head: ({ match }) =>
     createPageHead({
       canonicalPath: "/auth/login",
@@ -14,3 +16,9 @@ export const Route = createFileRoute("/bn/auth/login")({
       pathname: match.pathname,
     }),
 });
+
+function LoginRoute() {
+  const { method } = Route.useSearch();
+
+  return <LoginPage method={method} />;
+}

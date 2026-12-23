@@ -29,6 +29,7 @@ export function LanguageSwitcher() {
 
     void router.navigate({
       href: getLocalizedPath(location.href, targetLocale),
+      state: true,
     });
   };
 

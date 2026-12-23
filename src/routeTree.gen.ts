@@ -22,6 +22,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
+import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
 import { Route as AuthVerifyEmailRouteImport } from './routes/auth/verify-email'
 import { Route as BnIndexRouteImport } from './routes/bn/index'
 import { Route as BnAuthenticatedRouteImport } from './routes/bn/_authenticated'
@@ -46,6 +47,7 @@ import { Route as BnAuthForgotPasswordRouteImport } from './routes/bn/auth/forgo
 import { Route as BnAuthLoginRouteImport } from './routes/bn/auth/login'
 import { Route as BnAuthRegisterRouteImport } from './routes/bn/auth/register'
 import { Route as BnAuthResetPasswordRouteImport } from './routes/bn/auth/reset-password'
+import { Route as BnAuthVerifyRouteImport } from './routes/bn/auth/verify'
 import { Route as BnAuthVerifyEmailRouteImport } from './routes/bn/auth/verify-email'
 import { Route as BnJobsIndexRouteImport } from './routes/bn/jobs/index'
 import { Route as BnJobsJobIdRouteImport } from './routes/bn/jobs/$jobId'
@@ -121,6 +123,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthVerifyRoute = AuthVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
@@ -244,6 +251,11 @@ const BnAuthResetPasswordRoute = BnAuthResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => BnAuthRoute,
 } as any)
+const BnAuthVerifyRoute = BnAuthVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => BnAuthRoute,
+} as any)
 const BnAuthVerifyEmailRoute = BnAuthVerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
@@ -322,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/verify': typeof AuthVerifyRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/bn/auth': typeof BnAuthRouteWithChildren
   '/bn/jobs': typeof BnJobsRouteWithChildren
@@ -344,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/bn/auth/login': typeof BnAuthLoginRoute
   '/bn/auth/register': typeof BnAuthRegisterRoute
   '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
+  '/bn/auth/verify': typeof BnAuthVerifyRoute
   '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
   '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
   '/bn/legal/privacy': typeof BnLegalPrivacyRoute
@@ -369,6 +383,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/verify': typeof AuthVerifyRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/bn': typeof BnIndexRoute
   '/bn/auth': typeof BnAuthRouteWithChildren
@@ -390,6 +405,7 @@ export interface FileRoutesByTo {
   '/bn/auth/login': typeof BnAuthLoginRoute
   '/bn/auth/register': typeof BnAuthRegisterRoute
   '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
+  '/bn/auth/verify': typeof BnAuthVerifyRoute
   '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
   '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
   '/bn/legal/privacy': typeof BnLegalPrivacyRoute
@@ -419,6 +435,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
+  '/auth/verify': typeof AuthVerifyRoute
   '/auth/verify-email': typeof AuthVerifyEmailRoute
   '/bn/_authenticated': typeof BnAuthenticatedRouteWithChildren
   '/bn/auth': typeof BnAuthRouteWithChildren
@@ -442,6 +459,7 @@ export interface FileRoutesById {
   '/bn/auth/login': typeof BnAuthLoginRoute
   '/bn/auth/register': typeof BnAuthRegisterRoute
   '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
+  '/bn/auth/verify': typeof BnAuthVerifyRoute
   '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
   '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
   '/bn/legal/privacy': typeof BnLegalPrivacyRoute
@@ -471,6 +489,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/auth/verify'
     | '/auth/verify-email'
     | '/bn/auth'
     | '/bn/jobs'
@@ -493,6 +512,7 @@ export interface FileRouteTypes {
     | '/bn/auth/login'
     | '/bn/auth/register'
     | '/bn/auth/reset-password'
+    | '/bn/auth/verify'
     | '/bn/auth/verify-email'
     | '/bn/jobs/$jobId'
     | '/bn/legal/privacy'
@@ -518,6 +538,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/auth/verify'
     | '/auth/verify-email'
     | '/bn'
     | '/bn/auth'
@@ -539,6 +560,7 @@ export interface FileRouteTypes {
     | '/bn/auth/login'
     | '/bn/auth/register'
     | '/bn/auth/reset-password'
+    | '/bn/auth/verify'
     | '/bn/auth/verify-email'
     | '/bn/jobs/$jobId'
     | '/bn/legal/privacy'
@@ -567,6 +589,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/auth/reset-password'
+    | '/auth/verify'
     | '/auth/verify-email'
     | '/bn/_authenticated'
     | '/bn/auth'
@@ -590,6 +613,7 @@ export interface FileRouteTypes {
     | '/bn/auth/login'
     | '/bn/auth/register'
     | '/bn/auth/reset-password'
+    | '/bn/auth/verify'
     | '/bn/auth/verify-email'
     | '/bn/jobs/$jobId'
     | '/bn/legal/privacy'
@@ -708,6 +732,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/auth/reset-password'
       preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/verify': {
+      id: '/auth/verify'
+      path: '/verify'
+      fullPath: '/auth/verify'
+      preLoaderRoute: typeof AuthVerifyRouteImport
       parentRoute: typeof AuthRoute
     }
     '/auth/verify-email': {
@@ -878,6 +909,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BnAuthResetPasswordRouteImport
       parentRoute: typeof BnAuthRoute
     }
+    '/bn/auth/verify': {
+      id: '/bn/auth/verify'
+      path: '/verify'
+      fullPath: '/bn/auth/verify'
+      preLoaderRoute: typeof BnAuthVerifyRouteImport
+      parentRoute: typeof BnAuthRoute
+    }
     '/bn/auth/verify-email': {
       id: '/bn/auth/verify-email'
       path: '/verify-email'
@@ -996,6 +1034,7 @@ interface AuthRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthVerifyRoute: typeof AuthVerifyRoute
   AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
   AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
 }
@@ -1005,6 +1044,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthVerifyRoute: AuthVerifyRoute,
   AuthVerifyEmailRoute: AuthVerifyEmailRoute,
   AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,
 }
@@ -1042,6 +1082,7 @@ interface BnAuthRouteChildren {
   BnAuthLoginRoute: typeof BnAuthLoginRoute
   BnAuthRegisterRoute: typeof BnAuthRegisterRoute
   BnAuthResetPasswordRoute: typeof BnAuthResetPasswordRoute
+  BnAuthVerifyRoute: typeof BnAuthVerifyRoute
   BnAuthVerifyEmailRoute: typeof BnAuthVerifyEmailRoute
   BnAuthGoogleCallbackRoute: typeof BnAuthGoogleCallbackRoute
 }
@@ -1051,6 +1092,7 @@ const BnAuthRouteChildren: BnAuthRouteChildren = {
   BnAuthLoginRoute: BnAuthLoginRoute,
   BnAuthRegisterRoute: BnAuthRegisterRoute,
   BnAuthResetPasswordRoute: BnAuthResetPasswordRoute,
+  BnAuthVerifyRoute: BnAuthVerifyRoute,
   BnAuthVerifyEmailRoute: BnAuthVerifyEmailRoute,
   BnAuthGoogleCallbackRoute: BnAuthGoogleCallbackRoute,
 }

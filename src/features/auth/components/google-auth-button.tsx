@@ -1,4 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
@@ -9,27 +10,44 @@ import { useLocale } from "@/i18n/use-locale";
 import { useAuthReady } from "../hooks/use-auth-ready";
 
 type GoogleAuthButtonProps = {
+  disabled?: boolean;
   labelKey: "login.google" | "register.google";
+  onPendingChange?: (pending: boolean) => void;
   scenario?: "success" | "cancelled" | "failure" | "incomplete";
 };
 
-export function GoogleAuthButton({ labelKey, scenario = "success" }: GoogleAuthButtonProps) {
+export function GoogleAuthButton({
+  disabled = false,
+  labelKey,
+  onPendingChange,
+  scenario = "success",
+}: GoogleAuthButtonProps) {
   const { t } = useTranslation("auth");
   const locale = useLocale();
   const router = useRouter();
   const ready = useAuthReady();
+  const [pending, setPending] = useState(false);
 
   return (
     <Button
       className="w-full bg-card"
-      disabled={!ready}
-      onClick={() => {
-        void router.navigate({
-          href: getLocalizedPath(
-            `/auth/google/callback?scenario=${encodeURIComponent(scenario)}`,
-            locale,
-          ),
-        });
+      disabled={!ready || disabled}
+      isLoading={pending}
+      onClick={async () => {
+        setPending(true);
+        onPendingChange?.(true);
+
+        try {
+          await router.navigate({
+            href: getLocalizedPath(
+              `/auth/google/callback?scenario=${encodeURIComponent(scenario)}`,
+              locale,
+            ),
+          });
+        } finally {
+          setPending(false);
+          onPendingChange?.(false);
+        }
       }}
       type="button"
       variant="outline"
@@ -40,7 +58,7 @@ export function GoogleAuthButton({ labelKey, scenario = "success" }: GoogleAuthB
   );
 }
 
-function GoogleMark() {
+export function GoogleMark() {
   return (
     <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24">
       <path
