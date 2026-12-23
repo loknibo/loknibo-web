@@ -48,7 +48,7 @@ not an approved replacement.
 | `/jobs`          | Both    | Authenticated marketplace | Job discovery                           |
 | `/jobs/$jobId`   | Both    | Authenticated marketplace | Job details                             |
 | `/auth/login`    | Both    | Public                    | Login                                   |
-| `/auth/register` | Both    | Public                    | Email registration                      |
+| `/auth/register` | Both    | Public                    | Adaptive phone or email registration    |
 | `/onboarding`    | Both    | Authenticated             | Initial mode, location, and phone setup |
 | `/app`           | Both    | Authenticated             | Mode-aware application home             |
 | `/app/seeker`    | Both    | Authenticated             | Seeker workspace                        |
@@ -77,29 +77,39 @@ be added only after the milestone or product decision defining them is confirmed
 
 ## M1: Authentication and onboarding
 
-### F-M1-001: Email registration
+### F-M1-001: Adaptive registration
 
-- **Flow:** register, validate locally, request mock verification, enter a one-time email code, and
-  complete registration after a verified result.
-- **Failure cases:** invalid or existing email, required fields, network or server error, expired
-  verification, resend limit, incomplete returning registration.
+- **Flow:** Default to full name, Bangladesh mobile number, and password. A collapsed alternative
+  disclosure contains Google and email; choosing email replaces the identifier with email while
+  preserving name and password.
+- **Verification:** Phone and email registration submit credentials, enter a 6-digit OTP on
+  `/auth/verify`, and complete only after verification. Google continues through its provider callback
+  without an OTP.
+- **Failure cases:** invalid or existing phone/email, required fields, password policy, network or
+  server error, expired verification, resend limits, and invalid recovery state.
+- **Privacy:** Put method and purpose in typed search; keep the identifier in validated TanStack
+  Router history state. Never place identifiers, passwords, OTPs, or tokens in URLs or browser
+  preference storage.
 - **Accessibility:** labeled controls, associated errors, live status, logical focus after submit.
 - **Localization:** all copy, validation, verification status, and navigation in English and Bangla.
-- **Mock requirements:** deterministic existing-email, expiry, resend, and failure scenarios.
-- **Blocked decisions:** password policy, whether registration collects a password, and account
-  linking behavior.
+- **Mock requirements:** deterministic existing-phone/email, expiry, resend, and failure scenarios.
+- **Blocked decisions:** Production password policy, account linking, challenge binding, and the
+  onboarding phone overlap remain pending.
 
 ### F-M1-002: Login
 
-- **Flow:** Google, email/password, or Bangladeshi phone OTP login; pending state; error feedback;
-  successful route.
+- **Flow:** The primary method is the validated last successful method, otherwise phone. Phone/email
+  show identifier and password followed by OTP; Google shows only the provider action. Other methods
+  remain collapsed.
 - **Phone rule:** show country code `+880`; accept 11-digit local numbers starting with `013`, `014`,
   `015`, `016`, `017`, `018`, or `019`.
-- **Recovery:** forgot-password and reset-password screens provide validation, pending, invalid-link,
-  success, and retry states.
-- **Failure cases:** invalid credentials, unverified account, unavailable service, expired session.
+- **Recovery:** forgot-password and reset-password remain email-only and provide validation, pending,
+  invalid-link, success, and retry states. Phone password recovery is not defined.
+- **Failure cases:** invalid credentials, unavailable service, expired code, expired session, and
+  missing verification history state.
 - **Mock requirements:** seeded new and existing users plus controllable failure outcomes.
-- **Privacy:** never persist a password or token in browser storage.
+- **Privacy:** Write only the last successful method to `loknibo:last-auth-method`; never persist a
+  password, identifier, OTP, or token there.
 - **Acceptance:** no success-shaped fallback when mock or API service fails.
 
 ### F-M1-003: Google authentication

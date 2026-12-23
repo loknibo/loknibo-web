@@ -22,29 +22,39 @@ backend confirmation. None is implemented or claimed to exist.
 
 - **Purpose:** Create an unverified account and start verification.
 - **Method/purpose shape:** `POST` authentication registration resource.
-- **Request:** Approved identity fields plus credential or provider-neutral verification input.
-- **Response:** account reference, verification state, expiry, and resumable state.
-- **Errors:** `VALIDATION_ERROR`, `EMAIL_EXISTS`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`.
-- **Pending:** Credential model and field list (DEC-001).
+- **Request:** `method` plus full name, password, and the active phone or email identifier; never
+  include both identifiers as authoritative identity.
+- **Response:** a server-bound, opaque verification challenge, delivery state, expiry, and optional
+  masked destination.
+- **Errors:** `VALIDATION_ERROR`, `EMAIL_EXISTS`, `PHONE_EXISTS`, `RATE_LIMITED`,
+  `SERVICE_UNAVAILABLE`.
+- **Pending:** Final endpoint, password policy, field contract, and phone-verification interaction
+  with onboarding.
 
-### API-M1-002: Email verification
+### API-M1-002: Phone or email verification
 
-- **Purpose:** Verify or resend email verification.
-- **Request:** Registration reference plus the one-time verification code, or the approved
-  resumable registration state.
-- **Response:** verified state and next onboarding route.
+- **Purpose:** Verify or resend a phone/email login or registration challenge.
+- **Request:** The opaque challenge from the password/registration step plus the one-time code. Resend
+  uses the same server-bound challenge.
+- **Response:** Verified session state (or a trusted redirect destination) and an optional masked
+  delivery destination. If no raw identifier is needed after the challenge step, return no raw
+  identifier.
 - **Errors:** Invalid, expired, already used, rate limited, not found.
-- **Pending:** Code delivery channel, expiry, attempt limit, and resend policy.
+- **Pending security requirement:** Bind every OTP to a server-side challenge such as an opaque ID or
+  httpOnly cookie created by the credential step. TanStack Router history state is display data and
+  must never prove identity.
+- **Pending:** Code delivery channel, expiry, attempt limit, resend interval, global resend limit,
+  and per-login SMS cost/rate controls.
 
 ### API-M1-003: Session authentication
 
 - **Purpose:** Start and end a secure session.
-- **Request:** Approved email credential, Google assertion, or Bangladeshi phone number plus
-  one-time verification code.
+- **Request:** Approved method plus identifier and password for phone/email, or a Google provider
+  result. The password step creates an OTP challenge; it does not create a session.
 - **Response:** public user summary, session state, onboarding state, and selected mode.
 - **Security:** Secure cookie and CSRF behavior; never expose secret tokens in SSR payloads.
-- **Pending:** Actual provider and session mechanism, phone OTP delivery, account matching,
-  attempt limits, and resend policy.
+- **Pending:** Actual provider/session mechanism, server challenge binding, masked destination
+  behavior, phone OTP delivery, account matching, attempt limits, and resend policy.
 
 ### API-M1-004: Google callback
 

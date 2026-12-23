@@ -1,39 +1,42 @@
 # Loknibo User Flow Catalog
 
-## UF-M1-001: New email registration
+## UF-M1-001: New adaptive registration
 
 - **Milestone:** M1
 - **User:** Logged-out visitor.
 - **Preconditions:** Registration fields and backend-independent mock service behavior are available.
 - **Entry:** `/auth/register` or `/bn/auth/register`.
 - **Main path:**
-  1. Enter required identity and credential fields.
-  2. Submit valid data.
-  3. See pending state.
-  4. Receive mock verification-required state.
-  5. Enter the one-time email verification code.
-  6. Enter onboarding.
-- **Alternatives:** Back to login, refresh verification state, resend, resume incomplete registration.
-- **Failures:** Invalid input, duplicate email, expired code, verification failure, network or server
-  failure.
+  1. Enter full name, local mobile number, and password, or choose email from the other-options
+     disclosure.
+  2. Submit valid credentials and see a pending state.
+  3. Continue to `/auth/verify` with a typed method/purpose search and history-only identifier.
+  4. Enter the one-time code, resend when needed, and verify.
+  5. Enter onboarding.
+- **Alternatives:** Google registration, back to login, refresh the same tab, resend, change method,
+  or switch language while keeping verification state.
+- **Failures:** Invalid input, duplicate phone/email, expired code, missing history state, network or
+  server failure.
 - **Exit:** Verified account exists in mock state and onboarding begins.
 - **Backend:** Registration, verification, resend, and status contracts.
-- **Blocked:** DEC-001 and DEC-004.
+- **Blocked:** Backend challenge binding and the broader onboarding phone sequence (DEC-004).
 
 ## UF-M1-002: Existing-user login
 
 - **Milestone:** M1
 - **User:** Registered user.
 - **Entry:** `/auth/login` and localized mirror.
-- **Main path:** Enter approved credentials, submit, await result, enter mode-aware workspace.
-- **Alternatives:** Google login, incomplete onboarding resume, destination from protected-route
-  redirect.
-- **Failures:** Invalid credentials, unverified account, unavailable service, expired session.
+- **Main path:** See the last successful method (phone by default), enter phone or email plus
+  password, submit, enter the OTP, and continue to the mode-aware workspace or onboarding.
+- **Alternatives:** Google login, choose another collapsed method, incomplete onboarding resume, and
+  destination from a protected-route redirect.
+- **Failures:** Invalid credentials, unavailable service, expired code, missing history state, or
+  expired session.
 - **Exit:** Authenticated destination or explicit error.
 - **Backend:** Authentication, session, and authorization contracts.
-- **Phone alternative:** Enter an 11-digit Bangladesh mobile number after fixed country code
-  `+880`, request a one-time code, enter the code, and continue without placing the number in the
-  URL.
+- **Privacy:** The number/email is never placed in the URL. The login method preference is written
+  only after successful OTP verification or Google completion.
+- **Phone recovery gap:** Forgot-password and reset-password cover email accounts only.
 
 ## UF-M1-003: Google authentication
 
