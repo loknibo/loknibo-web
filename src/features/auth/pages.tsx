@@ -97,7 +97,6 @@ export function LoginPage({ method: searchMethod }: LoginPageProps) {
 
   return (
     <AuthPageShell
-      description={t("auth:login.description")}
       footer={
         <AuthFooterLink prompt={t("auth:login.registerPrompt")} to="/auth/register">
           {t("auth:login.registerLink")}
@@ -231,7 +230,6 @@ function CredentialLoginForm({
         {method === "phone" ? (
           <AuthPhoneField
             autoComplete="username"
-            description={t("auth:login.phoneHint")}
             error={identifierError}
             id="login-phone"
             label={t("auth:login.phoneLabel")}
@@ -390,7 +388,6 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
 
   return (
     <AuthPageShell
-      description={t("auth:register.description")}
       footer={
         <AuthFooterLink prompt={t("auth:register.loginPrompt")} to="/auth/login">
           {t("auth:register.loginLink")}
@@ -412,7 +409,6 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
           {method === "phone" ? (
             <AuthPhoneField
               autoComplete="tel-national"
-              description={t("auth:register.phoneHint")}
               error={getValidationErrorMessage(errors.phone?.message)}
               id="register-phone"
               label={t("auth:register.phoneLabel")}
