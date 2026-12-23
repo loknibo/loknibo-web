@@ -1,15 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import { ProviderPage } from "@/features/account/pages";
-import { createPageHead } from "@/i18n/seo";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/app/provider")({
-  component: ProviderPage,
-  head: ({ match }) =>
-    createPageHead({
-      i18n: match.context.i18n,
-      locale: match.context.locale,
-      page: "provider",
-      pathname: match.pathname,
-    }),
+  beforeLoad: () => {
+    throw redirect({ href: "/app/find-work" });
+  },
 });

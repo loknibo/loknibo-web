@@ -6,5 +6,25 @@
   "jobs": "কাজ খুঁজুন",
   "signIn": "সাইন ইন",
   "privacy": "গোপনীয়তা",
-  "terms": "শর্তাবলি"
+  "terms": "শর্তাবলি",
+  "app": {
+    "account": "অ্যাকাউন্ট",
+    "accountDetails": "অ্যাকাউন্টের তথ্য",
+    "clientMode": "ক্লায়েন্ট",
+    "clientModeShort": "ক্লায়েন্ট",
+    "findWorkMode": "কাজ খুঁজুন",
+    "findWorkModeShort": "কাজ",
+    "home": "ওয়ার্কস্পেস হোম",
+    "navigation": "অ্যাপ্লিকেশনের নেভিগেশন",
+    "navigationDescription": "একটি ওয়ার্কস্পেস পৃষ্ঠা বেছে নিন অথবা অ্যাকাউন্ট মোড বদলান।",
+    "navigationTitle": "অ্যাপ্লিকেশনের নেভিগেশন",
+    "overview": "সংক্ষিপ্ত পরিচিতি",
+    "profile": "প্রোফাইল",
+    "settings": "সেটিংস",
+    "settingsGroup": "ব্যক্তিগত",
+    "skipToContent": "মূল বিষয়বস্তুতে যান",
+    "switchMode": "ওয়ার্কস্পেস মোড বদলান",
+    "toggleSidebar": "নেভিগেশন সাইডবার খুলুন বা বন্ধ করুন",
+    "workspace": "ওয়ার্কস্পেস"
+  }
 }

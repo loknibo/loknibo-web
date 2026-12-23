@@ -34,6 +34,8 @@ import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
 import { Route as LegalTermsRouteImport } from './routes/legal/terms'
 import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
+import { Route as AuthenticatedAppClientRouteImport } from './routes/_authenticated/app/client'
+import { Route as AuthenticatedAppFindWorkRouteImport } from './routes/_authenticated/app/find-work'
 import { Route as AuthenticatedAppProviderRouteImport } from './routes/_authenticated/app/provider'
 import { Route as AuthenticatedAppSeekerRouteImport } from './routes/_authenticated/app/seeker'
 import { Route as AuthGoogleCallbackRouteImport } from './routes/auth/google/callback'
@@ -51,6 +53,8 @@ import { Route as BnLegalPrivacyRouteImport } from './routes/bn/legal/privacy'
 import { Route as BnLegalTermsRouteImport } from './routes/bn/legal/terms'
 import { Route as BnOnboardingIndexRouteImport } from './routes/bn/onboarding/index'
 import { Route as BnAuthenticatedAppIndexRouteImport } from './routes/bn/_authenticated/app/index'
+import { Route as BnAuthenticatedAppClientRouteImport } from './routes/bn/_authenticated/app/client'
+import { Route as BnAuthenticatedAppFindWorkRouteImport } from './routes/bn/_authenticated/app/find-work'
 import { Route as BnAuthenticatedAppProviderRouteImport } from './routes/bn/_authenticated/app/provider'
 import { Route as BnAuthenticatedAppSeekerRouteImport } from './routes/bn/_authenticated/app/seeker'
 import { Route as BnAuthGoogleCallbackRouteImport } from './routes/bn/auth/google/callback'
@@ -178,6 +182,17 @@ const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   path: '/app/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAppClientRoute = AuthenticatedAppClientRouteImport.update({
+  id: '/app/client',
+  path: '/app/client',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAppFindWorkRoute =
+  AuthenticatedAppFindWorkRouteImport.update({
+    id: '/app/find-work',
+    path: '/app/find-work',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAppProviderRoute =
   AuthenticatedAppProviderRouteImport.update({
     id: '/app/provider',
@@ -264,6 +279,18 @@ const BnAuthenticatedAppIndexRoute = BnAuthenticatedAppIndexRouteImport.update({
   path: '/app/',
   getParentRoute: () => BnAuthenticatedRoute,
 } as any)
+const BnAuthenticatedAppClientRoute =
+  BnAuthenticatedAppClientRouteImport.update({
+    id: '/app/client',
+    path: '/app/client',
+    getParentRoute: () => BnAuthenticatedRoute,
+  } as any)
+const BnAuthenticatedAppFindWorkRoute =
+  BnAuthenticatedAppFindWorkRouteImport.update({
+    id: '/app/find-work',
+    path: '/app/find-work',
+    getParentRoute: () => BnAuthenticatedRoute,
+  } as any)
 const BnAuthenticatedAppProviderRoute =
   BnAuthenticatedAppProviderRouteImport.update({
     id: '/app/provider',
@@ -305,6 +332,8 @@ export interface FileRoutesByFullPath {
   '/bn/': typeof BnIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
+  '/app/client': typeof AuthenticatedAppClientRoute
+  '/app/find-work': typeof AuthenticatedAppFindWorkRoute
   '/app/provider': typeof AuthenticatedAppProviderRoute
   '/app/seeker': typeof AuthenticatedAppSeekerRoute
   '/auth/google/callback': typeof AuthGoogleCallbackRoute
@@ -322,6 +351,8 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AuthenticatedAppIndexRoute
   '/bn/jobs/': typeof BnJobsIndexRoute
   '/bn/onboarding/': typeof BnOnboardingIndexRoute
+  '/bn/app/client': typeof BnAuthenticatedAppClientRoute
+  '/bn/app/find-work': typeof BnAuthenticatedAppFindWorkRoute
   '/bn/app/provider': typeof BnAuthenticatedAppProviderRoute
   '/bn/app/seeker': typeof BnAuthenticatedAppSeekerRoute
   '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
@@ -347,6 +378,8 @@ export interface FileRoutesByTo {
   '/legal/terms': typeof LegalTermsRoute
   '/jobs': typeof JobsIndexRoute
   '/onboarding': typeof OnboardingIndexRoute
+  '/app/client': typeof AuthenticatedAppClientRoute
+  '/app/find-work': typeof AuthenticatedAppFindWorkRoute
   '/app/provider': typeof AuthenticatedAppProviderRoute
   '/app/seeker': typeof AuthenticatedAppSeekerRoute
   '/auth/google/callback': typeof AuthGoogleCallbackRoute
@@ -364,6 +397,8 @@ export interface FileRoutesByTo {
   '/app': typeof AuthenticatedAppIndexRoute
   '/bn/jobs': typeof BnJobsIndexRoute
   '/bn/onboarding': typeof BnOnboardingIndexRoute
+  '/bn/app/client': typeof BnAuthenticatedAppClientRoute
+  '/bn/app/find-work': typeof BnAuthenticatedAppFindWorkRoute
   '/bn/app/provider': typeof BnAuthenticatedAppProviderRoute
   '/bn/app/seeker': typeof BnAuthenticatedAppSeekerRoute
   '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
@@ -395,6 +430,8 @@ export interface FileRoutesById {
   '/bn/': typeof BnIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
+  '/_authenticated/app/client': typeof AuthenticatedAppClientRoute
+  '/_authenticated/app/find-work': typeof AuthenticatedAppFindWorkRoute
   '/_authenticated/app/provider': typeof AuthenticatedAppProviderRoute
   '/_authenticated/app/seeker': typeof AuthenticatedAppSeekerRoute
   '/auth/google/callback': typeof AuthGoogleCallbackRoute
@@ -412,6 +449,8 @@ export interface FileRoutesById {
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/bn/jobs/': typeof BnJobsIndexRoute
   '/bn/onboarding/': typeof BnOnboardingIndexRoute
+  '/bn/_authenticated/app/client': typeof BnAuthenticatedAppClientRoute
+  '/bn/_authenticated/app/find-work': typeof BnAuthenticatedAppFindWorkRoute
   '/bn/_authenticated/app/provider': typeof BnAuthenticatedAppProviderRoute
   '/bn/_authenticated/app/seeker': typeof BnAuthenticatedAppSeekerRoute
   '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
@@ -442,6 +481,8 @@ export interface FileRouteTypes {
     | '/bn/'
     | '/jobs/'
     | '/onboarding/'
+    | '/app/client'
+    | '/app/find-work'
     | '/app/provider'
     | '/app/seeker'
     | '/auth/google/callback'
@@ -459,6 +500,8 @@ export interface FileRouteTypes {
     | '/app/'
     | '/bn/jobs/'
     | '/bn/onboarding/'
+    | '/bn/app/client'
+    | '/bn/app/find-work'
     | '/bn/app/provider'
     | '/bn/app/seeker'
     | '/bn/auth/google/callback'
@@ -484,6 +527,8 @@ export interface FileRouteTypes {
     | '/legal/terms'
     | '/jobs'
     | '/onboarding'
+    | '/app/client'
+    | '/app/find-work'
     | '/app/provider'
     | '/app/seeker'
     | '/auth/google/callback'
@@ -501,6 +546,8 @@ export interface FileRouteTypes {
     | '/app'
     | '/bn/jobs'
     | '/bn/onboarding'
+    | '/bn/app/client'
+    | '/bn/app/find-work'
     | '/bn/app/provider'
     | '/bn/app/seeker'
     | '/bn/auth/google/callback'
@@ -531,6 +578,8 @@ export interface FileRouteTypes {
     | '/bn/'
     | '/jobs/'
     | '/onboarding/'
+    | '/_authenticated/app/client'
+    | '/_authenticated/app/find-work'
     | '/_authenticated/app/provider'
     | '/_authenticated/app/seeker'
     | '/auth/google/callback'
@@ -548,6 +597,8 @@ export interface FileRouteTypes {
     | '/_authenticated/app/'
     | '/bn/jobs/'
     | '/bn/onboarding/'
+    | '/bn/_authenticated/app/client'
+    | '/bn/_authenticated/app/find-work'
     | '/bn/_authenticated/app/provider'
     | '/bn/_authenticated/app/seeker'
     | '/bn/auth/google/callback'
@@ -743,6 +794,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/app/client': {
+      id: '/_authenticated/app/client'
+      path: '/app/client'
+      fullPath: '/app/client'
+      preLoaderRoute: typeof AuthenticatedAppClientRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/find-work': {
+      id: '/_authenticated/app/find-work'
+      path: '/app/find-work'
+      fullPath: '/app/find-work'
+      preLoaderRoute: typeof AuthenticatedAppFindWorkRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/app/provider': {
       id: '/_authenticated/app/provider'
       path: '/app/provider'
@@ -862,6 +927,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BnAuthenticatedAppIndexRouteImport
       parentRoute: typeof BnAuthenticatedRoute
     }
+    '/bn/_authenticated/app/client': {
+      id: '/bn/_authenticated/app/client'
+      path: '/app/client'
+      fullPath: '/bn/app/client'
+      preLoaderRoute: typeof BnAuthenticatedAppClientRouteImport
+      parentRoute: typeof BnAuthenticatedRoute
+    }
+    '/bn/_authenticated/app/find-work': {
+      id: '/bn/_authenticated/app/find-work'
+      path: '/app/find-work'
+      fullPath: '/bn/app/find-work'
+      preLoaderRoute: typeof BnAuthenticatedAppFindWorkRouteImport
+      parentRoute: typeof BnAuthenticatedRoute
+    }
     '/bn/_authenticated/app/provider': {
       id: '/bn/_authenticated/app/provider'
       path: '/app/provider'
@@ -890,6 +969,8 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedAppClientRoute: typeof AuthenticatedAppClientRoute
+  AuthenticatedAppFindWorkRoute: typeof AuthenticatedAppFindWorkRoute
   AuthenticatedAppProviderRoute: typeof AuthenticatedAppProviderRoute
   AuthenticatedAppSeekerRoute: typeof AuthenticatedAppSeekerRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
@@ -899,6 +980,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedAppClientRoute: AuthenticatedAppClientRoute,
+  AuthenticatedAppFindWorkRoute: AuthenticatedAppFindWorkRoute,
   AuthenticatedAppProviderRoute: AuthenticatedAppProviderRoute,
   AuthenticatedAppSeekerRoute: AuthenticatedAppSeekerRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
@@ -932,6 +1015,8 @@ interface BnAuthenticatedRouteChildren {
   BnAuthenticatedAccountRoute: typeof BnAuthenticatedAccountRoute
   BnAuthenticatedProfileRoute: typeof BnAuthenticatedProfileRoute
   BnAuthenticatedSettingsRoute: typeof BnAuthenticatedSettingsRoute
+  BnAuthenticatedAppClientRoute: typeof BnAuthenticatedAppClientRoute
+  BnAuthenticatedAppFindWorkRoute: typeof BnAuthenticatedAppFindWorkRoute
   BnAuthenticatedAppProviderRoute: typeof BnAuthenticatedAppProviderRoute
   BnAuthenticatedAppSeekerRoute: typeof BnAuthenticatedAppSeekerRoute
   BnAuthenticatedAppIndexRoute: typeof BnAuthenticatedAppIndexRoute
@@ -941,6 +1026,8 @@ const BnAuthenticatedRouteChildren: BnAuthenticatedRouteChildren = {
   BnAuthenticatedAccountRoute: BnAuthenticatedAccountRoute,
   BnAuthenticatedProfileRoute: BnAuthenticatedProfileRoute,
   BnAuthenticatedSettingsRoute: BnAuthenticatedSettingsRoute,
+  BnAuthenticatedAppClientRoute: BnAuthenticatedAppClientRoute,
+  BnAuthenticatedAppFindWorkRoute: BnAuthenticatedAppFindWorkRoute,
   BnAuthenticatedAppProviderRoute: BnAuthenticatedAppProviderRoute,
   BnAuthenticatedAppSeekerRoute: BnAuthenticatedAppSeekerRoute,
   BnAuthenticatedAppIndexRoute: BnAuthenticatedAppIndexRoute,
