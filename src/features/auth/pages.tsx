@@ -98,7 +98,7 @@ export function LoginPage() {
             className="w-full rounded-lg"
             disabled={!ready}
             onClick={() => setLoginMethod("email")}
-            size="sm"
+            size="lg"
             type="button"
             variant={loginMethod === "email" ? "secondary" : "ghost"}
           >
@@ -110,7 +110,7 @@ export function LoginPage() {
             className="w-full rounded-lg"
             disabled={!ready}
             onClick={() => setLoginMethod("phone")}
-            size="sm"
+            size="lg"
             type="button"
             variant={loginMethod === "phone" ? "secondary" : "ghost"}
           >

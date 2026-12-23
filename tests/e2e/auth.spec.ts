@@ -101,6 +101,10 @@ test("keeps phone sign-in localized and usable at 320px", async ({ page }) => {
 
   await page.getByRole("button", { name: "ফোন", exact: true }).click();
   await expect(page.getByText("+880", { exact: true })).toBeVisible();
+  const methodButtonBox = await page
+    .getByRole("button", { name: "ফোন", exact: true })
+    .boundingBox();
+  expect(methodButtonBox?.height).toBeGreaterThanOrEqual(44);
   await page.getByLabel("মোবাইল নম্বর").fill("01312345678");
   await page.getByRole("button", { name: "যাচাই কোড পাঠান" }).click();
   await expect(page.getByLabel("যাচাই কোড")).toBeVisible();
