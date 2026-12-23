@@ -1,7 +1,8 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckmarkCircle02Icon, Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckmarkCircle02Icon, Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
 import { Controller, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -15,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
+import { useAuthFormDraft } from "./auth-form-draft";
 import {
   resolvePrimaryLoginMethod,
   useAuthMethodPreference,
@@ -283,7 +285,7 @@ type RegisterPageProps = {
   method?: CredentialAuthMethod;
 };
 
-export function RegisterPage({ method: initialMethod = "phone" }: RegisterPageProps) {
+export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
@@ -293,9 +295,22 @@ export function RegisterPage({ method: initialMethod = "phone" }: RegisterPagePr
   const location = useRouterState({ select: (state) => state.location });
   const [googlePending, setGooglePending] = useState(false);
   const [focusMethod, setFocusMethod] = useState<CredentialAuthMethod | null>(null);
+  const { clearRegisterDraft, readRegisterDraft, writeRegisterDraft } = useAuthFormDraft();
+  const [initialValues] = useState<RegisterFormValues>(() => {
+    const draft = readRegisterDraft();
+
+    return {
+      method: requestedMethod ?? draft?.method ?? "phone",
+      name: draft?.name ?? "",
+      phone: draft?.phone ?? "",
+      email: draft?.email ?? "",
+      password: draft?.password ?? "",
+    };
+  });
   const {
     clearErrors,
     formState: { errors, isSubmitting },
+    getValues,
     handleSubmit,
     register,
     setError,
@@ -303,16 +318,16 @@ export function RegisterPage({ method: initialMethod = "phone" }: RegisterPagePr
     setValue,
     watch,
   } = useForm<RegisterFormValues>({
-    defaultValues: {
-      method: initialMethod,
-      name: "",
-      phone: "",
-      email: "",
-      password: "",
-    },
+    defaultValues: initialValues,
     resolver: zodResolver(registerSchema),
   });
   const method = watch("method");
+
+  useEffect(() => {
+    const subscription = watch(() => writeRegisterDraft(getValues()));
+
+    return () => subscription.unsubscribe();
+  }, [getValues, watch, writeRegisterDraft]);
 
   useEffect(() => {
     if (!focusMethod || !ready || focusMethod !== method) {
@@ -340,6 +355,7 @@ export function RegisterPage({ method: initialMethod = "phone" }: RegisterPagePr
         ),
         state: { authVerification: challenge },
       });
+      clearRegisterDraft();
     } catch (error) {
       setError("root", { message: getAuthErrorMessage(error, { method }) });
     }

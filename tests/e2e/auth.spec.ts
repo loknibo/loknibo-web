@@ -240,9 +240,30 @@ test("keeps registration identifiers and method focus across method and language
   await expect(page.getByLabel("Full name")).toHaveValue("Nadia Rahman");
   await expect(page.getByLabel("Create a password", { exact: true })).toHaveValue("Password1");
 
-  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+  const englishLanguageSwitcher = page.getByRole("combobox", { name: "Switch language" });
+  const registerHistoryLength = await page.evaluate(() => history.length);
+  await expect(englishLanguageSwitcher).toBeEnabled();
+  await englishLanguageSwitcher.selectOption("bn");
+
   await expect(page).toHaveURL("/bn/auth/register?method=phone");
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })).toBeEnabled();
+  await expect(page.getByRole("heading", { name: "আপনার লোকনিবো অ্যাকাউন্ট তৈরি করুন" })).toBeVisible();
   await expect(page.getByLabel("মোবাইল নম্বর")).toHaveValue("01312345678");
+  await expect(page.getByLabel("পূর্ণ নাম")).toHaveValue("Nadia Rahman");
+  await expect(page.getByLabel("পাসওয়ার্ড তৈরি করুন", { exact: true })).toHaveValue("Password1");
+  expect(await page.evaluate(() => history.length)).toBe(registerHistoryLength);
+  expect(page.url()).not.toContain("01312345678");
+  expect(page.url()).not.toContain("Nadia");
+  expect(page.url()).not.toContain("Password1");
+  const storedValues = await page.evaluate(() =>
+    Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? ""),
+  );
+  for (const value of storedValues) {
+    expect(value).not.toContain("01312345678");
+    expect(value).not.toContain("Nadia Rahman");
+    expect(value).not.toContain("Password1");
+  }
 });
 
 test("registers by email and Google through other options", async ({ page }) => {
@@ -387,6 +408,9 @@ test("does not reset an in-progress login form when another tab changes preferen
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue("Password1");
   await expect(page.getByLabel("Email address")).toHaveCount(0);
   await otherTab.close();
+
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(verifyPhonePattern);
 });
 
 test("completes and localizes password reset without changing the email recovery flow", async ({
