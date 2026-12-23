@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -27,20 +27,19 @@ export function AuthOtherOptions({
   purpose,
 }: AuthOtherOptionsProps) {
   const { t } = useTranslation("auth");
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    void primaryMethod;
-    setOpen(false);
-  }, [primaryMethod]);
+  const [disclosure, setDisclosure] = useState({ open: false, primaryMethod });
+  const open = disclosure.primaryMethod === primaryMethod && disclosure.open;
 
   return (
-    <Collapsible onOpenChange={setOpen} open={open}>
+    <Collapsible
+      onOpenChange={(nextOpen) => setDisclosure({ open: nextOpen, primaryMethod })}
+      open={open}
+    >
       <CollapsibleTrigger
         disabled={disabled}
         render={
           <Button
-            className="w-full text-muted-foreground"
+            className="min-h-11 w-full text-muted-foreground"
             size="lg"
             type="button"
             variant="ghost"

@@ -91,6 +91,11 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
   const banglaLanguage = page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" });
   await expect(banglaModeSwitch).toBeVisible();
   await expect(banglaLanguage).toBeVisible();
+  await expect
+    .poll(async () =>
+      Boolean((await banglaModeSwitch.boundingBox()) && (await banglaLanguage.boundingBox())),
+    )
+    .toBe(true);
   const banglaModeSwitchBox = await banglaModeSwitch.boundingBox();
   const banglaLanguageBox = await banglaLanguage.boundingBox();
 
