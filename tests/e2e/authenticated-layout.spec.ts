@@ -54,6 +54,8 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
   await expect(drawer).toHaveCSS("border-top-left-radius", "16px");
   await expect(page.getByRole("navigation", { name: "Application navigation" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+  const drawerBox = await drawer.boundingBox();
+  expect(drawerBox?.height).toBeGreaterThan(500);
 
   const hasOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

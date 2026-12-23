@@ -182,7 +182,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="max-h-[calc(100dvh-4rem)] rounded-t-2xl border-x-0 border-b-0 bg-sidebar text-sidebar-foreground"
+          className="h-[min(76dvh,42rem)] max-h-[calc(100dvh-4rem)] rounded-t-2xl border-x-0 border-b-0 bg-sidebar text-sidebar-foreground"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
