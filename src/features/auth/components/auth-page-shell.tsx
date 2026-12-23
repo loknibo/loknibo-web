@@ -1,7 +1,8 @@
+import { useCallback, useId } from "react";
+
 import { CallLocked02Icon, Location01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
-import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { LocalizedLinkPath } from "@/components/common/localized-link";
