@@ -165,8 +165,8 @@ Starting design guidance:
 | ------------------------- | -------------------- |
 | Web content max width     | Approximately 1200px |
 | Mobile horizontal padding | 16px                 |
-| Input height              | Approximately 48px   |
-| Main button height        | 44–48px              |
+| Input height              | 36px                 |
+| Main button height        | 36px                 |
 | Input radius              | 10–12px              |
 | Button radius             | 12px                 |
 | Card radius               | 16px                 |
@@ -254,7 +254,7 @@ Never remove browser focus outlines without providing an equally visible alterna
 ### Touch accessibility
 
 - Provide comfortable touch targets.
-- Aim for at least 44 × 44 CSS pixels for important interactive controls where practical.
+- Use 36px for standard interactive controls, unless a platform-specific pattern requires more.
 - Avoid tightly packed mobile actions.
 - Provide enough spacing between destructive and non-destructive actions.
 

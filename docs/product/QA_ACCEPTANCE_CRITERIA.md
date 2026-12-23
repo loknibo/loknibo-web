@@ -79,7 +79,7 @@ Given phone sign-in, when the user enters a Bangladesh mobile number, then only 
 - **AC7:** Identifiers, passwords, OTPs, and tokens never appear in URLs or last-method storage.
 - **AC8:** English/Bangla routes, redirect reasons, `+880`, errors, resend, method changes, reload,
   and language switching preserve the intended state.
-- **AC9:** Disclosure semantics, focus, live regions, 44px targets, reduced motion, 320px layouts,
+- **AC9:** Disclosure semantics, focus, live regions, 36px control targets, reduced motion, 320px layouts,
   and light/dark themes pass accessibility and responsive checks.
 - **AC10:** Route generation, Biome, typecheck, i18n, unit, E2E, environment, and development build
   checks execute successfully.

@@ -1,3 +1,6 @@
+import { useRouterState } from "@tanstack/react-router";
+import { useState } from "react";
+
 import {
   ArrowDown01Icon,
   BriefcaseBusinessIcon,
@@ -8,8 +11,6 @@ import {
   UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { useRouterState } from "@tanstack/react-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitcher } from "@/components/common/language-switcher";
@@ -283,7 +284,7 @@ function WorkspaceModeSwitch() {
             aria-current={active ? "page" : undefined}
             className={cn(
               buttonVariants({ size: "sm", variant: active ? "secondary" : "ghost" }),
-              "min-h-9 px-2.5 text-xs sm:px-3 sm:text-sm",
+              "px-2.5 text-xs sm:px-3 sm:text-sm",
             )}
             key={mode.href}
             to={mode.href}

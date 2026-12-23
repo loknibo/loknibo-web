@@ -144,9 +144,9 @@ function LoginMethodSkeleton() {
   return (
     <div aria-busy="true" className="min-h-48 space-y-4" role="status">
       <span className="sr-only">{t("login.loading")}</span>
-      <Skeleton className="h-11 w-full rounded-xl" />
-      <Skeleton className="h-11 w-full rounded-xl" />
-      <Skeleton className="h-11 w-full rounded-xl" />
+      <Skeleton className="h-9 w-full rounded-xl" />
+      <Skeleton className="h-9 w-full rounded-xl" />
+      <Skeleton className="h-9 w-full rounded-xl" />
     </div>
   );
 }
@@ -259,7 +259,7 @@ function CredentialLoginForm({
           {method === "email" && (
             <div className="mt-1 flex justify-end">
               <LocalizedLink
-                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="inline-flex items-center py-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
                 to="/auth/forgot-password"
               >
                 {t("auth:login.forgotPassword")}
@@ -504,9 +504,9 @@ function VerificationLoadingSkeleton() {
     <div aria-busy="true" className="min-h-80 space-y-5" role="status">
       <span className="sr-only">{t("verify.loading")}</span>
       <Skeleton className="h-20 w-full rounded-xl" />
-      <Skeleton className="h-8 w-full rounded-lg" />
-      <Skeleton className="h-12 w-full rounded-xl" />
-      <Skeleton className="h-11 w-full rounded-full" />
+      <Skeleton className="h-9 w-full rounded-lg" />
+      <Skeleton className="h-9 w-full rounded-xl" />
+      <Skeleton className="h-9 w-full rounded-full" />
     </div>
   );
 }
@@ -593,7 +593,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
       }
       footer={
         <LocalizedLink
-          className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center py-2 font-medium text-primary underline-offset-4 hover:underline"
           to={`/auth/${challenge.purpose === "login" ? "login" : "register"}?method=${challenge.method}`}
         >
           {challenge.method === "phone"
@@ -754,7 +754,7 @@ export function ForgotPasswordPage() {
       description={t("auth:forgotPassword.description")}
       footer={
         <LocalizedLink
-          className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center py-2 font-medium text-primary underline-offset-4 hover:underline"
           to="/auth/login"
         >
           {t("auth:shared.backToLogin")}
