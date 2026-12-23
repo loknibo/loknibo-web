@@ -43,6 +43,10 @@ export const verifyEmailCodeSchema = z.object({
   code: z.string().regex(/^\d{6}$/, "invalidOtp"),
 });
 
+export const verifyEmailRequestSchema = z.object({
+  email: emailSchema,
+});
+
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;

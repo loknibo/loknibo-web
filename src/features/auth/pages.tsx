@@ -39,6 +39,7 @@ import {
   resetPasswordSchema,
   type VerifyEmailFormValues,
   verifyEmailCodeSchema,
+  verifyEmailRequestSchema,
 } from "./schemas";
 import { authService } from "./services/mock-auth-service";
 import type { GoogleCallbackScenario } from "./types";
@@ -266,6 +267,12 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
 
   const verify = handleSubmit(async ({ code }) => {
     setError(null);
+
+    if (!verifyEmailRequestSchema.safeParse({ email }).success) {
+      setError(t("validation:invalidEmail"));
+      return;
+    }
+
     setPending("verify");
 
     try {
@@ -279,6 +286,12 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
 
   const resend = async () => {
     setError(null);
+
+    if (!verifyEmailRequestSchema.safeParse({ email }).success) {
+      setError(t("validation:invalidEmail"));
+      return;
+    }
+
     setPending("resend");
 
     try {

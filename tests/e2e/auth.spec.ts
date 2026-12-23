@@ -94,6 +94,15 @@ test("completes registration and mock email verification", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Set up your account" })).toBeVisible();
 });
 
+test("does not resend verification for a malformed email URL", async ({ page }) => {
+  await page.goto("/auth/verify-email?email=not-an-email");
+
+  await page.getByRole("button", { name: "Send a new code" }).click();
+
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await expect(page.getByText("A new verification code is ready.")).toHaveCount(0);
+});
+
 test("completes the mock password reset flow", async ({ page }) => {
   await page.goto("/auth/forgot-password");
 
