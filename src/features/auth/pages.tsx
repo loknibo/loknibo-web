@@ -1,8 +1,7 @@
-import { useRouter, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckmarkCircle02Icon, Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -683,7 +682,7 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
           <>
             <LocalizedLink
               className={buttonVariants({ className: "w-full", size: "lg" })}
-              to={`/auth/login${method ? `?method=${method}` : ""}`}
+              to={method ? `/auth/login?method=${method}` : "/auth/login"}
             >
               {t("shared.backToLogin")}
             </LocalizedLink>
@@ -693,7 +692,7 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
                 size: "lg",
                 variant: "outline",
               })}
-              to={`/auth/register${method ? `?method=${method}` : ""}`}
+              to={method ? `/auth/register?method=${method}` : "/auth/register"}
             >
               {t("verify.backToRegister")}
             </LocalizedLink>
@@ -709,7 +708,6 @@ export function ForgotPasswordPage() {
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
-  const locale = useLocale();
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
   const {
     clearErrors,
@@ -759,7 +757,7 @@ export function ForgotPasswordPage() {
           <AuthDevNote>{t("auth:forgotPassword.mockHint")}</AuthDevNote>
           <LocalizedLink
             className={buttonVariants({ className: "w-full" })}
-            to={getLocalizedPath("/auth/reset-password?token=loknibo-mock-reset", locale)}
+            to="/auth/reset-password?token=loknibo-mock-reset"
           >
             {t("auth:forgotPassword.openMockReset")}
           </LocalizedLink>

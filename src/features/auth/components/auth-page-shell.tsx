@@ -1,10 +1,10 @@
-import { useCallback, useId } from "react";
-
 import { CallLocked02Icon, Location01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
+import { useCallback, useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { LocalizedLinkPath } from "@/components/common/localized-link";
 import { LocalizedLink } from "@/components/common/localized-link";
 
 import type { AuthServiceError } from "../services/mock-auth-service";
@@ -39,7 +39,7 @@ export function AuthPageShell({
         <div className="sm:rounded-2xl sm:border sm:border-border/80 sm:bg-card sm:p-10">
           <div className="mb-8">
             <h1
-              className="text-2xl leading-8 font-semibold tracking-tight text-balance sm:text-[1.75rem] sm:leading-9 [&:lang(bn)]:tracking-normal"
+              className="text-xl leading-8 font-semibold tracking-tight text-balance sm:text-[1.75rem] sm:leading-9 [&:lang(bn)]:tracking-normal"
               id={titleId}
             >
               {title}
@@ -52,6 +52,18 @@ export function AuthPageShell({
               {footer}
             </div>
           )}
+
+          <p className="mt-8 text-xs text-muted-foreground/80 text-center">
+            By proceeding you agree to the{" "}
+            <LocalizedLink className="underline" to="/legal/terms">
+              terms
+            </LocalizedLink>{" "}
+            and{" "}
+            <LocalizedLink className="underline" to="/legal/privacy">
+              privacy policy
+            </LocalizedLink>
+            .
+          </p>
         </div>
         {showSummary && <AuthAccountSummary />}
       </div>
@@ -99,7 +111,7 @@ function AuthAccountSummary() {
 type AuthFooterLinkProps = {
   children: React.ReactNode;
   prompt: string;
-  to: string;
+  to: LocalizedLinkPath;
 };
 
 export function AuthFooterLink({ children, prompt, to }: AuthFooterLinkProps) {

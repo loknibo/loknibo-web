@@ -3,9 +3,18 @@ import type { ComponentProps, MouseEvent } from "react";
 
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
+import type { FileRouteTypes } from "@/routeTree.gen";
+
+type WithoutTrailingSlash<T> = T extends "/" ? T : T extends `${infer Path}/` ? Path : T;
+type EnglishRoutePath =
+  | Exclude<FileRouteTypes["fullPaths"], `/bn${string}`>
+  | WithoutTrailingSlash<Exclude<FileRouteTypes["fullPaths"], `/bn${string}`>>;
+
+export type LocalizedLinkPath =
+  EnglishRoutePath | `${EnglishRoutePath}?${string}` | `${EnglishRoutePath}#${string}`;
 
 type LocalizedLinkProps = Omit<ComponentProps<"a">, "href"> & {
-  to: string;
+  to: LocalizedLinkPath;
 };
 
 export function LocalizedLink({ to, ...props }: LocalizedLinkProps) {
