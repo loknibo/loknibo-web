@@ -137,9 +137,11 @@ export function LoginPage({ method: searchMethod }: LoginPageProps) {
 }
 
 function LoginMethodSkeleton() {
+  const { t } = useTranslation("auth");
+
   return (
     <div aria-busy="true" className="min-h-48 space-y-4" role="status">
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t("login.loading")}</span>
       <Skeleton className="h-11 w-full rounded-xl" />
       <Skeleton className="h-11 w-full rounded-xl" />
       <Skeleton className="h-11 w-full rounded-xl" />
@@ -289,13 +291,16 @@ export function RegisterPage({ method: initialMethod = "phone" }: RegisterPagePr
   const ready = useAuthReady();
   const locale = useLocale();
   const router = useRouter();
+  const location = useRouterState({ select: (state) => state.location });
   const [googlePending, setGooglePending] = useState(false);
+  const [focusMethod, setFocusMethod] = useState<CredentialAuthMethod | null>(null);
   const {
     clearErrors,
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
     setError,
+    setFocus,
     setValue,
     watch,
   } = useForm<RegisterFormValues>({
@@ -309,6 +314,15 @@ export function RegisterPage({ method: initialMethod = "phone" }: RegisterPagePr
     resolver: zodResolver(registerSchema),
   });
   const method = watch("method");
+
+  useEffect(() => {
+    if (!focusMethod || !ready || focusMethod !== method) {
+      return;
+    }
+
+    setFocus(focusMethod);
+    setFocusMethod(null);
+  }, [focusMethod, method, ready, setFocus]);
 
   const onSubmit = handleSubmit(async (values) => {
     clearErrors("root");
@@ -344,8 +358,18 @@ export function RegisterPage({ method: initialMethod = "phone" }: RegisterPagePr
     }
 
     setValue("method", selectedMethod);
+    setFocusMethod(selectedMethod);
     clearErrors(["email", "phone"]);
     clearErrors("root");
+    const currentUrl = new URL(location.href, "https://loknibo.test");
+    currentUrl.searchParams.set("method", selectedMethod);
+    void router.navigate({
+      href: getLocalizedPath(
+        `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`,
+        locale,
+      ),
+      replace: true,
+    });
   };
 
   return (
@@ -457,9 +481,11 @@ export function VerifyPage({ method, purpose }: VerifyPageProps) {
 }
 
 function VerificationLoadingSkeleton() {
+  const { t } = useTranslation("auth");
+
   return (
     <div aria-busy="true" className="min-h-80 space-y-5" role="status">
-      <span className="sr-only">Loading verification</span>
+      <span className="sr-only">{t("verify.loading")}</span>
       <Skeleton className="h-20 w-full rounded-xl" />
       <Skeleton className="h-8 w-full rounded-lg" />
       <Skeleton className="h-12 w-full rounded-xl" />
@@ -473,6 +499,8 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
   const completeAuthentication = useCompleteAuthentication();
+  const otpRef = useRef<HTMLInputElement>(null);
+  const focusOtpAfterPending = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<"resend" | "verify" | null>(null);
   const [resent, setResent] = useState(false);
@@ -497,6 +525,16 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
         ? t("auth:verify.verifyPhone")
         : t("auth:verify.verifyEmail");
 
+  useEffect(() => {
+    if (pending !== null || !focusOtpAfterPending.current) {
+      return;
+    }
+
+    focusOtpAfterPending.current = false;
+    const animationFrame = requestAnimationFrame(() => otpRef.current?.focus());
+    return () => cancelAnimationFrame(animationFrame);
+  }, [pending]);
+
   const verify = handleSubmit(async ({ code }) => {
     setError(null);
     setPending("verify");
@@ -506,12 +544,14 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
       await completeAuthentication(challenge.method, result.redirectTo);
     } catch (serviceError) {
       setError(getAuthErrorMessage(serviceError, { method: challenge.method }));
+      focusOtpAfterPending.current = true;
       setPending(null);
     }
   });
 
   const resend = async () => {
     setError(null);
+    setResent(false);
     setPending("resend");
 
     try {
@@ -522,6 +562,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
     } catch (serviceError) {
       setError(getAuthErrorMessage(serviceError, { method: challenge.method }));
     } finally {
+      focusOtpAfterPending.current = true;
       setPending(null);
     }
   };
@@ -580,6 +621,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
                   label={t("auth:verify.codeLabel")}
                   name={field.name}
                   onBlur={field.onBlur}
+                  ref={otpRef}
                   onChange={(value) => {
                     field.onChange(value);
                     setError(null);
@@ -632,7 +674,7 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
       <div className="grid gap-3">
         {hasCompleteSearch ? (
           <LocalizedLink
-            className={buttonVariants({ className: "w-full" })}
+            className={buttonVariants({ className: "w-full", size: "lg" })}
             to={`/auth/${purpose === "register" ? "register" : "login"}?method=${method}`}
           >
             {purpose === "register" ? t("verify.backToRegister") : t("shared.backToLogin")}
@@ -640,13 +682,17 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
         ) : (
           <>
             <LocalizedLink
-              className={buttonVariants({ className: "w-full" })}
+              className={buttonVariants({ className: "w-full", size: "lg" })}
               to={`/auth/login${method ? `?method=${method}` : ""}`}
             >
               {t("shared.backToLogin")}
             </LocalizedLink>
             <LocalizedLink
-              className={buttonVariants({ className: "w-full", variant: "outline" })}
+              className={buttonVariants({
+                className: "w-full",
+                size: "lg",
+                variant: "outline",
+              })}
               to={`/auth/register${method ? `?method=${method}` : ""}`}
             >
               {t("verify.backToRegister")}
@@ -692,7 +738,7 @@ export function ForgotPasswordPage() {
       description={t("auth:forgotPassword.description")}
       footer={
         <LocalizedLink
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
           to="/auth/login"
         >
           {t("auth:shared.backToLogin")}

@@ -1,3 +1,5 @@
+import type { Ref } from "react";
+
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -13,6 +15,7 @@ type AuthOtpFieldProps = {
   id: string;
   label: string;
   name?: string;
+  ref?: Ref<HTMLInputElement>;
   onBlur?: () => void;
   onChange: (value: string) => void;
   value: string;
@@ -26,6 +29,7 @@ export function AuthOtpField({
   id,
   label,
   name,
+  ref,
   onBlur,
   onChange,
   value,
@@ -37,6 +41,7 @@ export function AuthOtpField({
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <InputOTP
+        ref={ref}
         aria-describedby={error ? `${hintId} ${errorId}` : hintId}
         aria-invalid={Boolean(error)}
         autoFocus={autoFocus}

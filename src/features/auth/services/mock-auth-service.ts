@@ -5,6 +5,7 @@ import { getBrowserStorage } from "@/lib/browser-storage";
 import type { AuthSession } from "../authorization";
 import {
   loginSchema,
+  normalizeBangladeshiPhone,
   registerSchema,
   resetPasswordSchema,
   verificationChallengeSchema,
@@ -86,10 +87,12 @@ export function createMockAuthService({
   return {
     async startPasswordLogin(input: PasswordLoginInput) {
       await wait();
+      const normalizedIdentifier =
+        input.method === "phone" ? normalizeBangladeshiPhone(input.identifier) : input.identifier;
       const parsed = loginSchema.safeParse({
         method: input.method,
-        email: input.method === "email" ? input.identifier : "",
-        phone: input.method === "phone" ? input.identifier : "",
+        email: input.method === "email" ? normalizedIdentifier : "",
+        phone: input.method === "phone" ? normalizedIdentifier : "",
         password: input.password,
       });
 
@@ -98,8 +101,8 @@ export function createMockAuthService({
       }
 
       if (
-        (input.method === "email" && input.identifier === "network@loknibo.test") ||
-        (input.method === "phone" && input.identifier === "01912345678")
+        (input.method === "email" && normalizedIdentifier === "network@loknibo.test") ||
+        (input.method === "phone" && normalizedIdentifier === "01912345678")
       ) {
         throw new AuthServiceError("NETWORK_ERROR", "Mock network request failed.");
       }
@@ -108,24 +111,26 @@ export function createMockAuthService({
         input.method === "email"
           ? ["demo@loknibo.test", "new@loknibo.test"]
           : ["01712345678", "01812345678"];
-      if (!acceptedIdentifiers.includes(input.identifier)) {
+      if (!acceptedIdentifiers.includes(normalizedIdentifier)) {
         throw new AuthServiceError("INVALID_CREDENTIALS", "Email or password is incorrect.");
       }
 
       return {
         method: input.method,
         purpose: "login",
-        identifier: input.identifier,
+        identifier: normalizedIdentifier,
       };
     },
 
     async register(input: RegisterInput) {
       await wait();
+      const normalizedIdentifier =
+        input.method === "phone" ? normalizeBangladeshiPhone(input.identifier) : input.identifier;
       const parsed = registerSchema.safeParse({
         method: input.method,
         name: input.name,
-        email: input.method === "email" ? input.identifier : "",
-        phone: input.method === "phone" ? input.identifier : "",
+        email: input.method === "email" ? normalizedIdentifier : "",
+        phone: input.method === "phone" ? normalizedIdentifier : "",
         password: input.password,
       });
 
@@ -133,17 +138,20 @@ export function createMockAuthService({
         throw new AuthServiceError("INVALID_CREDENTIALS", "Enter valid registration details.");
       }
 
-      if (input.method === "email" && input.identifier === registeredEmail) {
+      if (input.method === "email" && normalizedIdentifier === registeredEmail) {
         throw new AuthServiceError("EMAIL_EXISTS", "An account already uses this email.");
       }
 
-      if (input.method === "phone" && ["01712345678", "01812345678"].includes(input.identifier)) {
+      if (
+        input.method === "phone" &&
+        ["01712345678", "01812345678"].includes(normalizedIdentifier)
+      ) {
         throw new AuthServiceError("PHONE_EXISTS", "An account already uses this mobile number.");
       }
 
       if (
-        (input.method === "email" && input.identifier === "network@loknibo.test") ||
-        (input.method === "phone" && input.identifier === "01912345678")
+        (input.method === "email" && normalizedIdentifier === "network@loknibo.test") ||
+        (input.method === "phone" && normalizedIdentifier === "01912345678")
       ) {
         throw new AuthServiceError("NETWORK_ERROR", "Mock network request failed.");
       }
@@ -151,15 +159,16 @@ export function createMockAuthService({
       return {
         method: input.method,
         purpose: "register",
-        identifier: input.identifier,
+        identifier: normalizedIdentifier,
       };
     },
 
     async verifyCode(input: VerifyCodeInput) {
       await wait();
+      const parsedChallenge = verificationChallengeSchema.safeParse(input);
 
       if (
-        !verificationChallengeSchema.safeParse(input).success ||
+        !parsedChallenge.success ||
         !verificationCodeSchema.safeParse({ code: input.code }).success ||
         input.code !== verificationCode
       ) {
@@ -170,9 +179,9 @@ export function createMockAuthService({
       }
 
       const requiresOnboarding =
-        input.purpose === "register" ||
-        input.identifier === "new@loknibo.test" ||
-        input.identifier === "01812345678";
+        parsedChallenge.data.purpose === "register" ||
+        parsedChallenge.data.identifier === "new@loknibo.test" ||
+        parsedChallenge.data.identifier === "01812345678";
 
       return completeAuth(requiresOnboarding);
     },
