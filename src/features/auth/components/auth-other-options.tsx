@@ -38,7 +38,12 @@ export function AuthOtherOptions({
       <CollapsibleTrigger
         disabled={disabled}
         render={
-          <Button className="w-full text-muted-foreground" size="lg" type="button" variant="link" />
+          <Button
+            className="w-full text-muted-foreground px-0"
+            size="lg"
+            type="button"
+            variant="link"
+          />
         }
       >
         <span>{t(`${purpose}.otherOptions`)}</span>

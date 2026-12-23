@@ -13,7 +13,7 @@ import type { AuthMethod } from "../types";
 
 type AuthPageShellProps = {
   children: React.ReactNode;
-  description: string;
+  description?: string;
   footer?: React.ReactNode;
   showSummary?: boolean;
   title: string;

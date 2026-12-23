@@ -38,7 +38,7 @@ export function AuthField({
             {...props}
             aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
             aria-invalid={Boolean(error)}
-            className={cn("bg-card ps-19 pr-3", className)}
+            className={cn("bg-card ps-18 pr-3", className)}
             id={id}
           />
           <span className="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center border-e border-border px-3 text-sm font-medium text-muted-foreground">
