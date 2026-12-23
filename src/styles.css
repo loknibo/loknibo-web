@@ -83,8 +83,8 @@
   --brand-primary: oklch(0.7542 0.1102 181.7);
   --brand-secondary: oklch(0.8292 0.0971 181.4);
   --brand-soft: oklch(0.3313 0.0434 183.6);
-  --brand-background: oklch(0.2112 0.0159 189);
-  --brand-surface: oklch(0.2592 0.0195 185.1);
+  --brand-background: oklch(0% 0 0);
+  --brand-surface: oklch(18.813% 0.01082 185.692);
   --brand-text: oklch(0.9573 0.0133 179.5);
   --background: var(--brand-background);
   --foreground: var(--brand-text);
@@ -227,6 +227,7 @@
 
   body {
     @apply m-0 bg-background text-foreground antialiased;
+    position: relative;
     min-width: 20rem;
     transition:
       background-color 180ms ease,
