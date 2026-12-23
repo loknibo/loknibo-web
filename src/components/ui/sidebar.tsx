@@ -147,11 +147,15 @@ function Sidebar({
   className,
   children,
   dir,
+  mobileDescription = "Displays application navigation.",
+  mobileTitle = "Sidebar",
   ...props
 }: ComponentProps<"div"> & {
   side?: "left" | "right";
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
+  mobileDescription?: string;
+  mobileTitle?: string;
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
@@ -186,8 +190,8 @@ function Sidebar({
           }
         >
           <DrawerHeader className="sr-only">
-            <DrawerTitle>Sidebar</DrawerTitle>
-            <DrawerDescription>Displays application navigation.</DrawerDescription>
+            <DrawerTitle>{mobileTitle}</DrawerTitle>
+            <DrawerDescription>{mobileDescription}</DrawerDescription>
           </DrawerHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </DrawerContent>

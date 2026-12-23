@@ -1,0 +1,62 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const appUrlPattern = /\/app$/;
+const clientUrlPattern = /\/app\/client$/;
+const findWorkUrlPattern = /\/app\/find-work$/;
+async function signIn(page: Page) {
+  await page.goto("/auth/login");
+  await page.getByLabel("Email address").fill("demo@loknibo.test");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(appUrlPattern);
+}
+
+test("keeps the desktop sidebar compact and supports mode switching", async ({ page }) => {
+  await signIn(page);
+
+  const sidebar = page.locator('[data-slot="sidebar-container"]');
+  const trigger = page.getByRole("button", { name: "Toggle navigation sidebar" });
+
+  await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "collapsed");
+  await expect(sidebar).toHaveCSS("width", "48px");
+  await expect(page.getByRole("navigation", { name: "Switch workspace mode" })).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: "Switch workspace mode" })
+    .getByRole("link", { name: "Client" })
+    .click();
+  await expect(page).toHaveURL(clientUrlPattern);
+  await expect(page.getByRole("heading", { name: "Service seeker workspace" })).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: "Switch workspace mode" })
+    .getByRole("link", { name: "Find work" })
+    .click();
+  await expect(page).toHaveURL(findWorkUrlPattern);
+  await expect(page.getByRole("heading", { name: "Service provider workspace" })).toBeVisible();
+
+  await trigger.click();
+  await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "expanded");
+  await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+});
+
+test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+
+  await page.getByRole("button", { name: "Toggle navigation sidebar" }).click();
+
+  const drawer = page.getByRole("dialog", { name: "Application navigation" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer).toHaveAttribute("data-swipe-direction", "down");
+  await expect(drawer).toHaveCSS("border-top-left-radius", "16px");
+  await expect(page.getByRole("navigation", { name: "Application navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(hasOverflow).toBe(false);
+});

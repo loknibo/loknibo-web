@@ -6,5 +6,25 @@
   "jobs": "Find jobs",
   "signIn": "Sign in",
   "privacy": "Privacy",
-  "terms": "Terms"
+  "terms": "Terms",
+  "app": {
+    "account": "Account",
+    "accountDetails": "Account details",
+    "clientMode": "Client",
+    "clientModeShort": "Client",
+    "findWorkMode": "Find work",
+    "findWorkModeShort": "Work",
+    "home": "Workspace home",
+    "navigation": "Application navigation",
+    "navigationDescription": "Choose a workspace page or switch account mode.",
+    "navigationTitle": "Application navigation",
+    "overview": "Overview",
+    "profile": "Profile",
+    "settings": "Settings",
+    "settingsGroup": "Personal",
+    "skipToContent": "Skip to content",
+    "switchMode": "Switch workspace mode",
+    "toggleSidebar": "Toggle navigation sidebar",
+    "workspace": "Workspace"
+  }
 }

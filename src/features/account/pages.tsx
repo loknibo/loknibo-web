@@ -1,25 +1,25 @@
-import { PagePlaceholder } from "@/components/common/page-placeholder";
+import { PagePlaceholderContent } from "@/components/common/page-placeholder";
 
 export function AccountPage() {
-  return <PagePlaceholder page="account" />;
+  return <PagePlaceholderContent page="account" />;
 }
 
 export function ProfilePage() {
-  return <PagePlaceholder page="profile" />;
+  return <PagePlaceholderContent page="profile" />;
 }
 
 export function SettingsPage() {
-  return <PagePlaceholder page="settings" />;
+  return <PagePlaceholderContent page="settings" />;
 }
 
 export function AppHomePage() {
-  return <PagePlaceholder page="workspace" />;
+  return <PagePlaceholderContent page="workspace" />;
 }
 
 export function SeekerPage() {
-  return <PagePlaceholder page="seeker" />;
+  return <PagePlaceholderContent page="seeker" />;
 }
 
 export function ProviderPage() {
-  return <PagePlaceholder page="provider" />;
+  return <PagePlaceholderContent page="provider" />;
 }
