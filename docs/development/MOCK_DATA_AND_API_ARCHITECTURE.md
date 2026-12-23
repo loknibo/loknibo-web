@@ -107,6 +107,14 @@ Persist only synthetic records:
 Never store real credentials, provider tokens, sensitive personal data, passwords, or claim that
 mock authentication is secure.
 
+Adaptive authentication adds one presentation-only record:
+
+- `loknibo:last-auth-method`: `phone`, `email`, or `google`, written only after a successful OTP or
+  Google callback. Invalid values are removed.
+- The mock session remains `{ user: { id, mode, verified } }`.
+- Verification identifiers remain in validated TanStack Router history state and are not copied to
+  local storage or the URL.
+
 Storage must support:
 
 - Schema version.
@@ -121,6 +129,28 @@ Use realistic Bangladesh-first data: Bangladeshi names, English and Bangla label
 other local locations, BDT prices, local service categories, and phone-shaped values.
 
 Do not use real personal data. Keep records small, meaningful, and linked by stable IDs.
+
+### Authentication fixtures
+
+| Operation             | Fixture                                 | Result                                               |
+| --------------------- | --------------------------------------- | ---------------------------------------------------- |
+| Phone login           | `01712345678`, `01812345678`            | Verification challenge                               |
+| Phone login           | `01912345678`                           | `NETWORK_ERROR`                                      |
+| Phone login           | Other valid local number                | `INVALID_CREDENTIALS`                                |
+| Email login           | `demo@loknibo.test`, `new@loknibo.test` | Verification challenge                               |
+| Email login           | `network@loknibo.test`                  | `NETWORK_ERROR`                                      |
+| Email login           | Other valid email                       | `INVALID_CREDENTIALS`                                |
+| Phone registration    | `01712345678`, `01812345678`            | `PHONE_EXISTS`                                       |
+| Phone registration    | `01912345678`                           | `NETWORK_ERROR`                                      |
+| Email registration    | `existing@loknibo.test`                 | `EMAIL_EXISTS`                                       |
+| Email registration    | `network@loknibo.test`                  | `NETWORK_ERROR`                                      |
+| Verification          | `123456`                                | Verified result; otherwise `INVALID_OR_EXPIRED_CODE` |
+| Verified login        | `01812345678`, `new@loknibo.test`       | `/onboarding`; other verified logins go to `/app`    |
+| Verified registration | Any valid challenge                     | `/onboarding`                                        |
+
+The password step never creates a session. Only `verifyCode` and a successful Google callback call
+the mock session completion helper. Production remains an unavailable adapter until a backend
+contract supplies challenge binding, delivery rules, and session behavior.
 
 ## Replacing a mock adapter
 

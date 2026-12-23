@@ -25,6 +25,7 @@ No recommendation below is an approved product rule.
 | DEC-013 | M4        | Reports                             | Open     |
 | DEC-014 | M5        | Notification semantics              | Open     |
 | DEC-015 | M5        | Account and privacy settings        | Open     |
+| DEC-016 | M1        | Adaptive authentication methods     | Approved |
 
 ## DEC-001: Registration credentials
 
@@ -205,6 +206,32 @@ and provisional.
 **Recommendation:** Implement safe view-only preferences first.
 
 **Question:** Which account and privacy actions belong in the approved MVP?
+
+## DEC-016: Adaptive authentication methods
+
+**Problem:** Bangladesh-first users need a primary mobile path without losing email or Google access,
+and returning users should not have to reveal or reselect their last successful method.
+
+**Final decision:**
+
+- Registration defaults to full name, an 11-digit Bangladesh mobile number with `+880`, and password.
+  Email and Google remain in a collapsed "Other sign-up options" disclosure.
+- Phone and email login and registration use a password step followed by a 6-digit OTP on
+  `/auth/verify`. No session exists until OTP verification succeeds.
+- Google uses the existing provider callback and does not use the password or OTP steps.
+- After successful OTP or Google completion, the browser stores only
+  `loknibo:last-auth-method` with `phone`, `email`, or `google`. It is not written after a click,
+  failed authentication, resend, cancellation, or callback failure.
+- Verification identifiers travel only in Zod-validated TanStack Router history state. Method and
+  purpose travel as typed search parameters.
+
+**DEC-004 context:** This approval supplies the frontend authentication and verification sequence,
+but the broader production phone-verification and onboarding contract remains open. The backend must
+still define challenge creation, OTP delivery, expiry, attempt limits, and overlap with the
+onboarding phone step.
+
+**Open items:** Phone-password recovery, account linking (DEC-002), OTP cost per login, rate limits,
+and the final backend challenge binding.
 
 ## Resolved decisions from this session
 

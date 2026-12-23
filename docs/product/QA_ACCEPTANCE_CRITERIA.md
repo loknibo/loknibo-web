@@ -65,6 +65,25 @@ callback resolves, then the user sees the matching redirect or recoverable callb
 Given phone sign-in, when the user enters a Bangladesh mobile number, then only `013`, `014`, `015`,
 `016`, `017`, `018`, or `019` prefixes with 11 local digits are accepted and the code step appears.
 
+### Adaptive authentication acceptance
+
+- **AC1:** Registration defaults to name, phone, and password, with other sign-up options collapsed.
+- **AC2:** Login uses the last successful method or phone by default and renders exactly the fields
+  for that primary method.
+- **AC3:** Phone/email login and registration require OTP success before a session exists.
+- **AC4:** Google authentication never enters the OTP flow.
+- **AC5:** `loknibo:last-auth-method` is written only after OTP or Google success and contains only
+  `phone`, `email`, or `google`.
+- **AC6:** Verification consumes typed method/purpose search and Zod-validated history state,
+  showing recovery for missing or invalid state.
+- **AC7:** Identifiers, passwords, OTPs, and tokens never appear in URLs or last-method storage.
+- **AC8:** English/Bangla routes, redirect reasons, `+880`, errors, resend, method changes, reload,
+  and language switching preserve the intended state.
+- **AC9:** Disclosure semantics, focus, live regions, 44px targets, reduced motion, 320px layouts,
+  and light/dark themes pass accessibility and responsive checks.
+- **AC10:** Route generation, Biome, typecheck, i18n, unit, E2E, environment, and development build
+  checks execute successfully.
+
 ## Onboarding
 
 ### QA-M1-ONBOARD-001
