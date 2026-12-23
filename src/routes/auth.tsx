@@ -8,7 +8,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthLayout() {
   return (
-    <AppShell showFooter={false}>
+    <AppShell showFooter={false} variant="focused">
       <Outlet />
     </AppShell>
   );

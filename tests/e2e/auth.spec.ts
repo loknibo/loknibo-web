@@ -17,6 +17,16 @@ test("renders the focused auth layout and validates login", async ({ page }) => 
   await page.goto("/auth/login");
 
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Switch language" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();
+  await expect(
+    page.getByRole("complementary").getByRole("heading", {
+      name: "Find help and work, closer to home.",
+    }),
+  ).toBeVisible();
+  await expect(page.locator("main").locator("h1, h2").first()).toHaveText("Sign in to Loknibo");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
   await expect(page.locator(".eyebrow")).toHaveCount(0);
@@ -68,6 +78,9 @@ test("completes registration and mock email verification", async ({ page }) => {
 
   await expect(page).toHaveURL(verificationUrlPattern);
   await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
+  await expect(page.locator("strong", { hasText: "nadia@loknibo.test" })).toBeVisible();
+  await page.getByRole("button", { name: "Resend verification email" }).click();
+  await expect(page.getByText("A new verification link is ready.")).toBeVisible();
 
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
 
@@ -114,6 +127,17 @@ test("supports the Bangla auth flow without a footer", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "লোকনিবোতে সাইন ইন করুন" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Google দিয়ে চালিয়ে যান" })).toBeVisible();
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
+});
+
+test("shows auth context only where the focused desktop layout allows it", async ({ page }) => {
+  await page.goto("/auth/login");
+  await expect(page.getByRole("complementary")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("complementary")).toBeHidden();
+
+  await page.goto("/auth/forgot-password");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
 });
 
 for (const path of authPaths) {

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/bn/auth")({
 
 function BanglaAuthLayout() {
   return (
-    <AppShell showFooter={false}>
+    <AppShell showFooter={false} variant="focused">
       <Outlet />
     </AppShell>
   );
