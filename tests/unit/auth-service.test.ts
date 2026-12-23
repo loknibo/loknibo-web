@@ -1,104 +1,228 @@
 import { describe, expect, it } from "vitest";
 
-import { createMockAuthService } from "@/features/auth/services/mock-auth-service";
+import { verificationChallengeSchema } from "@/features/auth/schemas";
+import {
+  createMockAuthService,
+  createUnavailableAuthService,
+} from "@/features/auth/services/mock-auth-service";
+
+const validPassword = "Password1";
+const validCode = "123456";
 
 describe("mock auth service", () => {
-  it.each([
-    "01312345678",
-    "01412345678",
-    "01512345678",
-    "01612345678",
-    "01712345678",
-    "01812345678",
-    "01912345678",
-  ])("accepts the supported Bangladeshi phone prefix in %s", async (phone) => {
-    const service = createMockAuthService({ delay: 0 });
+  it.each(["01312345678", "01412345678", "01512345678", "01612345678"])(
+    "accepts a new Bangladeshi phone prefix in %s",
+    async (phone) => {
+      const service = createMockAuthService({ delay: 0 });
 
-    await expect(service.requestPhoneLogin({ phone })).resolves.toBeUndefined();
-  });
+      await expect(
+        service.register({
+          method: "phone",
+          name: "Nadia Rahman",
+          identifier: phone,
+          password: validPassword,
+        }),
+      ).resolves.toEqual({
+        method: "phone",
+        purpose: "register",
+        identifier: phone,
+      });
+    },
+  );
 
   it.each(["01012345678", "01112345678", "01212345678", "0171234567", "017123456789"])(
     "rejects the unsupported phone number %s",
     async (phone) => {
       const service = createMockAuthService({ delay: 0 });
 
-      await expect(service.requestPhoneLogin({ phone })).rejects.toMatchObject({
-        code: "INVALID_CREDENTIALS",
-      });
+      await expect(
+        service.startPasswordLogin({
+          method: "phone",
+          identifier: phone,
+          password: validPassword,
+        }),
+      ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
     },
   );
 
-  it("authenticates a phone number only with the expected OTP", async () => {
+  it.each(["01712345678", "01812345678"])("starts phone login for %s", async (phone) => {
     const service = createMockAuthService({ delay: 0 });
-    const phone = "01712345678";
 
-    await expect(service.verifyPhoneLogin({ phone, code: "000000" })).rejects.toMatchObject({
+    await expect(
+      service.startPasswordLogin({
+        method: "phone",
+        identifier: phone,
+        password: "any non-empty password",
+      }),
+    ).resolves.toEqual({ method: "phone", purpose: "login", identifier: phone });
+  });
+
+  it("handles phone login failures", async () => {
+    const service = createMockAuthService({ delay: 0 });
+
+    await expect(
+      service.startPasswordLogin({
+        method: "phone",
+        identifier: "01912345678",
+        password: validPassword,
+      }),
+    ).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    await expect(
+      service.startPasswordLogin({
+        method: "phone",
+        identifier: "01612345678",
+        password: validPassword,
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+  });
+
+  it.each(["demo@loknibo.test", "new@loknibo.test"])("starts email login for %s", async (email) => {
+    const service = createMockAuthService({ delay: 0 });
+
+    await expect(
+      service.startPasswordLogin({
+        method: "email",
+        identifier: email,
+        password: "any non-empty password",
+      }),
+    ).resolves.toEqual({ method: "email", purpose: "login", identifier: email });
+  });
+
+  it("handles email login failures", async () => {
+    const service = createMockAuthService({ delay: 0 });
+
+    await expect(
+      service.startPasswordLogin({
+        method: "email",
+        identifier: "network@loknibo.test",
+        password: validPassword,
+      }),
+    ).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    await expect(
+      service.startPasswordLogin({
+        method: "email",
+        identifier: "other@loknibo.test",
+        password: validPassword,
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
+  });
+
+  it("does not create a session before verification succeeds", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+    const challenge = await service.startPasswordLogin({
+      method: "email",
+      identifier: "demo@loknibo.test",
+      password: validPassword,
+    });
+
+    expect(service.getStoredSession()).toBeNull();
+
+    await service.verifyCode({ ...challenge, code: validCode });
+
+    expect(service.getStoredSession()).toMatchObject({
+      user: { id: "mock-user-1", mode: "seeker", verified: true },
+    });
+  });
+
+  it("rejects a wrong or malformed verification code", async () => {
+    const service = createMockAuthService({ delay: 0 });
+    const challenge = {
+      method: "phone",
+      purpose: "login",
+      identifier: "01712345678",
+    } as const;
+
+    await expect(service.verifyCode({ ...challenge, code: "000000" })).rejects.toMatchObject({
       code: "INVALID_OR_EXPIRED_CODE",
     });
-
-    await expect(service.verifyPhoneLogin({ phone, code: "123456" })).resolves.toEqual({
-      requiresOnboarding: false,
-      redirectTo: "/app",
-    });
+    await expect(
+      service.verifyCode({ method: "phone", purpose: "login", identifier: "bad", code: validCode }),
+    ).rejects.toMatchObject({ code: "INVALID_OR_EXPIRED_CODE" });
   });
 
-  it("returns an onboarding redirect for a new account", async () => {
-    const service = createMockAuthService({ delay: 0 });
-    const result = await service.login({
-      email: "new@loknibo.test",
-      password: "Password1",
-    });
-
-    expect(result).toEqual({
-      requiresOnboarding: true,
-      redirectTo: "/onboarding",
-    });
-  });
-
-  it("maps known login failures to stable error codes", async () => {
+  it.each([
+    ["login", "01712345678", "/app"],
+    ["login", "01812345678", "/onboarding"],
+    ["login", "demo@loknibo.test", "/app"],
+    ["login", "new@loknibo.test", "/onboarding"],
+    ["register", "01512345678", "/onboarding"],
+    ["register", "nadia@loknibo.test", "/onboarding"],
+  ] as const)("redirects %s for %s to %s", async (purpose, identifier, redirectTo) => {
     const service = createMockAuthService({ delay: 0 });
 
     await expect(
-      service.login({
-        email: "unverified@loknibo.test",
-        password: "Password1",
+      service.verifyCode({
+        method: identifier.includes("@") ? "email" : "phone",
+        purpose,
+        identifier,
+        code: validCode,
       }),
-    ).rejects.toMatchObject({
-      code: "UNVERIFIED_EMAIL",
+    ).resolves.toEqual({
+      requiresOnboarding: redirectTo === "/onboarding",
+      redirectTo,
     });
   });
 
-  it("rejects known registration failures without a success fallback", async () => {
+  it("maps registration fixture failures", async () => {
     const service = createMockAuthService({ delay: 0 });
     const validInput = {
+      method: "email" as const,
       name: "Nadia Rahman",
-      email: "existing@loknibo.test",
-      password: "Password1",
-      confirmPassword: "Password1",
+      identifier: "existing@loknibo.test",
+      password: validPassword,
     };
 
-    await expect(service.register(validInput)).rejects.toMatchObject({
-      code: "EMAIL_EXISTS",
-    });
+    await expect(service.register(validInput)).rejects.toMatchObject({ code: "EMAIL_EXISTS" });
+    await expect(
+      service.register({ ...validInput, identifier: "network@loknibo.test" }),
+    ).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    await expect(
+      service.register({
+        method: "phone",
+        name: "Nadia Rahman",
+        identifier: "01712345678",
+        password: validPassword,
+      }),
+    ).rejects.toMatchObject({ code: "PHONE_EXISTS" });
+    await expect(
+      service.register({
+        method: "phone",
+        name: "Nadia Rahman",
+        identifier: "01912345678",
+        password: validPassword,
+      }),
+    ).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+  });
+
+  it("validates resend challenges", async () => {
+    const service = createMockAuthService({ delay: 0 });
 
     await expect(
-      service.register({ ...validInput, email: "network@loknibo.test" }),
-    ).rejects.toMatchObject({
-      code: "NETWORK_ERROR",
-    });
+      service.resendCode({
+        method: "email",
+        purpose: "login",
+        identifier: "demo@loknibo.test",
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.resendCode({
+        method: "phone",
+        purpose: "login",
+        identifier: "invalid",
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_OR_EXPIRED_CODE" });
   });
 
   it("handles Google callback scenarios explicitly", async () => {
-    const service = createMockAuthService({ delay: 0 });
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
 
     await expect(service.completeGoogleCallback({ scenario: "cancelled" })).rejects.toMatchObject({
       code: "AUTH_CANCELLED",
     });
-
+    expect(service.getStoredSession()).toBeNull();
     await expect(service.completeGoogleCallback({ scenario: "failure" })).rejects.toMatchObject({
       code: "NETWORK_ERROR",
     });
-
     await expect(service.completeGoogleCallback({ scenario: "incomplete" })).resolves.toEqual({
       requiresOnboarding: true,
       redirectTo: "/onboarding",
@@ -111,42 +235,74 @@ describe("mock auth service", () => {
     await expect(
       service.resetPassword({
         token: "expired",
-        password: "Password1",
-        confirmPassword: "Password1",
+        password: validPassword,
+        confirmPassword: validPassword,
       }),
     ).rejects.toMatchObject({
       code: "INVALID_OR_EXPIRED_TOKEN",
     });
   });
 
-  it("verifies email only with the expected OTP", async () => {
-    const service = createMockAuthService({ delay: 0 });
-
-    await expect(
-      service.verifyEmail({
-        code: "000000",
-        email: "nadia@loknibo.test",
+  it("rejects every unavailable production operation", async () => {
+    const service = createUnavailableAuthService();
+    const challenge = {
+      method: "phone",
+      purpose: "login",
+      identifier: "01712345678",
+    } as const;
+    const operations = [
+      service.startPasswordLogin({
+        method: "phone",
+        identifier: challenge.identifier,
+        password: validPassword,
       }),
-    ).rejects.toMatchObject({
-      code: "INVALID_OR_EXPIRED_CODE",
-    });
-
-    await expect(
-      service.verifyEmail({
-        code: "123456",
-        email: "nadia@loknibo.test",
+      service.register({
+        method: "email",
+        name: "Nadia Rahman",
+        identifier: "nadia@loknibo.test",
+        password: validPassword,
       }),
-    ).resolves.toEqual({
-      requiresOnboarding: true,
-      redirectTo: "/onboarding",
-    });
-  });
+      service.verifyCode({ ...challenge, code: validCode }),
+      service.resendCode(challenge),
+      service.requestPasswordReset({ email: "nadia@loknibo.test" }),
+      service.resetPassword({
+        token: "token",
+        password: validPassword,
+        confirmPassword: validPassword,
+      }),
+      service.completeGoogleCallback({ scenario: "success" }),
+    ];
 
-  it("rejects resend requests for malformed email addresses", async () => {
-    const service = createMockAuthService({ delay: 0 });
-
-    await expect(service.resendVerification("not-an-email")).rejects.toMatchObject({
-      code: "INVALID_CREDENTIALS",
-    });
+    await Promise.all(
+      operations.map((operation) =>
+        expect(operation).rejects.toMatchObject({ code: "MOCK_AUTH_UNAVAILABLE" }),
+      ),
+    );
+    expect(service.getStoredSession()).toBeNull();
   });
 });
+
+describe("verification challenge schema", () => {
+  it.each([
+    { method: "phone", purpose: "login", identifier: "nadia@loknibo.test" },
+    { method: "email", purpose: "register", identifier: "01712345678" },
+    { method: "phone", purpose: "login", identifier: "01212345678" },
+  ])("rejects a mismatched method and identifier", (challenge) => {
+    expect(verificationChallengeSchema.safeParse(challenge).success).toBe(false);
+  });
+});
+
+function createStorage(): Storage {
+  const values = new Map<string, string>();
+
+  return {
+    clear: () => values.clear(),
+    getItem: (key) => values.get(key) ?? null,
+    key: (index) => Array.from(values.keys())[index] ?? null,
+    get length() {
+      return values.size;
+    },
+    removeItem: (key) => values.delete(key),
+    setItem: (key, value) => values.set(key, value),
+  };
+}

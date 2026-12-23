@@ -5,20 +5,20 @@ import { getBrowserStorage } from "@/lib/browser-storage";
 import type { AuthSession } from "../authorization";
 import {
   loginSchema,
-  phoneLoginSchema,
   registerSchema,
   resetPasswordSchema,
-  verifyPhoneLoginSchema,
+  verificationChallengeSchema,
+  verificationCodeSchema,
 } from "../schemas";
 import type {
   AuthRedirect,
   AuthService,
   GoogleCallbackInput,
-  LoginInput,
+  PasswordLoginInput,
   RegisterInput,
-  RegistrationResult,
   ResetPasswordInput,
-  VerifyEmailInput,
+  VerificationChallenge,
+  VerifyCodeInput,
 } from "../types";
 
 const mockSessionStorageKey = "loknibo:mock-auth-session";
@@ -41,7 +41,7 @@ export const mockAuthErrorCodes = [
   "INVALID_OR_EXPIRED_TOKEN",
   "MOCK_AUTH_UNAVAILABLE",
   "NETWORK_ERROR",
-  "UNVERIFIED_EMAIL",
+  "PHONE_EXISTS",
 ] as const;
 
 export type MockAuthErrorCode = (typeof mockAuthErrorCodes)[number];
@@ -84,94 +84,107 @@ export function createMockAuthService({
   };
 
   return {
-    async login(input: LoginInput) {
+    async startPasswordLogin(input: PasswordLoginInput) {
       await wait();
-      const parsed = loginSchema.safeParse(input);
+      const parsed = loginSchema.safeParse({
+        method: input.method,
+        email: input.method === "email" ? input.identifier : "",
+        phone: input.method === "phone" ? input.identifier : "",
+        password: input.password,
+      });
 
       if (!parsed.success) {
         throw new AuthServiceError("INVALID_CREDENTIALS", "Enter valid credentials.");
       }
 
-      if (input.email === "network@loknibo.test") {
+      if (
+        (input.method === "email" && input.identifier === "network@loknibo.test") ||
+        (input.method === "phone" && input.identifier === "01912345678")
+      ) {
         throw new AuthServiceError("NETWORK_ERROR", "Mock network request failed.");
       }
 
-      if (input.email === "unverified@loknibo.test") {
-        throw new AuthServiceError("UNVERIFIED_EMAIL", "Verify your email before signing in.");
-      }
-
-      if (input.email !== "demo@loknibo.test" && input.email !== "new@loknibo.test") {
+      const acceptedIdentifiers =
+        input.method === "email"
+          ? ["demo@loknibo.test", "new@loknibo.test"]
+          : ["01712345678", "01812345678"];
+      if (!acceptedIdentifiers.includes(input.identifier)) {
         throw new AuthServiceError("INVALID_CREDENTIALS", "Email or password is incorrect.");
       }
 
-      return completeAuth(input.email === "new@loknibo.test");
+      return {
+        method: input.method,
+        purpose: "login",
+        identifier: input.identifier,
+      };
     },
 
-    async register(input: RegisterInput): Promise<RegistrationResult> {
+    async register(input: RegisterInput) {
       await wait();
-      const parsed = registerSchema.safeParse(input);
+      const parsed = registerSchema.safeParse({
+        method: input.method,
+        name: input.name,
+        email: input.method === "email" ? input.identifier : "",
+        phone: input.method === "phone" ? input.identifier : "",
+        password: input.password,
+      });
 
       if (!parsed.success) {
         throw new AuthServiceError("INVALID_CREDENTIALS", "Enter valid registration details.");
       }
 
-      if (input.email === registeredEmail) {
+      if (input.method === "email" && input.identifier === registeredEmail) {
         throw new AuthServiceError("EMAIL_EXISTS", "An account already uses this email.");
       }
 
-      if (input.email === "network@loknibo.test") {
+      if (input.method === "phone" && ["01712345678", "01812345678"].includes(input.identifier)) {
+        throw new AuthServiceError("PHONE_EXISTS", "An account already uses this mobile number.");
+      }
+
+      if (
+        (input.method === "email" && input.identifier === "network@loknibo.test") ||
+        (input.method === "phone" && input.identifier === "01912345678")
+      ) {
         throw new AuthServiceError("NETWORK_ERROR", "Mock network request failed.");
       }
 
       return {
-        email: input.email,
+        method: input.method,
+        purpose: "register",
+        identifier: input.identifier,
       };
     },
 
-    async requestPhoneLogin(input) {
+    async verifyCode(input: VerifyCodeInput) {
       await wait();
 
-      if (!phoneLoginSchema.safeParse(input).success) {
-        throw new AuthServiceError("INVALID_CREDENTIALS", "Enter a valid phone number.");
-      }
-    },
-
-    async verifyPhoneLogin(input) {
-      await wait();
-
-      const validPhone = phoneLoginSchema.safeParse({ phone: input.phone }).success;
-      const validCode = verifyPhoneLoginSchema.safeParse({ code: input.code }).success;
-
-      if (!validPhone || !validCode || input.code !== verificationCode) {
+      if (
+        !verificationChallengeSchema.safeParse(input).success ||
+        !verificationCodeSchema.safeParse({ code: input.code }).success ||
+        input.code !== verificationCode
+      ) {
         throw new AuthServiceError(
           "INVALID_OR_EXPIRED_CODE",
           "This verification code is invalid or expired.",
         );
       }
 
-      return completeAuth(false);
+      const requiresOnboarding =
+        input.purpose === "register" ||
+        input.identifier === "new@loknibo.test" ||
+        input.identifier === "01812345678";
+
+      return completeAuth(requiresOnboarding);
     },
 
-    async verifyEmail(input: VerifyEmailInput) {
+    async resendCode(challenge: VerificationChallenge) {
       await wait();
 
-      const validEmail = z.email().safeParse(input.email).success;
-
-      if (!validEmail || input.code !== verificationCode) {
+      if (!verificationChallengeSchema.safeParse(challenge).success) {
         throw new AuthServiceError(
           "INVALID_OR_EXPIRED_CODE",
           "This verification code is invalid or expired.",
         );
-      }
-
-      return completeAuth(true);
-    },
-
-    async resendVerification(email: string) {
-      await wait();
-
-      if (!z.email().safeParse(email).success) {
-        throw new AuthServiceError("INVALID_CREDENTIALS", "Enter an email address.");
       }
     },
 
@@ -219,7 +232,7 @@ export const authService: AuthService = import.meta.env.PROD
   ? createUnavailableAuthService()
   : createMockAuthService();
 
-function createUnavailableAuthService(): AuthService {
+export function createUnavailableAuthService(): AuthService {
   const unavailable = (): Promise<never> =>
     Promise.reject(
       new AuthServiceError(
@@ -229,12 +242,10 @@ function createUnavailableAuthService(): AuthService {
     );
 
   return {
-    login: unavailable,
-    requestPhoneLogin: unavailable,
-    verifyPhoneLogin: unavailable,
+    startPasswordLogin: unavailable,
     register: unavailable,
-    verifyEmail: unavailable,
-    resendVerification: unavailable,
+    verifyCode: unavailable,
+    resendCode: unavailable,
     requestPasswordReset: unavailable,
     resetPassword: unavailable,
     completeGoogleCallback: unavailable,
