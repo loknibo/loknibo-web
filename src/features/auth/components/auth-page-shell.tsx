@@ -31,7 +31,7 @@ export function AuthPageShell({
     <section aria-labelledby={titleId} className="site-container pt-8 pb-12 sm:py-12 lg:py-16">
       <div
         className={cn(
-          "mx-auto w-full max-w-md sm:max-w-[30rem]",
+          "mx-auto w-full max-w-md sm:max-w-120",
           showSummary &&
             "lg:grid lg:max-w-5xl lg:grid-cols-[30rem_minmax(0,1fr)] lg:items-start lg:gap-16 xl:gap-20",
         )}
