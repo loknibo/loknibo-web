@@ -42,14 +42,14 @@ export function AuthOtherOptions({
             className="min-h-11 w-full text-muted-foreground"
             size="lg"
             type="button"
-            variant="ghost"
+            variant="link"
           />
         }
       >
         <span>{t(`${purpose}.otherOptions`)}</span>
         <HugeiconsIcon
           aria-hidden="true"
-          className="ms-auto transition-transform duration-200 group-data-[panel-open]/button:rotate-180 motion-reduce:transition-none"
+          className="ms-auto transition-transform duration-200 group-data-panel-open/button:rotate-180 motion-reduce:transition-none"
           icon={ArrowDown01Icon}
         />
       </CollapsibleTrigger>

@@ -6,7 +6,7 @@
   "passwordLetterRequired": "Include at least one letter.",
   "passwordNumberRequired": "Include at least one number.",
   "invalidResetToken": "This reset link is invalid or expired.",
-  "invalidPhone": "Enter 11 digits starting with 013, 014, 015, 016, 017, 018, or 019.",
+  "invalidPhone": "Enter a valid Bangladeshi phone number.",
   "passwordMismatch": "Passwords do not match.",
   "invalidOtp": "Enter a valid OTP."
 }

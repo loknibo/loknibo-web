@@ -39,7 +39,7 @@
   --destructive-ring: color-mix(in oklch, var(--destructive) 24%, transparent);
   --border: color-mix(in oklch, var(--brand-primary) 16%, var(--brand-surface));
   --input: color-mix(in oklch, var(--brand-primary) 24%, var(--brand-surface));
-  --ring: color-mix(in oklch, var(--brand-secondary) 76%, transparent);
+  --ring: oklch(54.1% 0.012 261.8);
   --chart-1: var(--brand-primary);
   --chart-2: var(--brand-secondary);
   --chart-3: oklch(0.8292 0.0971 181.4);
