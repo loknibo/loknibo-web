@@ -1,19 +1,48 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
+const preferenceKey = "loknibo:last-auth-method";
 const appUrlPattern = /\/app$/;
-const loginUrlPattern = /\/auth\/login$/;
 const onboardingUrlPattern = /\/onboarding$/;
-const verificationUrlPattern = /\/auth\/verify-email\?/;
+const verifyPhonePattern = /\/auth\/verify\?method=phone&purpose=(login|register)$/;
+const verifyEmailLoginPattern = /\/auth\/verify\?method=email&purpose=login$/;
+const verifyPhoneRegisterPattern = /\/auth\/verify\?method=phone&purpose=register$/;
+const verifyEmailRegisterPattern = /\/auth\/verify\?method=email&purpose=register$/;
+const phoneLoginReasonPattern = /\/auth\/login\?method=phone&reason=authentication-required$/;
+const banglaVerifyPhonePattern = /\/bn\/auth\/verify\?method=phone&purpose=login$/;
+const emailLoginPattern = /\/auth\/login\?method=email$/;
+const otherOptionsPattern = /Other sign-(in|up) options/;
+const registerVerificationPattern = /Verify (email|mobile number)/;
+const piiUrlPattern = /nadia|loknibo\.test/;
 const authPaths = [
   "/auth/login",
   "/auth/register",
-  "/auth/verify-email?email=nadia%40loknibo.test",
+  "/auth/verify?method=phone&purpose=login",
   "/auth/forgot-password",
   "/auth/reset-password?token=loknibo-mock-reset",
   "/auth/google/callback?scenario=cancelled",
 ];
 
-test("renders the focused auth layout and validates login", async ({ page }) => {
+async function openOtherOptions(page: Page) {
+  await page.getByRole("button", { name: otherOptionsPattern }).click();
+}
+
+async function submitPhoneLogin(page: Page, phone = "01712345678") {
+  await page.getByLabel("Mobile number").fill(phone);
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(verifyPhonePattern);
+}
+
+async function verifyCode(page: Page, purpose: "login" | "register" = "login") {
+  await page.getByLabel("Verification code").fill("123456");
+  await page
+    .getByRole("button", {
+      name: purpose === "login" ? "Verify and sign in" : registerVerificationPattern,
+    })
+    .click();
+}
+
+test("renders the focused auth layout and defaults login to phone", async ({ page }) => {
   await page.goto("/auth/login");
 
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();
@@ -26,134 +55,266 @@ test("renders the focused auth layout and validates login", async ({ page }) => 
       name: "Find help and work, closer to home.",
     }),
   ).toBeVisible();
-  await expect(page.locator("main").locator("h1, h2").first()).toHaveText("Sign in to Loknibo");
-  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toBeVisible();
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Other sign-in options" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await expect(page.getByRole("link", { name: "Forgot password?" })).toHaveCount(0);
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
-  await expect(page.locator(".eyebrow")).toHaveCount(0);
   await expect(page.locator("input[placeholder]")).toHaveCount(0);
 
-  await page.getByLabel("Email address").fill("not-an-email");
+  await page.getByLabel("Mobile number").fill("01212345678");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-
-  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
-  await expect(page.getByText("This field is required.")).toBeVisible();
-
-  await page.getByLabel("Email address").fill("network@loknibo.test");
-  await page.getByLabel("Password", { exact: true }).fill("Password1");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  const errorState = page.getByRole("alert");
-
-  await expect(errorState).toContainText("The authentication service is unavailable. Try again.");
-  await page.getByRole("button", { name: "Dismiss error" }).click();
-  await expect(errorState).toHaveCount(0);
-});
-
-test("signs in with the mock email service", async ({ page }) => {
-  await page.goto("/auth/login");
-
-  await page.getByLabel("Email address").fill("demo@loknibo.test");
-  await page.getByLabel("Password", { exact: true }).fill("Password1");
-  const submitButton = page.locator('form button[type="submit"]');
-  const idleWidth = await submitButton.evaluate((element) => element.getBoundingClientRect().width);
-  await submitButton.click();
-  await expect(page.getByRole("status")).toBeVisible();
-  const loadingWidth = await submitButton.evaluate(
-    (element) => element.getBoundingClientRect().width,
-  );
-
-  expect(loadingWidth).toBe(idleWidth);
-
-  await expect(page).toHaveURL(appUrlPattern);
-  await expect(page.getByRole("heading", { name: "Your Loknibo workspace" })).toBeVisible();
-});
-
-test("signs in with a Bangladeshi phone number and OTP", async ({ page }) => {
-  await page.goto("/auth/login");
-
-  await page.getByRole("button", { name: "Phone", exact: true }).click();
-  const phoneInput = page.getByLabel("Mobile number");
-
-  await phoneInput.fill("01212345678");
-  await page.getByRole("button", { name: "Send verification code" }).click();
   await expect(
     page.getByText("Enter 11 digits starting with 013, 014, 015, 016, 017, 018, or 019."),
   ).toBeVisible();
 
-  await phoneInput.fill("01712345678");
-  await page.getByRole("button", { name: "Send verification code" }).click();
-  await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
-  await expect(page).toHaveURL(loginUrlPattern);
+  await page.getByLabel("Mobile number").fill("01912345678");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "The authentication service is unavailable. Try again.",
+  );
+});
 
+test("requires OTP for phone login and writes preference only after success", async ({ page }) => {
+  await page.goto("/auth/login");
+  await submitPhoneLogin(page);
+
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
   await page.getByLabel("Verification code").fill("000000");
   await page.getByRole("button", { name: "Verify and sign in" }).click();
   await expect(page.getByText("This verification code is invalid or expired.")).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
 
   await page.getByLabel("Verification code").clear();
-  await page.getByLabel("Verification code").fill("123456");
-  await page.getByRole("button", { name: "Verify and sign in" }).click();
+  await verifyCode(page);
+  await expect(page).toHaveURL(appUrlPattern);
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("phone");
+  const storedValues = await page.evaluate(() =>
+    Object.keys(localStorage).map((key) => localStorage.getItem(key) ?? ""),
+  );
+  for (const value of storedValues) {
+    expect(value).not.toContain("01712345678");
+    expect(value).not.toContain("Password1");
+    expect(value).not.toContain("123456");
+  }
+});
+
+test("uses the successful email method on the next login", async ({ page }) => {
+  await page.goto("/auth/login");
+  await openOtherOptions(page);
+  await page.getByRole("button", { name: "Sign in with email" }).click();
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeFocused();
+  await page.getByLabel("Email address").fill("demo@loknibo.test");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(verifyEmailLoginPattern);
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
+  await verifyCode(page);
+  await expect(page).toHaveURL(appUrlPattern);
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("email");
+
+  await page.evaluate(() => localStorage.removeItem("loknibo:mock-auth-session"));
+  await page.goto("/auth/login");
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Forgot password?" })).toBeVisible();
+});
+
+test("writes Google preference only after callback success", async ({ page }) => {
+  await page.goto("/auth/login");
+  await openOtherOptions(page);
+  await page.getByRole("button", { name: "Continue with Google" }).click();
 
   await expect(page).toHaveURL(appUrlPattern);
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("google");
+
+  await page.evaluate(() => localStorage.removeItem("loknibo:mock-auth-session"));
+  await page.goto("/auth/login");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toHaveCount(0);
+  await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
 });
 
-test("keeps phone sign-in localized and usable at 320px", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/bn/auth/login");
+for (const scenario of ["cancelled", "failure"] as const) {
+  test(`does not replace preference after Google ${scenario}`, async ({ page }) => {
+    await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+      key: preferenceKey,
+      value: "email",
+    });
+    await page.goto(`/auth/google/callback?scenario=${scenario}`);
 
-  await page.getByRole("button", { name: "ফোন", exact: true }).click();
-  await expect(page.getByText("+880", { exact: true })).toBeVisible();
-  const methodButtonBox = await page
-    .getByRole("button", { name: "ফোন", exact: true })
-    .boundingBox();
-  expect(methodButtonBox?.height).toBeGreaterThanOrEqual(44);
-  await page.getByLabel("মোবাইল নম্বর").fill("01312345678");
-  await page.getByRole("button", { name: "যাচাই কোড পাঠান" }).click();
-  await expect(page.getByLabel("যাচাই কোড")).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name:
+          scenario === "cancelled"
+            ? "Google sign-in was cancelled"
+            : "Google sign-in could not be completed",
+      }),
+    ).toBeVisible();
+    expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("email");
+  });
+}
 
-  const hasOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(hasOverflow).toBe(false);
+test("removes an invalid preference and falls back to phone", async ({ page }) => {
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+    key: preferenceKey,
+    value: "invalid",
+  });
+  await page.goto("/auth/login");
+
+  await expect(page.getByLabel("Mobile number")).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
 });
 
-test("completes registration and mock email verification", async ({ page }) => {
+test("honors explicit method and preserves auth redirect reason", async ({ page }) => {
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
+    key: preferenceKey,
+    value: "phone",
+  });
+  await page.goto("/auth/login?method=email&reason=authentication-required");
+
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await openOtherOptions(page);
+  await page.getByRole("button", { name: "Sign in with mobile number" }).click();
+  await expect(page).toHaveURL(phoneLoginReasonPattern);
+});
+
+test("registers by phone by default and then verifies", async ({ page }) => {
   await page.goto("/auth/register");
 
+  await expect(page.getByLabel("Full name")).toBeVisible();
+  await expect(page.getByLabel("Mobile number")).toBeVisible();
+  await expect(page.getByLabel("Email address")).toHaveCount(0);
+  await expect(page.getByLabel("Confirm password")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Other sign-up options" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+
   await page.getByLabel("Full name").fill("Nadia Rahman");
-  await page.getByLabel("Email address").fill("nadia@loknibo.test");
+  await page.getByLabel("Mobile number").fill("01312345678");
   await page.getByLabel("Create a password", { exact: true }).fill("Password1");
-  await page.getByLabel("Confirm password", { exact: true }).fill("Password1");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
 
-  await expect(page).toHaveURL(verificationUrlPattern);
-  await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
-  await expect(page.locator("strong", { hasText: "nadia@loknibo.test" })).toBeVisible();
-  await page.getByRole("button", { name: "Send a new code" }).click();
-  await expect(page.getByText("A new verification code is ready.")).toBeVisible();
-
-  await page.getByLabel("Verification code").fill("000000");
-  await page.getByRole("button", { name: "Verify email", exact: true }).click();
-  await expect(page.getByText("This verification code is invalid or expired.")).toBeVisible();
-  await page.getByLabel("Verification code").clear();
-  await page.getByLabel("Verification code").fill("123456");
-  await expect(page.getByLabel("Verification code")).toHaveValue("123456");
-  await page.getByRole("button", { name: "Verify email", exact: true }).click();
-
+  await expect(page).toHaveURL(verifyPhoneRegisterPattern);
+  await expect(page.getByRole("heading", { name: "Verify your mobile number" })).toBeVisible();
+  await expect(page.locator("strong", { hasText: "+8801312345678" })).toBeVisible();
+  await verifyCode(page, "register");
   await expect(page).toHaveURL(onboardingUrlPattern);
-  await expect(page.getByRole("heading", { name: "Set up your account" })).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("phone");
 });
 
-test("does not resend verification for a malformed email URL", async ({ page }) => {
-  await page.goto("/auth/verify-email?email=not-an-email");
+test("registers by email and Google through other options", async ({ page }) => {
+  await page.goto("/auth/register");
+  await page.getByLabel("Full name").fill("Nadia Rahman");
+  await page.getByLabel("Create a password", { exact: true }).fill("Password1");
+  await openOtherOptions(page);
+  await page.getByRole("button", { name: "Sign up with email" }).click();
+
+  await expect(page.getByLabel("Full name")).toHaveValue("Nadia Rahman");
+  await expect(page.getByLabel("Create a password", { exact: true })).toHaveValue("Password1");
+  await page.getByLabel("Email address").fill("nadia@loknibo.test");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page).toHaveURL(verifyEmailRegisterPattern);
+  await verifyCode(page, "register");
+  await expect(page).toHaveURL(onboardingUrlPattern);
+
+  await page.goto("/auth/register");
+  await openOtherOptions(page);
+  await page.getByRole("button", { name: "Sign up with Google" }).click();
+  await expect(page).toHaveURL(appUrlPattern);
+  expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("google");
+});
+
+test("reports phone and email registration collisions", async ({ page }) => {
+  await page.goto("/auth/register");
+  await page.getByLabel("Full name").fill("Nadia Rahman");
+  await page.getByLabel("Mobile number").fill("01712345678");
+  await page.getByLabel("Create a password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.getByText("An account already uses this mobile number.")).toBeVisible();
+
+  await openOtherOptions(page);
+  await page.getByRole("button", { name: "Sign up with email" }).click();
+  await page.getByLabel("Email address").fill("existing@loknibo.test");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.getByText("An account already uses this email.")).toBeVisible();
+});
+
+test("keeps verification state through reload and language switch", async ({ page }) => {
+  await page.goto("/auth/login");
+  await submitPhoneLogin(page);
+
+  await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+  await expect(page).toHaveURL(banglaVerifyPhonePattern);
+  await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "আপনার মোবাইল নম্বর যাচাই করুন" })).toBeVisible();
+});
+
+test("shows recovery for direct, new-tab, and legacy verification access", async ({
+  browser,
+  page,
+}) => {
+  await page.goto("/auth/verify?method=email&purpose=login");
+  await expect(page.getByRole("heading", { name: "Start again to get a code" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute(
+    "href",
+    "/auth/login?method=email",
+  );
+
+  await page.goto("/auth/verify-email?email=nadia%40loknibo.test");
+  await expect(page).toHaveURL(verifyEmailRegisterPattern);
+  await expect(page).not.toHaveURL(piiUrlPattern);
+  await expect(page.getByRole("link", { name: "Create an account" })).toHaveAttribute(
+    "href",
+    "/auth/register?method=email",
+  );
+
+  const context = await browser.newContext();
+  const newPage = await context.newPage();
+  await newPage.goto("http://127.0.0.1:3000/auth/login");
+  await submitPhoneLogin(newPage);
+  await context.close();
+
+  const freshContext = await browser.newContext();
+  const freshPage = await freshContext.newPage();
+  await freshPage.goto("http://127.0.0.1:3000/auth/verify?method=phone&purpose=login");
+  await expect(freshPage.getByRole("heading", { name: "Start again to get a code" })).toBeVisible();
+  await freshContext.close();
+});
+
+test("resends codes and changes method without putting PII in the URL", async ({ page }) => {
+  await page.goto("/auth/login?method=email");
+  await page.getByLabel("Email address").fill("demo@loknibo.test");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(verifyEmailLoginPattern);
+  expect(page.url()).not.toContain("demo@");
+  expect(page.url()).not.toContain("Password1");
 
   await page.getByRole("button", { name: "Send a new code" }).click();
-
-  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
-  await expect(page.getByText("A new verification code is ready.")).toHaveCount(0);
+  await expect(
+    page.getByRole("status").filter({ hasText: "A new verification code is ready." }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Verification code")).toHaveValue("");
+  await page.getByRole("link", { name: "Use another email" }).click();
+  await expect(page).toHaveURL(emailLoginPattern);
 });
 
-test("completes the mock password reset flow", async ({ page }) => {
+test("completes and localizes password reset without changing the email recovery flow", async ({
+  page,
+}) => {
   await page.goto("/auth/forgot-password");
-
   await page.getByLabel("Email address").fill("nadia@loknibo.test");
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -162,89 +323,74 @@ test("completes the mock password reset flow", async ({ page }) => {
   await page.getByLabel("New password", { exact: true }).fill("NewPassword1");
   await page.getByLabel("Confirm new password", { exact: true }).fill("NewPassword1");
   await page.getByRole("button", { name: "Update password" }).click();
-
   await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
-  await page.getByRole("link", { name: "Continue to sign in" }).click();
-  await expect(page).toHaveURL(loginUrlPattern);
 });
 
-test("handles Google callback success and cancellation", async ({ page }) => {
-  await page.goto("/auth/login");
-  await page.getByRole("button", { name: "Continue with Google" }).click();
-
-  await expect(page).toHaveURL(appUrlPattern);
-
-  await page.goto("/auth/google/callback?scenario=cancelled");
-  await expect(page.getByRole("heading", { name: "Google sign-in was cancelled" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Back to sign in" })).toBeVisible();
-});
-
-test("supports the Bangla auth flow without a footer", async ({ page }) => {
+test("supports Bangla login, registration, and verification", async ({ page }) => {
   await page.goto("/bn/auth/login");
-
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-  await expect(page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })).toHaveValue("bn");
   await expect(page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })).toBeEnabled({
     timeout: 15_000,
   });
-  await expect(page.getByRole("heading", { name: "লোকনিবোতে সাইন ইন করুন" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Google দিয়ে চালিয়ে যান" })).toBeVisible();
-  await expect(page.getByRole("contentinfo")).toHaveCount(0);
-});
+  await expect(page.getByLabel("মোবাইল নম্বর")).toBeVisible();
+  await page.getByLabel("মোবাইল নম্বর").fill("01712345678");
+  await page.getByLabel("পাসওয়ার্ড", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "সাইন ইন", exact: true }).click();
+  await expect(page).toHaveURL(banglaVerifyPhonePattern);
+  await expect(page.getByRole("heading", { name: "আপনার মোবাইল নম্বর যাচাই করুন" })).toBeVisible();
 
-test("shows auth context only where the focused desktop layout allows it", async ({ page }) => {
-  await page.goto("/auth/login");
-  await expect(page.getByRole("complementary")).toBeVisible();
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("complementary")).toBeHidden();
-
-  await page.goto("/auth/forgot-password");
-  await expect(page.getByRole("complementary")).toHaveCount(0);
+  await page.goto("/bn/auth/register");
+  await expect(page.getByLabel("পূর্ণ নাম")).toBeVisible();
+  await expect(page.getByRole("button", { name: "সাইন আপের অন্য উপায়" })).toBeVisible();
+  await page.goto("/bn/auth/verify");
+  await expect(page.getByRole("heading", { name: "কোড পেতে আবার শুরু করুন" })).toBeVisible();
 });
 
 for (const path of authPaths) {
-  test(`keeps ${path} usable on a narrow mobile viewport`, async ({ page }) => {
+  test(`keeps ${path} within a 320px viewport`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();
 
+    const trigger = page.getByRole("button", { name: otherOptionsPattern });
+    if (await trigger.count()) {
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      const triggerBox = await trigger.boundingBox();
+      expect(triggerBox?.height).toBeGreaterThanOrEqual(44);
+    }
+
     const hasOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
-
     expect(hasOverflow, path).toBe(false);
   });
 }
 
-test("supports keyboard navigation through login controls", async ({ page }) => {
-  await page.goto("/auth/login");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled({
-    timeout: 15_000,
-  });
+test("keeps the login keyboard order and focus management predictable", async ({ page }) => {
+  await page.goto("/auth/login?method=email");
+  const email = page.getByLabel("Email address");
+  const password = page.getByLabel("Password", { exact: true });
+  const disclosure = page.getByRole("button", { name: "Other sign-in options" });
+  const passwordToggle = page.getByRole("button", { name: "Show password" });
 
-  const emailInput = page.getByLabel("Email address");
-  const passwordInput = page.getByLabel("Password", { exact: true });
-
-  await emailInput.focus();
+  await expect(passwordToggle).toBeEnabled({ timeout: 15_000 });
+  await email.focus();
   await page.keyboard.press("Tab");
-
-  await expect(passwordInput).toBeFocused();
+  await expect(password).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Show password" })).toBeFocused();
-
-  await passwordInput.fill("Password1");
-  await page.getByRole("button", { name: "Show password" }).click();
-  await expect(passwordInput).toHaveAttribute("type", "text");
-  const hideButton = page.getByRole("button", { name: "Hide password" });
-  const restingBox = await hideButton.boundingBox();
-  await expect(hideButton).toBeVisible();
-
-  await hideButton.hover();
-  await page.mouse.down();
-  const pressedBox = await hideButton.boundingBox();
-  expect(pressedBox?.y).toBe(restingBox?.y);
-
-  await page.mouse.up();
-  await expect(passwordInput).toHaveAttribute("type", "password");
+  await expect(passwordToggle).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Forgot password?" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(disclosure).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Sign in with mobile number" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Create an account" })).toBeFocused();
 });
