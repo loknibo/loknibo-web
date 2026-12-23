@@ -1,4 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
+import { useState } from "react";
 
 import {
   ArrowDown01Icon,
@@ -129,8 +130,10 @@ function NavigationLink({
 function AccountNavigation({ pathname }: { pathname: string }) {
   const { t } = useTranslation("navigation");
   const { isMobile, setOpen, state } = useSidebar();
+  const [submenuOpen, setSubmenuOpen] = useState(true);
   const label = t("app.account");
-  const expanded = isMobile || state === "expanded";
+  const sidebarExpanded = isMobile || state === "expanded";
+  const expanded = sidebarExpanded && submenuOpen;
   const active =
     accountItem.children?.some((item) => item.href && isCurrentPath(pathname, item.href)) ?? false;
 
@@ -142,7 +145,11 @@ function AccountNavigation({ pathname }: { pathname: string }) {
         onClick={() => {
           if (!isMobile && state === "collapsed") {
             setOpen(true);
+            setSubmenuOpen(true);
+            return;
           }
+
+          setSubmenuOpen((isOpen) => !isOpen);
         }}
         tooltip={label}
         type="button"
@@ -156,13 +163,15 @@ function AccountNavigation({ pathname }: { pathname: string }) {
           icon={ArrowDown01Icon}
         />
       </SidebarMenuButton>
-      <SidebarMenuSub>
-        {accountItem.children?.map((item) => (
-          <SidebarMenuSubItem key={item.label}>
-            <NavigationLink item={item} nested pathname={pathname} />
-          </SidebarMenuSubItem>
-        ))}
-      </SidebarMenuSub>
+      {expanded && (
+        <SidebarMenuSub>
+          {accountItem.children?.map((item) => (
+            <SidebarMenuSubItem key={item.label}>
+              <NavigationLink item={item} nested pathname={pathname} />
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      )}
     </SidebarMenuItem>
   );
 }
@@ -281,7 +290,9 @@ function WorkspaceModeSwitch() {
             to={mode.href}
           >
             <HugeiconsIcon aria-hidden="true" icon={mode.icon} />
-            <span aria-hidden="true">{mode.shortLabel}</span>
+            <span aria-hidden="true" className="hidden min-[375px]:inline">
+              {mode.shortLabel}
+            </span>
           </LocalizedLink>
         );
       })}

@@ -38,7 +38,12 @@ test("keeps the desktop sidebar compact and supports mode switching", async ({ p
   await trigger.click();
   await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "expanded");
   await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Account", exact: true })).toBeVisible();
+  const accountMenu = page.getByRole("button", { name: "Account", exact: true });
+  await expect(accountMenu).toBeVisible();
+  await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+  await accountMenu.click();
+  await expect(page.getByRole("link", { name: "Profile", exact: true })).toHaveCount(0);
+  await accountMenu.click();
   await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
 });
 
@@ -61,4 +66,35 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(hasOverflow).toBe(false);
+
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await page.setViewportSize({ width: 320, height: 720 });
+  const modeSwitchBox = await page
+    .getByRole("navigation", { name: "Switch workspace mode" })
+    .boundingBox();
+  const languageBox = await page.getByRole("combobox", { name: "Switch language" }).boundingBox();
+
+  if (!modeSwitchBox || !languageBox) {
+    throw new Error("Expected mobile header controls to have layout boxes.");
+  }
+
+  expect(modeSwitchBox.x + modeSwitchBox.width).toBeLessThanOrEqual(languageBox.x);
+
+  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  const banglaModeSwitchBox = await page
+    .getByRole("navigation", { name: "ওয়ার্কস্পেস মোড বদলান" })
+    .boundingBox();
+  const banglaLanguageBox = await page
+    .getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })
+    .boundingBox();
+
+  if (!banglaModeSwitchBox || !banglaLanguageBox) {
+    throw new Error("Expected localized mobile header controls to have layout boxes.");
+  }
+
+  expect(banglaModeSwitchBox.x + banglaModeSwitchBox.width).toBeLessThanOrEqual(
+    banglaLanguageBox.x,
+  );
 });
