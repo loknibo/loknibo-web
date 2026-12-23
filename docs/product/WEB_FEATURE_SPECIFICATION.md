@@ -79,8 +79,8 @@ be added only after the milestone or product decision defining them is confirmed
 
 ### F-M1-001: Email registration
 
-- **Flow:** register, validate locally, request mock verification, show verification state, complete
-  registration after verified result.
+- **Flow:** register, validate locally, request mock verification, enter a one-time email code, and
+  complete registration after a verified result.
 - **Failure cases:** invalid or existing email, required fields, network or server error, expired
   verification, resend limit, incomplete returning registration.
 - **Accessibility:** labeled controls, associated errors, live status, logical focus after submit.

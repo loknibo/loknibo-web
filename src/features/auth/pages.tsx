@@ -3,14 +3,16 @@ import { useEffect, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckmarkCircle02Icon, Mail01Icon } from "@hugeicons/core-free-icons";
-import { useForm } from "react-hook-form";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { Controller, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
@@ -35,6 +37,8 @@ import {
   type ResetPasswordFormValues,
   registerSchema,
   resetPasswordSchema,
+  type VerifyEmailFormValues,
+  verifyEmailCodeSchema,
 } from "./schemas";
 import { authService } from "./services/mock-auth-service";
 import type { GoogleCallbackScenario } from "./types";
@@ -159,7 +163,6 @@ export function RegisterPage() {
       const result = await authService.register(values);
       const search = new URLSearchParams({
         email: result.email,
-        token: result.verificationToken,
       });
       await router.navigate({
         href: getLocalizedPath(`/auth/verify-email?${search.toString()}`, locale),
@@ -235,30 +238,44 @@ export function RegisterPage() {
 
 type VerifyEmailPageProps = {
   email: string;
-  token: string;
 };
 
-export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
-  const { t } = useTranslation(["auth", "common", "errors"]);
+const verificationCodeSlotIndexes = [0, 1, 2, 3, 4, 5] as const;
+
+export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
+  const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
+  const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
   const navigateAfterAuth = useAuthNavigation();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<"resend" | "verify" | null>(null);
   const [resent, setResent] = useState(false);
+  const {
+    clearErrors,
+    control,
+    formState: { errors },
+    handleSubmit,
+    setValue,
+  } = useForm<VerifyEmailFormValues>({
+    defaultValues: {
+      code: "",
+    },
+    resolver: zodResolver(verifyEmailCodeSchema),
+  });
 
-  const verify = async () => {
+  const verify = handleSubmit(async ({ code }) => {
     setError(null);
     setPending("verify");
 
     try {
-      const result = await authService.verifyEmail({ token });
+      const result = await authService.verifyEmail({ code, email });
       await navigateAfterAuth(result.redirectTo);
     } catch (serviceError) {
       setError(getAuthErrorMessage(serviceError));
       setPending(null);
     }
-  };
+  });
 
   const resend = async () => {
     setError(null);
@@ -266,6 +283,8 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
 
     try {
       await authService.resendVerification(email);
+      setValue("code", "");
+      clearErrors("code");
       setResent(true);
     } catch (serviceError) {
       setError(getAuthErrorMessage(serviceError));
@@ -287,7 +306,7 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
       }
       title={t("auth:verifyEmail.title")}
     >
-      <div className="space-y-5">
+      <div className="flex flex-col gap-5">
         <AuthNotice icon={Mail01Icon}>
           <p>
             <Trans
@@ -308,34 +327,86 @@ export function VerifyEmailPage({ email, token }: VerifyEmailPageProps) {
           </p>
         </AuthNotice>
         <AuthDevNote>{t("auth:verifyEmail.mockHint")}</AuthDevNote>
-        {error && (
-          <ErrorState
-            dismissLabel={t("common:dismiss")}
-            message={error}
-            onDismiss={() => setError(null)}
-          />
-        )}
-        <div className="grid gap-3">
-          <Button
-            className="w-full"
-            disabled={!ready || (pending !== null && pending !== "verify")}
-            isLoading={pending === "verify"}
-            onClick={() => void verify()}
-            type="button"
-          >
-            {t("auth:verifyEmail.verify")}
-          </Button>
-          <Button
-            className="w-full"
-            disabled={!ready || (pending !== null && pending !== "resend")}
-            isLoading={pending === "resend"}
-            onClick={() => void resend()}
-            type="button"
-            variant="outline"
-          >
-            {t("auth:verifyEmail.resend")}
-          </Button>
-        </div>
+        <form noValidate onSubmit={verify}>
+          <FieldGroup>
+            <Field data-invalid={Boolean(errors.code?.message)}>
+              <FieldLabel htmlFor="verify-email-code">{t("auth:verifyEmail.codeLabel")}</FieldLabel>
+              <Controller
+                control={control}
+                name="code"
+                render={({ field }) => (
+                  <InputOTP
+                    {...field}
+                    aria-describedby={
+                      errors.code?.message
+                        ? "verify-email-code-hint verify-email-code-error"
+                        : "verify-email-code-hint"
+                    }
+                    aria-invalid={Boolean(errors.code?.message)}
+                    autoComplete="one-time-code"
+                    containerClassName="justify-center"
+                    disabled={!ready || pending !== null}
+                    id="verify-email-code"
+                    inputMode="numeric"
+                    maxLength={6}
+                    onChange={(value) => {
+                      field.onChange(value);
+                      setError(null);
+                      clearErrors("code");
+                    }}
+                    pattern={REGEXP_ONLY_DIGITS}
+                  >
+                    <InputOTPGroup className="gap-0 bg-card">
+                      {verificationCodeSlotIndexes.map((slotIndex) => (
+                        <InputOTPSlot
+                          aria-invalid={Boolean(errors.code?.message)}
+                          className="size-11 sm:size-12"
+                          index={slotIndex}
+                          key={slotIndex}
+                        />
+                      ))}
+                    </InputOTPGroup>
+                  </InputOTP>
+                )}
+              />
+              <FieldDescription className="text-center" id="verify-email-code-hint">
+                {t("auth:verifyEmail.codeHint")}
+              </FieldDescription>
+              {errors.code?.message && (
+                <FieldError id="verify-email-code-error">
+                  {getValidationErrorMessage(errors.code.message)}
+                </FieldError>
+              )}
+            </Field>
+            {error && (
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={error}
+                onDismiss={() => setError(null)}
+              />
+            )}
+            <div className="grid gap-3">
+              <Button
+                className="w-full"
+                disabled={!ready || pending === "resend"}
+                isLoading={pending === "verify"}
+                type="submit"
+              >
+                {t("auth:verifyEmail.verify")}
+              </Button>
+              <Button
+                className="w-full"
+                disabled={!ready || pending === "verify"}
+                isLoading={pending === "resend"}
+                onClick={() => void resend()}
+                type="button"
+                variant="outline"
+              >
+                {t("auth:verifyEmail.resend")}
+              </Button>
+            </div>
+          </FieldGroup>
+        </form>
       </div>
     </AuthPageShell>
   );

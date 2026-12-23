@@ -21,11 +21,11 @@ export type RegisterInput = {
 
 export type RegistrationResult = {
   email: string;
-  verificationToken: string;
 };
 
 export type VerifyEmailInput = {
-  token: string;
+  code: string;
+  email: string;
 };
 
 export type RequestPasswordResetInput = {

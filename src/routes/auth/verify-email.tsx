@@ -19,5 +19,5 @@ export const Route = createFileRoute("/auth/verify-email")({
 function VerifyEmailRoute() {
   const search = Route.useSearch();
 
-  return <VerifyEmailPage email={search.email} token={search.token} />;
+  return <VerifyEmailPage email={search.email} />;
 }

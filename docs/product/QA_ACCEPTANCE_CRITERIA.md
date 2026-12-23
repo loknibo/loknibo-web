@@ -27,7 +27,7 @@ relevant field and focus moves to the first invalid field.
 
 ### QA-M1-AUTH-003
 
-Given expired verification, when the user opens or submits the verification state, then an actionable
+Given an expired verification code, when the user submits the verification state, then an actionable
 resend path appears and no authenticated success is claimed.
 
 ### QA-M1-AUTH-004
