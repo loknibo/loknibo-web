@@ -138,7 +138,7 @@ export function createMockAuthService({
     async resendVerification(email: string) {
       await wait();
 
-      if (!email) {
+      if (!z.email().safeParse(email).success) {
         throw new AuthServiceError("INVALID_CREDENTIALS", "Enter an email address.");
       }
     },

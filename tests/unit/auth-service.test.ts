@@ -102,4 +102,12 @@ describe("mock auth service", () => {
       redirectTo: "/onboarding",
     });
   });
+
+  it("rejects resend requests for malformed email addresses", async () => {
+    const service = createMockAuthService({ delay: 0 });
+
+    await expect(service.resendVerification("not-an-email")).rejects.toMatchObject({
+      code: "INVALID_CREDENTIALS",
+    });
+  });
 });
