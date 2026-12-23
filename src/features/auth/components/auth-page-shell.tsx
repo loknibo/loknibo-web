@@ -6,7 +6,6 @@ import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
-import { Separator } from "@/components/ui/separator";
 
 import type { AuthServiceError } from "../services/mock-auth-service";
 import type { AuthMethod } from "../types";
@@ -114,16 +113,6 @@ export function AuthFooterLink({ children, prompt, to }: AuthFooterLinkProps) {
         {children}
       </LocalizedLink>
     </p>
-  );
-}
-
-export function AuthDivider({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 py-1 text-sm text-muted-foreground">
-      <Separator className="flex-1" />
-      <span>{children}</span>
-      <Separator className="flex-1" />
-    </div>
   );
 }
 
