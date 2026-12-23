@@ -15,6 +15,11 @@ async function signIn(page: Page) {
   await expect(page).toHaveURL(appUrlPattern);
 }
 
+async function selectLanguage(page: Page, currentName: string, targetName: string) {
+  await page.getByRole("combobox", { name: currentName }).click();
+  await page.getByRole("option", { name: targetName, exact: true }).click();
+}
+
 test("keeps the desktop sidebar compact and supports mode switching", async ({ page }) => {
   await signIn(page);
 
@@ -85,7 +90,7 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
 
   expect(modeSwitchBox.x + modeSwitchBox.width).toBeLessThanOrEqual(languageBox.x);
 
-  await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
+  await selectLanguage(page, "Switch language", "বাংলা");
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   const banglaModeSwitch = page.getByRole("navigation", { name: "ওয়ার্কস্পেস মোড বদলান" });
   const banglaLanguage = page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" });

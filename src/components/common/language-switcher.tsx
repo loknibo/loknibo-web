@@ -3,6 +3,14 @@ import { useEffect, useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { isSupportedLocale, supportedLocales } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
@@ -13,13 +21,17 @@ export function LanguageSwitcher() {
   const location = useRouterState({ select: (state) => state.location });
   const locale = useLocale();
   const { t } = useTranslation("common");
+  const items = supportedLocales.map((item) => ({
+    label: t(`locale.${item}`),
+    value: item,
+  }));
 
   useEffect(() => {
     setIsReady(true);
   }, []);
 
-  const switchLocale = (targetLocale: string) => {
-    if (!isSupportedLocale(targetLocale)) {
+  const switchLocale = (targetLocale: string | null) => {
+    if (targetLocale === null || !isSupportedLocale(targetLocale)) {
       return;
     }
 
@@ -35,20 +47,22 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <label className="flex items-center">
-      <span className="sr-only">{t("locale.switch")}</span>
-      <select
-        className="h-9 rounded-lg border border-input bg-card px-2 text-sm font-medium text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
-        disabled={!isReady}
-        onChange={(event) => switchLocale(event.target.value)}
-        value={locale}
+    <Select disabled={!isReady} items={items} onValueChange={switchLocale} value={locale}>
+      <SelectTrigger
+        aria-label={t("locale.switch")}
+        className="min-w-24 bg-card data-[size=default]:h-11"
       >
-        {supportedLocales.map((item) => (
-          <option key={item} value={item}>
-            {t(`locale.${item}`)}
-          </option>
-        ))}
-      </select>
-    </label>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        <SelectGroup>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }
