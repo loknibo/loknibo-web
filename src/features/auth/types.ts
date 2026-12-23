@@ -1,40 +1,35 @@
 import type { AuthSession } from "./authorization";
 
 export type AuthMethod = "phone" | "email" | "google";
+export type CredentialAuthMethod = Exclude<AuthMethod, "google">;
+export type VerificationPurpose = "login" | "register";
 
 export type AuthRedirect = {
   requiresOnboarding: boolean;
   redirectTo: "/app" | "/onboarding";
 };
 
-export type LoginInput = {
-  email: string;
+export type PasswordLoginInput = {
+  method: CredentialAuthMethod;
+  identifier: string;
   password: string;
-};
-
-export type RequestPhoneLoginInput = {
-  phone: string;
-};
-
-export type VerifyPhoneLoginInput = {
-  code: string;
-  phone: string;
 };
 
 export type RegisterInput = {
+  method: CredentialAuthMethod;
   name: string;
-  email: string;
+  identifier: string;
   password: string;
-  confirmPassword: string;
 };
 
-export type RegistrationResult = {
-  email: string;
+export type VerificationChallenge = {
+  method: CredentialAuthMethod;
+  purpose: VerificationPurpose;
+  identifier: string;
 };
 
-export type VerifyEmailInput = {
+export type VerifyCodeInput = VerificationChallenge & {
   code: string;
-  email: string;
 };
 
 export type RequestPasswordResetInput = {
@@ -54,12 +49,10 @@ export type GoogleCallbackInput = {
 };
 
 export type AuthService = {
-  login(input: LoginInput): Promise<AuthRedirect>;
-  requestPhoneLogin(input: RequestPhoneLoginInput): Promise<void>;
-  verifyPhoneLogin(input: VerifyPhoneLoginInput): Promise<AuthRedirect>;
-  register(input: RegisterInput): Promise<RegistrationResult>;
-  verifyEmail(input: VerifyEmailInput): Promise<AuthRedirect>;
-  resendVerification(email: string): Promise<void>;
+  startPasswordLogin(input: PasswordLoginInput): Promise<VerificationChallenge>;
+  register(input: RegisterInput): Promise<VerificationChallenge>;
+  verifyCode(input: VerifyCodeInput): Promise<AuthRedirect>;
+  resendCode(challenge: VerificationChallenge): Promise<void>;
   requestPasswordReset(input: RequestPasswordResetInput): Promise<void>;
   resetPassword(input: ResetPasswordInput): Promise<void>;
   completeGoogleCallback(input: GoogleCallbackInput): Promise<AuthRedirect>;
