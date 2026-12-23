@@ -31,6 +31,9 @@
 - **Failures:** Invalid credentials, unverified account, unavailable service, expired session.
 - **Exit:** Authenticated destination or explicit error.
 - **Backend:** Authentication, session, and authorization contracts.
+- **Phone alternative:** Enter an 11-digit Bangladesh mobile number after fixed country code
+  `+880`, request a one-time code, enter the code, and continue without placing the number in the
+  URL.
 
 ## UF-M1-003: Google authentication
 

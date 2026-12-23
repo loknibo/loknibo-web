@@ -39,10 +39,12 @@ backend confirmation. None is implemented or claimed to exist.
 ### API-M1-003: Session authentication
 
 - **Purpose:** Start and end a secure session.
-- **Request:** Approved credential or provider assertion.
+- **Request:** Approved email credential, Google assertion, or Bangladeshi phone number plus
+  one-time verification code.
 - **Response:** public user summary, session state, onboarding state, and selected mode.
 - **Security:** Secure cookie and CSRF behavior; never expose secret tokens in SSR payloads.
-- **Pending:** Actual provider and session mechanism.
+- **Pending:** Actual provider and session mechanism, phone OTP delivery, account matching,
+  attempt limits, and resend policy.
 
 ### API-M1-004: Google callback
 
