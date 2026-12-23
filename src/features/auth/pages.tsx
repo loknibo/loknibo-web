@@ -105,6 +105,7 @@ export function LoginPage({ method: searchMethod }: LoginPageProps) {
       }
       showSummary
       title={t("auth:login.title")}
+      showTerms
     >
       <div className="space-y-6">
         {primaryMethod === undefined ? (
@@ -397,6 +398,7 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
       }
       showSummary
       title={t("auth:register.title")}
+      showTerms
     >
       <form noValidate onSubmit={onSubmit}>
         <FieldGroup>

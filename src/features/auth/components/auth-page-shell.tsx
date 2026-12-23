@@ -17,6 +17,7 @@ type AuthPageShellProps = {
   footer?: React.ReactNode;
   showSummary?: boolean;
   title: string;
+  showTerms?: boolean;
 };
 
 export function AuthPageShell({
@@ -25,6 +26,7 @@ export function AuthPageShell({
   footer,
   showSummary = false,
   title,
+  showTerms = false,
 }: AuthPageShellProps) {
   const titleId = useId();
 
@@ -54,17 +56,19 @@ export function AuthPageShell({
             </div>
           )}
 
-          <p className="mt-8 text-xs text-muted-foreground/80 text-center">
-            By proceeding you agree to the{" "}
-            <LocalizedLink className="underline" to="/legal/terms">
-              terms
-            </LocalizedLink>{" "}
-            and{" "}
-            <LocalizedLink className="underline" to="/legal/privacy">
-              privacy policy
-            </LocalizedLink>
-            .
-          </p>
+          {showTerms && (
+            <p className="mt-8 text-xs text-muted-foreground/80 text-center">
+              By proceeding you agree to the{" "}
+              <LocalizedLink className="underline" to="/legal/terms">
+                terms
+              </LocalizedLink>{" "}
+              and{" "}
+              <LocalizedLink className="underline" to="/legal/privacy">
+                privacy policy
+              </LocalizedLink>
+              .
+            </p>
+          )}
         </div>
         {showSummary && <AuthAccountSummary />}
       </div>
