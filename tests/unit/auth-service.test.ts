@@ -57,6 +57,25 @@ describe("mock auth service", () => {
     ).resolves.toEqual({ method: "phone", purpose: "login", identifier: phone });
   });
 
+  it.each(["1712345678", "01712345678", "+8801712345678", "+880 1712-345678", "০১৭১২৩৪৫৬৭৮"])(
+    "normalizes the phone login challenge from %s",
+    async (phone) => {
+      const service = createMockAuthService({ delay: 0 });
+
+      await expect(
+        service.startPasswordLogin({
+          method: "phone",
+          identifier: phone,
+          password: validPassword,
+        }),
+      ).resolves.toEqual({
+        method: "phone",
+        purpose: "login",
+        identifier: "01712345678",
+      });
+    },
+  );
+
   it("handles phone login failures", async () => {
     const service = createMockAuthService({ delay: 0 });
 
@@ -122,6 +141,20 @@ describe("mock auth service", () => {
     expect(service.getStoredSession()).toMatchObject({
       user: { id: "mock-user-1", mode: "seeker", verified: true },
     });
+  });
+
+  it("does not create a session after a wrong verification code", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+    const challenge = await service.startPasswordLogin({
+      method: "phone",
+      identifier: "01712345678",
+      password: validPassword,
+    });
+
+    await expect(service.verifyCode({ ...challenge, code: "000000" })).rejects.toMatchObject({
+      code: "INVALID_OR_EXPIRED_CODE",
+    });
+    expect(service.getStoredSession()).toBeNull();
   });
 
   it("rejects a wrong or malformed verification code", async () => {

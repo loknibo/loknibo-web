@@ -71,12 +71,20 @@ describe("AuthOtherOptions", () => {
 
   it("disables the trigger and choices while pending", async () => {
     const user = userEvent.setup();
-    renderOptions({ disabled: true });
+    const view = renderOptions();
     const trigger = screen.getByRole("button", { name: "Other sign-in options" });
+
+    await user.click(trigger);
+    view.rerender(
+      <I18nextProvider i18n={createI18nInstance("en")}>
+        <AuthOtherOptions disabled onSelect={view.onSelect} primaryMethod="phone" purpose="login" />
+      </I18nextProvider>,
+    );
 
     expect(trigger).toBeDisabled();
     await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sign in with email" })).toBeDisabled();
   });
 
   it("collapses after the primary method changes", async () => {
