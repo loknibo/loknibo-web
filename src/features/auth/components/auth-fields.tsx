@@ -38,10 +38,10 @@ export function AuthField({
             {...props}
             aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
             aria-invalid={Boolean(error)}
-            className={cn("rounded-xl bg-card ps-[4.75rem] pr-3", className)}
+            className={cn("bg-card ps-19 pr-3", className)}
             id={id}
           />
-          <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center border-e border-border px-3 text-sm font-medium text-muted-foreground">
+          <span className="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center border-e border-border px-3 text-sm font-medium text-muted-foreground">
             {prefix}
           </span>
         </div>
@@ -50,7 +50,7 @@ export function AuthField({
           {...props}
           aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
           aria-invalid={Boolean(error)}
-          className={cn("rounded-xl bg-card px-3", className)}
+          className={cn("bg-card px-3", className)}
           id={id}
         />
       )}
@@ -106,7 +106,7 @@ export function AuthPasswordField(props: AuthFieldProps) {
         {...inputProps}
         aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
         aria-invalid={Boolean(error)}
-        className={cn("rounded-xl bg-card px-3", className)}
+        className={cn("bg-card px-3", className)}
         hideLabel={t("shared.hidePassword")}
         id={id}
         showLabel={t("shared.showPassword")}
