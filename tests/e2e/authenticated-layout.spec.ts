@@ -83,12 +83,12 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
 
   await page.getByRole("combobox", { name: "Switch language" }).selectOption("bn");
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-  const banglaModeSwitchBox = await page
-    .getByRole("navigation", { name: "ওয়ার্কস্পেস মোড বদলান" })
-    .boundingBox();
-  const banglaLanguageBox = await page
-    .getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })
-    .boundingBox();
+  const banglaModeSwitch = page.getByRole("navigation", { name: "ওয়ার্কস্পেস মোড বদলান" });
+  const banglaLanguage = page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" });
+  await expect(banglaModeSwitch).toBeVisible();
+  await expect(banglaLanguage).toBeVisible();
+  const banglaModeSwitchBox = await banglaModeSwitch.boundingBox();
+  const banglaLanguageBox = await banglaLanguage.boundingBox();
 
   if (!banglaModeSwitchBox || !banglaLanguageBox) {
     throw new Error("Expected localized mobile header controls to have layout boxes.");
