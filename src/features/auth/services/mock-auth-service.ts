@@ -1,7 +1,13 @@
 import { z } from "zod";
 
 import type { AuthSession } from "../authorization";
-import { loginSchema, registerSchema, resetPasswordSchema } from "../schemas";
+import {
+  loginSchema,
+  phoneLoginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  verifyPhoneLoginSchema,
+} from "../schemas";
 import type {
   AuthRedirect,
   AuthService,
@@ -120,6 +126,30 @@ export function createMockAuthService({
       };
     },
 
+    async requestPhoneLogin(input) {
+      await wait();
+
+      if (!phoneLoginSchema.safeParse(input).success) {
+        throw new AuthServiceError("INVALID_CREDENTIALS", "Enter a valid phone number.");
+      }
+    },
+
+    async verifyPhoneLogin(input) {
+      await wait();
+
+      const validPhone = phoneLoginSchema.safeParse({ phone: input.phone }).success;
+      const validCode = verifyPhoneLoginSchema.safeParse({ code: input.code }).success;
+
+      if (!validPhone || !validCode || input.code !== verificationCode) {
+        throw new AuthServiceError(
+          "INVALID_OR_EXPIRED_CODE",
+          "This verification code is invalid or expired.",
+        );
+      }
+
+      return completeAuth(false);
+    },
+
     async verifyEmail(input: VerifyEmailInput) {
       await wait();
 
@@ -198,6 +228,8 @@ function createUnavailableAuthService(): AuthService {
 
   return {
     login: unavailable,
+    requestPhoneLogin: unavailable,
+    verifyPhoneLogin: unavailable,
     register: unavailable,
     verifyEmail: unavailable,
     resendVerification: unavailable,

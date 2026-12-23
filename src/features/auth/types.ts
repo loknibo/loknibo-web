@@ -1,6 +1,6 @@
 import type { AuthSession } from "./authorization";
 
-export type AuthProvider = "email" | "google";
+export type AuthProvider = "email" | "google" | "phone";
 
 export type AuthRedirect = {
   requiresOnboarding: boolean;
@@ -10,6 +10,15 @@ export type AuthRedirect = {
 export type LoginInput = {
   email: string;
   password: string;
+};
+
+export type RequestPhoneLoginInput = {
+  phone: string;
+};
+
+export type VerifyPhoneLoginInput = {
+  code: string;
+  phone: string;
 };
 
 export type RegisterInput = {
@@ -46,6 +55,8 @@ export type GoogleCallbackInput = {
 
 export type AuthService = {
   login(input: LoginInput): Promise<AuthRedirect>;
+  requestPhoneLogin(input: RequestPhoneLoginInput): Promise<void>;
+  verifyPhoneLogin(input: VerifyPhoneLoginInput): Promise<AuthRedirect>;
   register(input: RegisterInput): Promise<RegistrationResult>;
   verifyEmail(input: VerifyEmailInput): Promise<AuthRedirect>;
   resendVerification(email: string): Promise<void>;
