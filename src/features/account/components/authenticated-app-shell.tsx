@@ -1,6 +1,3 @@
-import { useRouterState } from "@tanstack/react-router";
-import { useState } from "react";
-
 import {
   ArrowDown01Icon,
   BriefcaseBusinessIcon,
@@ -11,10 +8,12 @@ import {
   UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { useRouterState } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitcher } from "@/components/common/language-switcher";
-import { LocalizedLink } from "@/components/common/localized-link";
+import { LocalizedLink, type LocalizedLinkPath } from "@/components/common/localized-link";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -42,7 +41,7 @@ import { cn } from "@/lib/utils";
 
 type NavigationItem = {
   children?: readonly NavigationItem[];
-  href?: string;
+  href?: LocalizedLinkPath;
   icon: IconSvgElement;
   label: NavigationLabel;
 };
