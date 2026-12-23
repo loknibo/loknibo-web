@@ -60,6 +60,11 @@ and the user receives an actionable link error.
 Given the Google callback scenarios `success`, `cancelled`, `failure`, and `incomplete`, when each
 callback resolves, then the user sees the matching redirect or recoverable callback state.
 
+### QA-M1-AUTH-010
+
+Given phone sign-in, when the user enters a Bangladesh mobile number, then only `013`, `014`, `015`,
+`016`, `017`, `018`, or `019` prefixes with 11 local digits are accepted and the code step appears.
+
 ## Onboarding
 
 ### QA-M1-ONBOARD-001

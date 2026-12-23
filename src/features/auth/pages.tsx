@@ -2,8 +2,8 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckmarkCircle02Icon, Mail01Icon } from "@hugeicons/core-free-icons";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { CheckmarkCircle02Icon, Mail01Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Controller, useForm } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -11,14 +11,14 @@ import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
 import { AuthField, AuthPasswordField, useValidationErrorMessage } from "./components/auth-fields";
 import { AuthDevNote, AuthNotice } from "./components/auth-notice";
+import { AuthOtpField } from "./components/auth-otp-field";
 import {
   AuthDivider,
   AuthFooterLink,
@@ -26,6 +26,7 @@ import {
   useAuthErrorMessage,
 } from "./components/auth-page-shell";
 import { GoogleAuthButton } from "./components/google-auth-button";
+import { PhoneLoginForm } from "./components/phone-login-form";
 import { useAuthNavigation } from "./hooks/use-auth-navigation";
 import { useAuthReady } from "./hooks/use-auth-ready";
 import {
@@ -50,6 +51,7 @@ export function LoginPage() {
   const getValidationErrorMessage = useValidationErrorMessage();
   const ready = useAuthReady();
   const navigateAfterAuth = useAuthNavigation();
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
   const {
     clearErrors,
     formState: { errors, isSubmitting },
@@ -88,47 +90,78 @@ export function LoginPage() {
     >
       <div className="space-y-6">
         <GoogleAuthButton labelKey="login.google" />
-        <AuthDivider>{t("auth:shared.or")}</AuthDivider>
-        <form noValidate onSubmit={onSubmit}>
-          <FieldGroup>
-            <AuthField
-              autoComplete="email"
-              error={getValidationErrorMessage(errors.email?.message)}
-              id="login-email"
-              inputMode="email"
-              label={t("auth:login.emailLabel")}
-              type="email"
-              {...register("email")}
-            />
-            <div>
-              <AuthPasswordField
-                autoComplete="current-password"
-                error={getValidationErrorMessage(errors.password?.message)}
-                id="login-password"
-                label={t("auth:login.passwordLabel")}
-                {...register("password")}
+        <AuthDivider>{t("auth:login.alternativeLabel")}</AuthDivider>
+        <fieldset className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
+          <legend className="sr-only">{t("auth:login.methodLabel")}</legend>
+          <Button
+            aria-pressed={loginMethod === "email"}
+            className="w-full rounded-lg"
+            disabled={!ready}
+            onClick={() => setLoginMethod("email")}
+            size="sm"
+            type="button"
+            variant={loginMethod === "email" ? "secondary" : "ghost"}
+          >
+            <HugeiconsIcon aria-hidden="true" icon={Mail01Icon} />
+            {t("auth:login.emailMethod")}
+          </Button>
+          <Button
+            aria-pressed={loginMethod === "phone"}
+            className="w-full rounded-lg"
+            disabled={!ready}
+            onClick={() => setLoginMethod("phone")}
+            size="sm"
+            type="button"
+            variant={loginMethod === "phone" ? "secondary" : "ghost"}
+          >
+            <HugeiconsIcon aria-hidden="true" icon={SmartPhone01Icon} />
+            {t("auth:login.phoneMethod")}
+          </Button>
+        </fieldset>
+        {loginMethod === "email" ? (
+          <form noValidate onSubmit={onSubmit}>
+            <FieldGroup>
+              <AuthField
+                autoComplete="email"
+                error={getValidationErrorMessage(errors.email?.message)}
+                id="login-email"
+                inputMode="email"
+                label={t("auth:login.emailLabel")}
+                type="email"
+                {...register("email")}
               />
-              <div className="mt-1 flex justify-end">
-                <LocalizedLink
-                  className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-                  to="/auth/forgot-password"
-                >
-                  {t("auth:login.forgotPassword")}
-                </LocalizedLink>
+              <div>
+                <AuthPasswordField
+                  autoComplete="current-password"
+                  error={getValidationErrorMessage(errors.password?.message)}
+                  id="login-password"
+                  label={t("auth:login.passwordLabel")}
+                  {...register("password")}
+                />
+                <div className="mt-1 flex justify-end">
+                  <LocalizedLink
+                    className="inline-flex min-h-9 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                    to="/auth/forgot-password"
+                  >
+                    {t("auth:login.forgotPassword")}
+                  </LocalizedLink>
+                </div>
               </div>
-            </div>
-            {errors.root?.message && (
-              <ErrorState
-                dismissLabel={t("common:dismiss")}
-                message={errors.root.message}
-                onDismiss={() => clearErrors("root")}
-              />
-            )}
-            <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
-              {t("auth:login.submit")}
-            </Button>
-          </FieldGroup>
-        </form>
+              {errors.root?.message && (
+                <ErrorState
+                  dismissLabel={t("common:dismiss")}
+                  message={errors.root.message}
+                  onDismiss={() => clearErrors("root")}
+                />
+              )}
+              <Button className="w-full" disabled={!ready} isLoading={isSubmitting} type="submit">
+                {t("auth:login.submit")}
+              </Button>
+            </FieldGroup>
+          </form>
+        ) : (
+          <PhoneLoginForm />
+        )}
       </div>
     </AuthPageShell>
   );
@@ -241,8 +274,6 @@ type VerifyEmailPageProps = {
   email: string;
 };
 
-const verificationCodeSlotIndexes = [0, 1, 2, 3, 4, 5] as const;
-
 export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
@@ -342,55 +373,27 @@ export function VerifyEmailPage({ email }: VerifyEmailPageProps) {
         <AuthDevNote>{t("auth:verifyEmail.mockHint")}</AuthDevNote>
         <form noValidate onSubmit={verify}>
           <FieldGroup>
-            <Field data-invalid={Boolean(errors.code?.message)}>
-              <FieldLabel htmlFor="verify-email-code">{t("auth:verifyEmail.codeLabel")}</FieldLabel>
-              <Controller
-                control={control}
-                name="code"
-                render={({ field }) => (
-                  <InputOTP
-                    {...field}
-                    aria-describedby={
-                      errors.code?.message
-                        ? "verify-email-code-hint verify-email-code-error"
-                        : "verify-email-code-hint"
-                    }
-                    aria-invalid={Boolean(errors.code?.message)}
-                    autoComplete="one-time-code"
-                    containerClassName="justify-center"
-                    disabled={!ready || pending !== null}
-                    id="verify-email-code"
-                    inputMode="numeric"
-                    maxLength={6}
-                    onChange={(value) => {
-                      field.onChange(value);
-                      setError(null);
-                      clearErrors("code");
-                    }}
-                    pattern={REGEXP_ONLY_DIGITS}
-                  >
-                    <InputOTPGroup className="gap-0 bg-card">
-                      {verificationCodeSlotIndexes.map((slotIndex) => (
-                        <InputOTPSlot
-                          aria-invalid={Boolean(errors.code?.message)}
-                          className="size-11 sm:size-12"
-                          index={slotIndex}
-                          key={slotIndex}
-                        />
-                      ))}
-                    </InputOTPGroup>
-                  </InputOTP>
-                )}
-              />
-              <FieldDescription className="text-center" id="verify-email-code-hint">
-                {t("auth:verifyEmail.codeHint")}
-              </FieldDescription>
-              {errors.code?.message && (
-                <FieldError id="verify-email-code-error">
-                  {getValidationErrorMessage(errors.code.message)}
-                </FieldError>
+            <Controller
+              control={control}
+              name="code"
+              render={({ field }) => (
+                <AuthOtpField
+                  disabled={!ready || pending !== null}
+                  error={getValidationErrorMessage(errors.code?.message)}
+                  hint={t("auth:verifyEmail.codeHint")}
+                  id="verify-email-code"
+                  label={t("auth:verifyEmail.codeLabel")}
+                  name={field.name}
+                  onBlur={field.onBlur}
+                  onChange={(value) => {
+                    field.onChange(value);
+                    setError(null);
+                    clearErrors("code");
+                  }}
+                  value={field.value}
+                />
               )}
-            </Field>
+            />
             {error && (
               <ErrorState
                 dismissLabel={t("common:dismiss")}

@@ -6,7 +6,7 @@
   "passwordLetterRequired": "কমপক্ষে একটি ইংরেজি অক্ষর দিন।",
   "passwordNumberRequired": "কমপক্ষে একটি সংখ্যা দিন।",
   "invalidResetToken": "এই রিসেট লিংকটি অবৈধ বা মেয়াদোত্তীর্ণ।",
-  "invalidPhone": "সঠিক ফোন নম্বর লিখুন।",
+  "invalidPhone": "013, 014, 015, 016, 017, 018 বা 019 দিয়ে শুরু হওয়া ১১ অঙ্ক লিখুন।",
   "passwordMismatch": "পাসওয়ার্ড মিলছে না।",
   "invalidOtp": "সঠিক OTP লিখুন।"
 }

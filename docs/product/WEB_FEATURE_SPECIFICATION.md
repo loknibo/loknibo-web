@@ -91,7 +91,10 @@ be added only after the milestone or product decision defining them is confirmed
 
 ### F-M1-002: Login
 
-- **Flow:** email-based or provider-approved login, pending state, error feedback, successful route.
+- **Flow:** Google, email/password, or Bangladeshi phone OTP login; pending state; error feedback;
+  successful route.
+- **Phone rule:** show country code `+880`; accept 11-digit local numbers starting with `013`, `014`,
+  `015`, `016`, `017`, `018`, or `019`.
 - **Recovery:** forgot-password and reset-password screens provide validation, pending, invalid-link,
   success, and retry states.
 - **Failure cases:** invalid credentials, unverified account, unavailable service, expired session.

@@ -67,6 +67,50 @@ test("signs in with the mock email service", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Your Loknibo workspace" })).toBeVisible();
 });
 
+test("signs in with a Bangladeshi phone number and OTP", async ({ page }) => {
+  await page.goto("/auth/login");
+
+  await page.getByRole("button", { name: "Phone", exact: true }).click();
+  const phoneInput = page.getByLabel("Mobile number");
+
+  await phoneInput.fill("01212345678");
+  await page.getByRole("button", { name: "Send verification code" }).click();
+  await expect(
+    page.getByText("Enter 11 digits starting with 013, 014, 015, 016, 017, 018, or 019."),
+  ).toBeVisible();
+
+  await phoneInput.fill("01712345678");
+  await page.getByRole("button", { name: "Send verification code" }).click();
+  await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
+  await expect(page).toHaveURL(loginUrlPattern);
+
+  await page.getByLabel("Verification code").fill("000000");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
+  await expect(page.getByText("This verification code is invalid or expired.")).toBeVisible();
+
+  await page.getByLabel("Verification code").clear();
+  await page.getByLabel("Verification code").fill("123456");
+  await page.getByRole("button", { name: "Verify and sign in" }).click();
+
+  await expect(page).toHaveURL(appUrlPattern);
+});
+
+test("keeps phone sign-in localized and usable at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/bn/auth/login");
+
+  await page.getByRole("button", { name: "ফোন", exact: true }).click();
+  await expect(page.getByText("+880", { exact: true })).toBeVisible();
+  await page.getByLabel("মোবাইল নম্বর").fill("01312345678");
+  await page.getByRole("button", { name: "যাচাই কোড পাঠান" }).click();
+  await expect(page.getByLabel("যাচাই কোড")).toBeVisible();
+
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(hasOverflow).toBe(false);
+});
+
 test("completes registration and mock email verification", async ({ page }) => {
   await page.goto("/auth/register");
 
