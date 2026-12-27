@@ -186,7 +186,7 @@ function DesktopNavigation({ ready }: { ready: boolean }) {
               aria-expanded={activeMenu === group.id}
               className="nav-link inline-flex text-foreground hover:bg-muted"
               disabled={!ready}
-              onClick={() => setActiveMenu(activeMenu === group.id ? null : group.id)}
+              onClick={() => setActiveMenu(group.id)}
               onKeyDown={(event) => {
                 if (event.key === "ArrowDown") {
                   event.preventDefault();
@@ -218,7 +218,7 @@ function DesktopNavigation({ ready }: { ready: boolean }) {
         {activeGroup && (
           <motion.div
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="absolute top-[calc(100%+0.75rem)] left-1/2 w-[22rem] -translate-x-1/2 origin-top rounded-lg border border-border bg-popover p-1.5 shadow-md"
+            className="absolute top-full left-1/2 w-[22rem] -translate-x-1/2 origin-top rounded-lg border border-border bg-popover p-1.5 shadow-md"
             exit={{ opacity: 0, y: reduceMotion ? 0 : -4, scale: reduceMotion ? 1 : 0.98 }}
             id={`desktop-${activeGroup.id}-menu`}
             initial={{ opacity: 0, y: reduceMotion ? 0 : -4, scale: reduceMotion ? 1 : 0.98 }}
@@ -263,6 +263,10 @@ function DesktopSubmenu({ group, onNavigate }: { group: NavigationGroup; onNavig
   );
 }
 
+function isSelectContent(target: EventTarget | null) {
+  return target instanceof Element && target.closest('[data-slot="select-content"]') !== null;
+}
+
 function MobileNavigation({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<NavigationGroup | null>(null);
@@ -280,7 +284,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
     }
 
     const closeOutside = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
+      if (!isSelectContent(event.target) && !containerRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setActiveGroup(null);
       }
@@ -293,7 +297,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
       }
     };
     const closeOnFocusOutside = (event: FocusEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
+      if (!isSelectContent(event.target) && !containerRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setActiveGroup(null);
       }
@@ -473,7 +477,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
                       >
                         {t("public.getStarted")}
                       </LocalizedLink>
-                      <LanguageSwitcher />
+                      <LanguageSwitcher onLocaleChange={closeMenu} />
                       <ThemeToggle />
                     </div>
                   </motion.div>

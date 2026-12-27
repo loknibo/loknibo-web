@@ -10,8 +10,8 @@ export function ProductDemo() {
   return (
     <div className="grid overflow-hidden rounded-[var(--radius-xl)] border border-border bg-card lg:grid-cols-[1.05fr_1.15fr]">
       <article className="flex flex-col border-b border-border p-5 sm:p-8 lg:border-r lg:border-b-0">
-        <p className="text-sm font-medium text-primary">{t("demo.jobLabel")}</p>
         <h3 className="mt-5 text-2xl leading-8 font-semibold tracking-tight sm:text-3xl">
+          <span className="sr-only">{t("demo.jobLabel")}: </span>
           {t("demo.jobTitle")}
         </h3>
         <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("demo.jobDescription")}</p>

@@ -7,12 +7,18 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
 export const themeStorageKey = "loknibo-theme";
+const themeChangeEvent = "loknibo-theme-change";
 
 type Theme = "light" | "dark";
 
 function setTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
   window.localStorage.setItem(themeStorageKey, theme);
+  window.dispatchEvent(new CustomEvent(themeChangeEvent, { detail: theme }));
+}
+
+function readTheme(): Theme {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
 export function ThemeToggle() {
@@ -21,12 +27,26 @@ export function ThemeToggle() {
   const { t } = useTranslation("common");
 
   useEffect(() => {
-    setThemeState(document.documentElement.classList.contains("dark") ? "dark" : "light");
+    const syncTheme = () => setThemeState(readTheme());
+    const syncStoredTheme = (event: StorageEvent) => {
+      if (event.key === themeStorageKey) {
+        syncTheme();
+      }
+    };
+
+    syncTheme();
+    window.addEventListener(themeChangeEvent, syncTheme);
+    window.addEventListener("storage", syncStoredTheme);
     setIsReady(true);
+
+    return () => {
+      window.removeEventListener(themeChangeEvent, syncTheme);
+      window.removeEventListener("storage", syncStoredTheme);
+    };
   }, []);
 
   const toggleTheme = () => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
+    const nextTheme = readTheme() === "dark" ? "light" : "dark";
     setTheme(nextTheme);
     setThemeState(nextTheme);
   };
