@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const loginUrlPattern = /\/auth\/login(?:\?|$)/;
 const darkClassPattern = /dark/;
+const themeButtonNamePattern = /Switch to .* theme/;
 
 test("shows the public marketplace entry points", async ({ page }) => {
   await page.goto("/");
@@ -44,6 +45,34 @@ test("supports desktop navigation menus and Escape dismissal", async ({ page }) 
   await expect(submenu).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+for (const [name, id] of [
+  ["Find Services", "services"],
+  ["For Service Providers", "providers"],
+  ["About", "about"],
+]) {
+  test(`aligns the ${name} submenu with its arrow-marked trigger`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
+
+    const trigger = page.getByRole("button", { name, exact: true });
+    await expect(trigger.locator("svg")).toHaveCount(1);
+    await trigger.click();
+
+    const submenu = page.locator(`#desktop-${id}-menu`);
+    await expect(submenu).toBeVisible();
+    await expect
+      .poll(async () => {
+        const triggerBox = await trigger.boundingBox();
+        const submenuBox = await submenu.boundingBox();
+
+        return triggerBox && submenuBox
+          ? Math.abs(triggerBox.x - submenuBox.x)
+          : Number.POSITIVE_INFINITY;
+      })
+      .toBeLessThanOrEqual(1);
+  });
+}
 
 test("supports desktop hover and keyboard menu entry", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -126,20 +155,24 @@ test("renders landing interactions without browser errors", async ({ page }) => 
   expect(pageErrors).toEqual([]);
 });
 
-test("keeps mobile language selection within the navigation", async ({ page }) => {
+test("uses a full-height mobile navigation without preference controls", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await page
-    .locator("#mobile-navigation-panel")
-    .getByRole("combobox", { name: "Switch language" })
-    .click();
-  await page.getByRole("option", { name: "বাংলা", exact: true }).click();
+  const panel = page.locator("#mobile-navigation-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("combobox", { name: "Switch language" })).toHaveCount(0);
+  await expect(panel.getByRole("button", { name: themeButtonNamePattern })).toHaveCount(0);
 
-  await expect(page).toHaveURL("/bn");
-  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-  await expect(page.getByRole("button", { name: "নেভিগেশন মেনু খুলুন" })).toBeVisible();
+  const panelBox = await panel.boundingBox();
+  expect(panelBox).not.toBeNull();
+  if (panelBox) {
+    expect(panelBox.x).toBeCloseTo(0, 3);
+    expect(panelBox.width).toBeCloseTo(390, 3);
+    expect(panelBox.y).toBeCloseTo(64, 3);
+    expect(panelBox.height).toBeCloseTo(780, 3);
+  }
 });
 
 test("reflows at 320px when a scrollbar gutter is reserved", async ({ page }) => {
@@ -171,24 +204,21 @@ test("switches to dark theme and keeps the preference", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
 
-test("keeps mobile and footer theme controls synchronized", async ({ page }) => {
+test("keeps the mobile footer theme control available outside navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await page
-    .locator("#mobile-navigation-panel")
-    .getByRole("button", { name: "Switch to dark theme" })
-    .click();
-  await page.keyboard.press("Escape");
-
-  await expect(page.locator("html")).toHaveClass(darkClassPattern);
   const footerToggle = page
     .getByRole("contentinfo")
-    .getByRole("button", { name: "Switch to light theme" });
+    .getByRole("button", { name: "Switch to dark theme" });
   await expect(footerToggle).toBeVisible();
   await footerToggle.click();
-  await expect(page.locator("html")).not.toHaveClass(darkClassPattern);
+
+  await expect(page.locator("html")).toHaveClass(darkClassPattern);
+  await page.reload();
+  await expect(
+    page.getByRole("contentinfo").getByRole("button", { name: "Switch to light theme" }),
+  ).toBeVisible();
 });
 
 test("keeps category discovery informational until filtering exists", async ({ page }) => {

@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
-import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { LocalizedLink, type LocalizedLinkPath } from "@/components/common/localized-link";
-import { ThemeToggle } from "@/components/common/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 
 import { LokniboBrand } from "./loknibo-brand";
@@ -124,7 +122,6 @@ function DesktopNavigation({ ready }: { ready: boolean }) {
   const navigationRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const reduceMotion = useReducedMotion();
-  const activeGroup = navigationGroups.find((group) => group.id === activeMenu);
 
   useEffect(() => {
     if (!activeMenu) {
@@ -181,54 +178,67 @@ function DesktopNavigation({ ready }: { ready: boolean }) {
                 {t("public.howItWorks")}
               </LocalizedLink>
             )}
-            <button
-              aria-controls={`desktop-${group.id}-menu`}
-              aria-expanded={activeMenu === group.id}
-              className="nav-link inline-flex text-foreground hover:bg-muted"
-              disabled={!ready}
-              onClick={() => setActiveMenu(group.id)}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowDown") {
-                  event.preventDefault();
-                  setActiveMenu(group.id);
-                  requestAnimationFrame(() => {
-                    document
-                      .getElementById(`desktop-${group.id}-menu`)
-                      ?.querySelector<HTMLAnchorElement>("a")
-                      ?.focus();
-                  });
-                }
-              }}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") {
-                  setActiveMenu(group.id);
-                }
-              }}
-              ref={(element) => {
-                triggerRefs.current[group.id] = element;
-              }}
-              type="button"
-            >
-              {t(`public.${group.labelKey}`)}
-            </button>
+            <span className="relative inline-flex">
+              <button
+                aria-controls={`desktop-${group.id}-menu`}
+                aria-expanded={activeMenu === group.id}
+                className="nav-link inline-flex gap-1.5 text-foreground hover:bg-muted"
+                disabled={!ready}
+                onClick={() => setActiveMenu(group.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setActiveMenu(group.id);
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById(`desktop-${group.id}-menu`)
+                        ?.querySelector<HTMLAnchorElement>("a")
+                        ?.focus();
+                    });
+                  }
+                }}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") {
+                    setActiveMenu(group.id);
+                  }
+                }}
+                ref={(element) => {
+                  triggerRefs.current[group.id] = element;
+                }}
+                type="button"
+              >
+                {t(`public.${group.labelKey}`)}
+                <HugeiconsIcon
+                  aria-hidden="true"
+                  className={`size-3.5 transition-transform ${activeMenu === group.id ? "rotate-180" : ""}`}
+                  icon={ArrowDown01Icon}
+                />
+              </button>
+              <AnimatePresence>
+                {activeMenu === group.id && (
+                  <motion.div
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    className="absolute top-full left-0 z-50 w-[22rem] origin-top-left rounded-lg border border-border bg-popover p-1.5 shadow-md"
+                    exit={{ opacity: 0, y: reduceMotion ? 0 : -4, scale: reduceMotion ? 1 : 0.98 }}
+                    id={`desktop-${group.id}-menu`}
+                    initial={{
+                      opacity: 0,
+                      y: reduceMotion ? 0 : -4,
+                      scale: reduceMotion ? 1 : 0.98,
+                    }}
+                    transition={{
+                      duration: reduceMotion ? 0.01 : 0.18,
+                      ease: [0.23, 1, 0.32, 1],
+                    }}
+                  >
+                    <DesktopSubmenu group={group} onNavigate={() => setActiveMenu(null)} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </span>
           </li>
         ))}
       </ul>
-      <AnimatePresence mode="wait">
-        {activeGroup && (
-          <motion.div
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="absolute top-full left-1/2 w-[22rem] -translate-x-1/2 origin-top rounded-lg border border-border bg-popover p-1.5 shadow-md"
-            exit={{ opacity: 0, y: reduceMotion ? 0 : -4, scale: reduceMotion ? 1 : 0.98 }}
-            id={`desktop-${activeGroup.id}-menu`}
-            initial={{ opacity: 0, y: reduceMotion ? 0 : -4, scale: reduceMotion ? 1 : 0.98 }}
-            key={activeGroup.id}
-            transition={{ duration: reduceMotion ? 0.01 : 0.18, ease: [0.23, 1, 0.32, 1] }}
-          >
-            <DesktopSubmenu group={activeGroup} onNavigate={() => setActiveMenu(null)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </nav>
   );
 }
@@ -263,10 +273,6 @@ function DesktopSubmenu({ group, onNavigate }: { group: NavigationGroup; onNavig
   );
 }
 
-function isSelectContent(target: EventTarget | null) {
-  return target instanceof Element && target.closest('[data-slot="select-content"]') !== null;
-}
-
 function MobileNavigation({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<NavigationGroup | null>(null);
@@ -284,7 +290,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
     }
 
     const closeOutside = (event: PointerEvent) => {
-      if (!isSelectContent(event.target) && !containerRef.current?.contains(event.target as Node)) {
+      if (!containerRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setActiveGroup(null);
       }
@@ -297,7 +303,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
       }
     };
     const closeOnFocusOutside = (event: FocusEvent) => {
-      if (!isSelectContent(event.target) && !containerRef.current?.contains(event.target as Node)) {
+      if (!containerRef.current?.contains(event.target as Node)) {
         setOpen(false);
         setActiveGroup(null);
       }
@@ -329,6 +335,19 @@ function MobileNavigation({ ready }: { ready: boolean }) {
       returnFocusId.current = null;
     }
   }, [activeGroup, open]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
 
   const closeMenu = () => {
     setOpen(false);
@@ -366,18 +385,18 @@ function MobileNavigation({ ready }: { ready: boolean }) {
         {open && (
           <motion.div
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="absolute top-[calc(100%+0.75rem)] right-0 z-50 w-[min(22rem,calc(100vw-2rem))] origin-top-right overflow-hidden rounded-lg border border-border bg-popover shadow-lg"
-            exit={{ opacity: 0, y: reduceMotion ? 0 : -5, scale: reduceMotion ? 1 : 0.98 }}
+            className="fixed inset-x-0 top-16 bottom-0 z-50 origin-top overflow-hidden border-t border-border bg-background"
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -5, scale: reduceMotion ? 1 : 0.995 }}
             id="mobile-navigation-panel"
-            initial={{ opacity: 0, y: reduceMotion ? 0 : -5, scale: reduceMotion ? 1 : 0.98 }}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : -5, scale: reduceMotion ? 1 : 0.995 }}
             transition={{ duration: reduceMotion ? 0.01 : 0.18, ease: [0.23, 1, 0.32, 1] }}
           >
-            <nav aria-label={t("primary")} className="min-h-80 p-2">
+            <nav aria-label={t("primary")} className="h-full overflow-y-auto p-3">
               <AnimatePresence custom={direction} initial={false} mode="popLayout">
                 {activeGroup ? (
                   <motion.div
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex min-h-76 flex-col"
+                    className="flex h-full flex-col"
                     exit={{ opacity: 0, x: reduceMotion ? 0 : -12 * direction }}
                     initial={{ opacity: 0, x: reduceMotion ? 0 : 12 * direction }}
                     key={activeGroup.id}
@@ -427,7 +446,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
                 ) : (
                   <motion.div
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex min-h-76 flex-col"
+                    className="flex h-full flex-col"
                     exit={{ opacity: 0, x: reduceMotion ? 0 : -12 * direction }}
                     initial={{ opacity: 0, x: reduceMotion ? 0 : 12 * direction }}
                     key="main"
@@ -477,8 +496,6 @@ function MobileNavigation({ ready }: { ready: boolean }) {
                       >
                         {t("public.getStarted")}
                       </LocalizedLink>
-                      <LanguageSwitcher onLocaleChange={closeMenu} />
-                      <ThemeToggle />
                     </div>
                   </motion.div>
                 )}
