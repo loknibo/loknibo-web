@@ -176,7 +176,7 @@ function AudiencesSection() {
         <div className="max-w-3xl">
           <SectionHeading>{t("audiences.title")}</SectionHeading>
         </div>
-        <div className="mt-12 grid overflow-hidden rounded-[var(--radius-xl)] border border-border lg:grid-cols-2">
+        <div className="mt-12 grid overflow-hidden rounded-xl border border-border lg:grid-cols-2">
           <div className="flex min-h-96 flex-col bg-card p-7 sm:p-10 lg:p-12">
             <div className="flex items-center gap-3 text-sm text-primary">
               <Home01IconBlock />
@@ -273,7 +273,7 @@ function ClosingSection() {
 
   return (
     <section className="site-container py-16 sm:py-24">
-      <div className="rounded-[var(--radius-xl)] bg-primary px-6 py-12 text-primary-foreground sm:px-10 sm:py-16 lg:px-16 lg:py-20">
+      <div className="rounded-xl bg-primary px-6 py-12 text-primary-foreground sm:px-10 sm:py-16 lg:px-16 lg:py-20">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
             <h2 className="max-w-3xl text-4xl leading-tight font-semibold tracking-[-0.045em] text-balance sm:text-5xl [&:lang(bn)]:tracking-normal">
