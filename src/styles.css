@@ -45,7 +45,7 @@
   --chart-3: oklch(0.8292 0.0971 181.4);
   --chart-4: oklch(0.738 0.083 83);
   --chart-5: var(--brand-text);
-  --sidebar: var(--brand-soft);
+  --sidebar: var(--brand-surface);
   --sidebar-foreground: var(--brand-text);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -116,7 +116,7 @@
   --chart-3: color-mix(in oklch, var(--brand-primary) 52%, var(--brand-text));
   --chart-4: oklch(0.8 0.08 83);
   --chart-5: var(--brand-text);
-  --sidebar: color-mix(in oklch, var(--brand-soft) 66%, var(--brand-background));
+  --sidebar: var(--brand-surface);
   --sidebar-foreground: var(--brand-text);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
