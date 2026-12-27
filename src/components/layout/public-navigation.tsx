@@ -218,7 +218,7 @@ function DesktopNavigation({ ready }: { ready: boolean }) {
                 {activeMenu === group.id && (
                   <motion.div
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    className="absolute top-full left-0 z-50 w-[22rem] origin-top-left rounded-lg border border-border bg-popover p-1.5 shadow-md"
+                    className="absolute top-full left-0 z-50 w-88 origin-top-left rounded-lg border border-border bg-popover p-1.5 shadow-md"
                     exit={{ opacity: 0, y: reduceMotion ? 0 : -4, scale: reduceMotion ? 1 : 0.98 }}
                     id={`desktop-${group.id}-menu`}
                     initial={{
@@ -385,7 +385,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
         {open && (
           <motion.div
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="fixed inset-x-0 top-16 bottom-0 z-50 origin-top overflow-hidden border-t border-border bg-background"
+            className="fixed inset-x-0 top-16 bottom-0 z-50 origin-top overflow-hidden border-t border-border/80 bg-background/90 backdrop-blur-xl supports-backdrop-filter:bg-background/80"
             exit={{ opacity: 0, y: reduceMotion ? 0 : -5, scale: reduceMotion ? 1 : 0.995 }}
             id="mobile-navigation-panel"
             initial={{ opacity: 0, y: reduceMotion ? 0 : -5, scale: reduceMotion ? 1 : 0.995 }}
@@ -517,18 +517,15 @@ function Hamburger({ open, reduceMotion }: { open: boolean; reduceMotion: boolea
   return (
     <span aria-hidden="true" className="relative block size-4">
       <motion.span
-        animate={{ y: open ? 7 : 3, rotate: open ? 45 : 0 }}
+        animate={{ y: open ? 7 : 4, rotate: open ? 45 : 0 }}
         className="absolute left-0 top-0 h-0.5 w-4 rounded-full bg-current"
+        data-mobile-menu-line=""
         transition={transition}
       />
       <motion.span
-        animate={{ opacity: open ? 0 : 1 }}
-        className="absolute left-0 top-[7px] h-0.5 w-4 rounded-full bg-current"
-        transition={transition}
-      />
-      <motion.span
-        animate={{ y: open ? 7 : 11, rotate: open ? -45 : 0 }}
+        animate={{ y: open ? 7 : 10, rotate: open ? -45 : 0 }}
         className="absolute left-0 top-0 h-0.5 w-4 rounded-full bg-current"
+        data-mobile-menu-line=""
         transition={transition}
       />
     </span>

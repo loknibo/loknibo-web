@@ -121,9 +121,12 @@ test("supports mobile navigation and nested menu transitions", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  const openMenu = page.getByRole("button", { name: "Open navigation menu" });
+  await expect(openMenu.locator("[data-mobile-menu-line]")).toHaveCount(2);
+  await openMenu.click();
   const closeMenu = page.getByRole("button", { name: "Close navigation menu" });
   await expect(closeMenu).toBeVisible();
+  await expect(closeMenu.locator("[data-mobile-menu-line]")).toHaveCount(2);
   await expect(page.getByRole("button", { name: "For Service Providers" })).toBeVisible();
 
   await page.getByRole("button", { name: "For Service Providers" }).click();
@@ -162,8 +165,12 @@ test("uses a full-height mobile navigation without preference controls", async (
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   const panel = page.locator("#mobile-navigation-panel");
   await expect(panel).toBeVisible();
+  await expect
+    .poll(() => panel.evaluate((element) => getComputedStyle(element).backdropFilter))
+    .not.toBe("none");
   await expect(panel.getByRole("combobox", { name: "Switch language" })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: themeButtonNamePattern })).toHaveCount(0);
+  await expect.poll(async () => (await panel.boundingBox())?.x).toBeCloseTo(0, 3);
 
   const panelBox = await panel.boundingBox();
   expect(panelBox).not.toBeNull();
