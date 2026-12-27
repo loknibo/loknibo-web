@@ -639,12 +639,12 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
                   autoFocus
                   disabled={pending !== null}
                   error={getValidationErrorMessage(errors.code?.message)}
-                  hint={t("auth:verify.codeHint")}
                   id="verify-code"
                   label={t("auth:verify.codeLabel")}
                   name={field.name}
                   onBlur={field.onBlur}
                   ref={otpRef}
+                  onComplete={verify}
                   onChange={(value) => {
                     field.onChange(value);
                     setError(null);
