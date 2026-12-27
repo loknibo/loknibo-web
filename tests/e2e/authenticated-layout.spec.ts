@@ -1,17 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const appUrlPattern = /\/app$/;
-const clientUrlPattern = /\/app\/client$/;
-const findWorkUrlPattern = /\/app\/find-work$/;
-const verifyEmailLoginPattern = /\/auth\/verify\?method=email&purpose=login$/;
+const appUrlPattern = /\/en\/app$/;
+const clientUrlPattern = /\/en\/app\/client$/;
+const findWorkUrlPattern = /\/en\/app\/find-work$/;
+const verifyEmailLoginPattern = /\/en\/auth\/verify\?method=email&purpose=login$/;
 async function signIn(page: Page) {
-  await page.goto("/auth/login?method=email");
+  await page.goto("/en/auth/login?method=email");
   await page.getByLabel("Email address").fill("demo@loknibo.test");
   await page.getByLabel("Password", { exact: true }).fill("Password1");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(verifyEmailLoginPattern);
   await page.getByLabel("Verification code").fill("123456");
-  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await expect(page).toHaveURL(appUrlPattern);
 }
 

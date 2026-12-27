@@ -145,8 +145,8 @@ Do not use real personal data. Keep records small, meaningful, and linked by sta
 | Email registration    | `existing@loknibo.test`                 | `EMAIL_EXISTS`                                       |
 | Email registration    | `network@loknibo.test`                  | `NETWORK_ERROR`                                      |
 | Verification          | `123456`                                | Verified result; otherwise `INVALID_OR_EXPIRED_CODE` |
-| Verified login        | `01812345678`, `new@loknibo.test`       | `/onboarding`; other verified logins go to `/app`    |
-| Verified registration | Any valid challenge                     | `/onboarding`                                        |
+| Verified login        | `01812345678`, `new@loknibo.test`       | `/en/onboarding`; other verified logins go to `/en/app`    |
+| Verified registration | Any valid challenge                     | `/en/onboarding`                                        |
 
 The password step never creates a session. Only `verifyCode` and a successful Google callback call
 the mock session completion helper. Production remains an unavailable adapter until a backend

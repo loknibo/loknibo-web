@@ -5,12 +5,19 @@ const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required$/;
 const banglaClassPattern = /দৈনন্দিন প্রয়োজন মেটাতে/;
 const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
 const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;
-const englishJobsUrlPattern = /\/jobs\?category=plumbing&page=2#filters$/;
+const englishJobsUrlPattern = /\/en\/jobs\?category=plumbing&page=2#filters$/;
 
 async function selectLanguage(page: Page, currentName: string, targetName: string) {
   await page.getByRole("combobox", { name: currentName }).click();
   await page.getByRole("option", { name: targetName, exact: true }).click();
 }
+
+test("redirects the locale-less root to English", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page).toHaveURL("/en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
 
 test("renders Bangla SSR language and metadata", async ({ page }) => {
   const response = await page.goto("/bn");
@@ -26,12 +33,12 @@ test("renders Bangla SSR language and metadata", async ({ page }) => {
   );
   await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     "href",
-    "https://loknibo.com/",
+    "https://loknibo.com/en",
   );
 });
 
 test("switches locale without reloading and preserves URL state", async ({ page }) => {
-  await page.goto("/jobs?category=plumbing&page=2#filters");
+  await page.goto("/en/jobs?category=plumbing&page=2#filters");
   await selectLanguage(page, "Switch language", "বাংলা");
 
   await expect(page).toHaveURL(banglaJobsUrlPattern);

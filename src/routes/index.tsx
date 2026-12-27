@@ -1,15 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import { HomePage } from "@/features/home/home-page";
-import { createPageHead } from "@/i18n/seo";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: HomePage,
-  head: ({ match }) =>
-    createPageHead({
-      i18n: match.context.i18n,
-      locale: match.context.locale,
-      page: "home",
-      pathname: match.pathname,
-    }),
+  beforeLoad: () => {
+    throw redirect({ href: "/en" });
+  },
 });

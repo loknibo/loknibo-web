@@ -217,7 +217,7 @@ and returning users should not have to reveal or reselect their last successful 
 - Registration defaults to full name, an 11-digit Bangladesh mobile number with `+880`, and password.
   Email and Google remain in a collapsed "Other sign-up options" disclosure.
 - Phone and email login and registration use a password step followed by a 6-digit OTP on
-  `/auth/verify`. No session exists until OTP verification succeeds.
+  `/en/auth/verify`. No session exists until OTP verification succeeds.
 - Google uses the existing provider callback and does not use the password or OTP steps.
 - After successful OTP or Google completion, the browser stores only
   `loknibo:last-auth-method` with `phone`, `email`, or `google`. It is not written after a click,
@@ -238,5 +238,5 @@ and the final backend challenge binding.
 ### AUTH-ROUTE-001: Auth route prefix
 
 - **Status:** Approved.
-- **Decision:** Keep `/auth/login`, `/auth/register`, `/bn/auth/login`, and `/bn/auth/register`.
+- **Decision:** Keep `/en/auth/login`, `/en/auth/register`, `/bn/auth/login`, and `/bn/auth/register`.
 - **Source:** Explicit user response on 2026-12-22.

@@ -26,9 +26,9 @@
 
 ### Route and layout
 
-- [x] M1-ROUTE-001 — Create `/auth/*` and `/bn/auth/*` shared route layouts.
+- [x] M1-ROUTE-001 — Create one `/$locale/auth/*` shared route layout for English and Bangla.
 - [x] M1-ROUTE-002 — Remove footer from auth layouts.
-- [x] M1-ROUTE-003 — Update protected-route redirects to `/auth/login`.
+- [x] M1-ROUTE-003 — Update protected-route redirects to `/en/auth/login`.
 - [x] M1-ROUTE-004 — Update auth links, metadata, sitemap, and locale routes.
 - [ ] M1-ROUTE-005 — Add mode-aware post-login destination and return-to handling.
 

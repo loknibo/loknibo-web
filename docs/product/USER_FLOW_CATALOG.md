@@ -5,12 +5,12 @@
 - **Milestone:** M1
 - **User:** Logged-out visitor.
 - **Preconditions:** Registration fields and backend-independent mock service behavior are available.
-- **Entry:** `/auth/register` or `/bn/auth/register`.
+- **Entry:** `/en/auth/register` or `/bn/auth/register`.
 - **Main path:**
   1. Enter full name, local mobile number, and password, or choose email from the other-options
      disclosure.
   2. Submit valid credentials and see a pending state.
-  3. Continue to `/auth/verify` with a typed method/purpose search and history-only identifier.
+  3. Continue to `/en/auth/verify` with a typed method/purpose search and history-only identifier.
   4. Enter the one-time code, resend when needed, and verify.
   5. Enter onboarding.
 - **Alternatives:** Google registration, back to login, refresh the same tab, resend, change method,
@@ -25,7 +25,7 @@
 
 - **Milestone:** M1
 - **User:** Registered user.
-- **Entry:** `/auth/login` and localized mirror.
+- **Entry:** `/en/auth/login` and localized mirror.
 - **Main path:** See the last successful method (phone by default), enter phone or email plus
   password, submit, enter the OTP, and continue to the mode-aware workspace or onboarding.
 - **Alternatives:** Google login, choose another collapsed method, incomplete onboarding resume, and
@@ -54,7 +54,7 @@
 
 - **Milestone:** M1
 - **User:** Registered email/password user.
-- **Entry:** `/auth/forgot-password` and localized mirror.
+- **Entry:** `/en/auth/forgot-password` and localized mirror.
 - **Main path:**
   1. Enter the account email.
   2. Submit the reset request.
@@ -72,7 +72,7 @@
 
 - **Milestone:** M1
 - **User:** New authenticated user.
-- **Entry:** `/onboarding`.
+- **Entry:** `/en/onboarding`.
 - **Main path:**
   1. Select initial seeker or provider mode.
   2. Choose manual or current location.
@@ -103,7 +103,7 @@
 
 - **Milestone:** M2
 - **User:** Authenticated provider.
-- **Entry:** `/jobs`.
+- **Entry:** `/en/jobs`.
 - **Main path:** Open feed, search, filter, sort, paginate, open detail, then return with retained
   query state.
 - **Alternatives:** Direct detail URL, language change, refresh, no filters, no results.
@@ -151,7 +151,7 @@
 
 - **Milestone:** M4
 - **User:** Seeker or provider.
-- **Entry:** `/profile`.
+- **Entry:** `/en/profile`.
 - **Main path:** Edit approved fields, preview permitted public data, save, see success and updated
   completeness.
 - **Alternatives:** Cancel, discard, switch mode, switch language, upload different photo.
@@ -194,7 +194,7 @@
 
 - **Milestone:** M5
 - **User:** Authenticated user.
-- **Entry:** `/settings`.
+- **Entry:** `/en/settings`.
 - **Main path:** Change approved preferences, save, verify language, theme, and notification behavior.
 - **Alternatives:** Cancel, reset a preference, browser refresh, direct route.
 - **Failures:** Validation, conflict, unavailable service, server error.

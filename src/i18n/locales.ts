@@ -11,7 +11,7 @@ export const localeConfig = {
     nativeName: "English",
     documentLanguage: "en",
     direction: "ltr",
-    prefix: "",
+    prefix: "/en",
     isDefault: true,
   },
   bn: {

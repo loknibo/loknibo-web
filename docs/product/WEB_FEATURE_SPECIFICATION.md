@@ -14,8 +14,8 @@ Established repository instructions remain authoritative where this brief confli
 - Frontend-only implementation; no backend infrastructure, database access, or invented endpoints.
 - Mock services must expose API-shaped asynchronous behavior before real contracts are available.
 - TanStack Router, TanStack Query, React, Tailwind CSS 4, shadcn/ui, Base UI, and TypeScript.
-- English uses unprefixed routes. Bangla uses `/bn`.
-- Confirmed auth routes are `/auth/login`, `/auth/register`, `/bn/auth/login`, and
+- English uses `/en`; Bangla uses `/bn`. Routes are implemented once beneath `src/routes/$locale`.
+- Confirmed auth routes are `/en/auth/login`, `/en/auth/register`, `/bn/auth/login`, and
   `/bn/auth/register`.
 - One account may support seeker and provider capabilities.
 - All user-facing content must support English and Bangla.
@@ -40,24 +40,23 @@ not an approved replacement.
 
 ## Route inventory
 
-| Route            | Locale  | Access                    | Purpose                                 |
-| ---------------- | ------- | ------------------------- | --------------------------------------- |
-| `/`              | English | Public                    | Marketplace entry                       |
-| `/bn`            | Bangla  | Public                    | Marketplace entry                       |
-| `/workers`       | Both    | Public                    | Worker discovery presentation           |
-| `/jobs`          | Both    | Authenticated marketplace | Job discovery                           |
-| `/jobs/$jobId`   | Both    | Authenticated marketplace | Job details                             |
-| `/auth/login`    | Both    | Public                    | Login                                   |
-| `/auth/register` | Both    | Public                    | Adaptive phone or email registration    |
-| `/onboarding`    | Both    | Authenticated             | Initial mode, location, and phone setup |
-| `/app`           | Both    | Authenticated             | Mode-aware application home             |
-| `/app/seeker`    | Both    | Authenticated             | Seeker workspace                        |
-| `/app/provider`  | Both    | Authenticated             | Provider workspace                      |
-| `/profile`       | Both    | Authenticated             | Profile management                      |
-| `/account`       | Both    | Authenticated             | Account management                      |
-| `/settings`      | Both    | Authenticated             | Preferences                             |
-| `/legal/privacy` | Both    | Public                    | Privacy policy                          |
-| `/legal/terms`   | Both    | Public                    | Terms                                   |
+| Route                    | Locale | Access                    | Purpose                                 |
+| ------------------------ | ------ | ------------------------- | --------------------------------------- |
+| `/$locale`               | Both   | Public                    | Marketplace entry                       |
+| `/$locale/workers`       | Both   | Public                    | Worker discovery presentation           |
+| `/$locale/jobs`          | Both   | Authenticated marketplace | Job discovery                           |
+| `/$locale/jobs/$jobId`   | Both   | Authenticated marketplace | Job details                             |
+| `/$locale/auth/login`    | Both   | Public                    | Login                                   |
+| `/$locale/auth/register` | Both   | Public                    | Adaptive phone or email registration    |
+| `/$locale/onboarding`    | Both   | Authenticated             | Initial mode, location, and phone setup |
+| `/$locale/app`           | Both   | Authenticated             | Mode-aware application home             |
+| `/$locale/app/seeker`    | Both   | Authenticated             | Seeker workspace                        |
+| `/$locale/app/provider`  | Both   | Authenticated             | Provider workspace                      |
+| `/$locale/profile`       | Both   | Authenticated             | Profile management                      |
+| `/$locale/account`       | Both   | Authenticated             | Account management                      |
+| `/$locale/settings`      | Both   | Authenticated             | Preferences                             |
+| `/$locale/legal/privacy` | Both   | Public                    | Privacy policy                          |
+| `/$locale/legal/terms`   | Both   | Public                    | Terms                                   |
 
 Additional routes for jobs, proposals, profiles, messaging, reviews, notifications, and reports must
 be added only after the milestone or product decision defining them is confirmed.
@@ -83,7 +82,7 @@ be added only after the milestone or product decision defining them is confirmed
   disclosure contains Google and email; choosing email replaces the identifier with email while
   preserving name and password.
 - **Verification:** Phone and email registration submit credentials, enter a 6-digit OTP on
-  `/auth/verify`, and complete only after verification. Google continues through its provider callback
+  `/en/auth/verify`, and complete only after verification. Google continues through its provider callback
   without an OTP.
 - **Failure cases:** invalid or existing phone/email, required fields, password policy, network or
   server error, expired verification, resend limits, and invalid recovery state.

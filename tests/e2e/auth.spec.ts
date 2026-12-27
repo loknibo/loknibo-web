@@ -2,27 +2,26 @@ import { expect, type Page, test } from "@playwright/test";
 
 const preferenceKey = "loknibo:last-auth-method";
 const sessionKey = "loknibo:mock-auth-session";
-const appUrlPattern = /\/app$/;
-const onboardingUrlPattern = /\/onboarding$/;
-const verifyPhonePattern = /\/auth\/verify\?method=phone&purpose=(login|register)$/;
-const verifyEmailLoginPattern = /\/auth\/verify\?method=email&purpose=login$/;
-const verifyPhoneRegisterPattern = /\/auth\/verify\?method=phone&purpose=register$/;
-const verifyEmailRegisterPattern = /\/auth\/verify\?method=email&purpose=register$/;
-const phoneLoginReasonPattern = /\/auth\/login\?method=phone&reason=authentication-required$/;
+const appUrlPattern = /\/en\/app$/;
+const onboardingUrlPattern = /\/en\/onboarding$/;
+const verifyPhonePattern = /\/en\/auth\/verify\?method=phone&purpose=(login|register)$/;
+const verifyEmailLoginPattern = /\/en\/auth\/verify\?method=email&purpose=login$/;
+const verifyPhoneRegisterPattern = /\/en\/auth\/verify\?method=phone&purpose=register$/;
+const verifyEmailRegisterPattern = /\/en\/auth\/verify\?method=email&purpose=register$/;
+const phoneLoginReasonPattern = /\/en\/auth\/login\?method=phone&reason=authentication-required$/;
 const banglaVerifyPhonePattern = /\/bn\/auth\/verify\?method=phone&purpose=login$/;
-const emailLoginPattern = /\/auth\/login\?method=email$/;
+const emailLoginPattern = /\/en\/auth\/login\?method=email$/;
 const otherOptionsPattern = /Other sign-(in|up) options/;
-const registerVerificationPattern = /Verify (email|mobile number)/;
 const piiUrlPattern = /nadia|loknibo\.test/;
 const invalidPhonePattern =
   /(?:Enter 11 digits starting with 013, 014, 015, 016, 017, 018, or 019\.|Enter a valid Bangladeshi phone number\.)/;
 const authPaths = [
-  "/auth/login",
-  "/auth/register",
-  "/auth/verify?method=phone&purpose=login",
-  "/auth/forgot-password",
-  "/auth/reset-password?token=loknibo-mock-reset",
-  "/auth/google/callback?scenario=cancelled",
+  "/en/auth/login",
+  "/en/auth/register",
+  "/en/auth/verify?method=phone&purpose=login",
+  "/en/auth/forgot-password",
+  "/en/auth/reset-password?token=loknibo-mock-reset",
+  "/en/auth/google/callback?scenario=cancelled",
 ];
 
 async function openOtherOptions(page: Page) {
@@ -41,17 +40,12 @@ async function submitPhoneLogin(page: Page, phone = "01712345678") {
   await expect(page).toHaveURL(verifyPhonePattern);
 }
 
-async function verifyCode(page: Page, purpose: "login" | "register" = "login") {
+async function verifyCode(page: Page) {
   await page.getByLabel("Verification code").fill("123456");
-  await page
-    .getByRole("button", {
-      name: purpose === "login" ? "Verify and sign in" : registerVerificationPattern,
-    })
-    .click();
 }
 
 test("renders the focused auth layout and defaults login to phone", async ({ page }) => {
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
 
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toHaveCount(0);
@@ -94,13 +88,12 @@ test("renders the focused auth layout and defaults login to phone", async ({ pag
 });
 
 test("requires OTP for phone login and writes preference only after success", async ({ page }) => {
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await submitPhoneLogin(page);
 
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
   await expect(page.locator('[data-slot="input-otp-slot"]').first()).toHaveCSS("height", "36px");
   await page.getByLabel("Verification code").fill("000000");
-  await page.getByRole("button", { name: "Verify and sign in" }).click();
   await expect(page.getByText("This verification code is invalid or expired.")).toBeVisible();
   await expect(page.getByLabel("Verification code")).toBeFocused();
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
@@ -121,7 +114,7 @@ test("requires OTP for phone login and writes preference only after success", as
 });
 
 test("uses the successful email method on the next login", async ({ page }) => {
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await openOtherOptions(page);
   await page.getByRole("button", { name: "Sign in with email" }).click();
   await expect(page.getByLabel("Email address")).toBeVisible();
@@ -136,14 +129,14 @@ test("uses the successful email method on the next login", async ({ page }) => {
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("email");
 
   await page.evaluate(() => localStorage.removeItem("loknibo:mock-auth-session"));
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByLabel("Mobile number")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Forgot password?" })).toBeVisible();
 });
 
 test("writes Google preference only after callback success", async ({ page }) => {
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await openOtherOptions(page);
   await page.getByRole("button", { name: "Continue with Google" }).click();
 
@@ -151,7 +144,7 @@ test("writes Google preference only after callback success", async ({ page }) =>
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("google");
 
   await page.evaluate(() => localStorage.removeItem("loknibo:mock-auth-session"));
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
   await expect(page.getByLabel("Mobile number")).toHaveCount(0);
   await expect(page.getByLabel("Password", { exact: true })).toHaveCount(0);
@@ -163,7 +156,7 @@ for (const scenario of ["cancelled", "failure"] as const) {
       key: preferenceKey,
       value: "email",
     });
-    await page.goto(`/auth/google/callback?scenario=${scenario}`);
+    await page.goto(`/en/auth/google/callback?scenario=${scenario}`);
 
     await expect(
       page.getByRole("heading", {
@@ -182,7 +175,7 @@ test("removes an invalid preference and falls back to phone", async ({ page }) =
     key: preferenceKey,
     value: "invalid",
   });
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
 
   await expect(page.getByLabel("Mobile number")).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBeNull();
@@ -193,7 +186,7 @@ test("honors explicit method and preserves auth redirect reason", async ({ page 
     key: preferenceKey,
     value: "phone",
   });
-  await page.goto("/auth/login?method=email&reason=authentication-required");
+  await page.goto("/en/auth/login?method=email&reason=authentication-required");
 
   await expect(page.getByLabel("Email address")).toBeVisible();
   await openOtherOptions(page);
@@ -202,7 +195,7 @@ test("honors explicit method and preserves auth redirect reason", async ({ page 
 });
 
 test("registers by phone by default and then verifies", async ({ page }) => {
-  await page.goto("/auth/register");
+  await page.goto("/en/auth/register");
 
   await expect(page.getByLabel("Full name")).toBeVisible();
   await expect(page.getByLabel("Mobile number")).toBeVisible();
@@ -225,7 +218,7 @@ test("registers by phone by default and then verifies", async ({ page }) => {
   );
   await expect(page.getByRole("heading", { name: "Verify your mobile number" })).toBeVisible();
   await expect(page.locator("strong", { hasText: "+8801312345678" })).toBeVisible();
-  await verifyCode(page, "register");
+  await verifyCode(page);
   await expect(page).toHaveURL(onboardingUrlPattern);
   expect(await page.evaluate((key) => localStorage.getItem(key), preferenceKey)).toBe("phone");
 });
@@ -233,20 +226,20 @@ test("registers by phone by default and then verifies", async ({ page }) => {
 test("keeps registration identifiers and method focus across method and language choices", async ({
   page,
 }) => {
-  await page.goto("/auth/register");
+  await page.goto("/en/auth/register");
   await page.getByLabel("Mobile number").fill("01312345678");
   await page.getByLabel("Full name").fill("Nadia Rahman");
   await page.getByLabel("Create a password", { exact: true }).fill("Password1");
   await openOtherOptions(page);
   await page.getByRole("button", { name: "Sign up with email" }).click();
 
-  await expect(page).toHaveURL("/auth/register?method=email");
+  await expect(page).toHaveURL("/en/auth/register?method=email");
   await expect(page.getByLabel("Email address")).toBeFocused();
   await page.getByLabel("Email address").fill("nadia@loknibo.test");
   await openOtherOptions(page);
   await page.getByRole("button", { name: "Sign up with mobile number" }).click();
 
-  await expect(page).toHaveURL("/auth/register?method=phone");
+  await expect(page).toHaveURL("/en/auth/register?method=phone");
   await expect(page.getByLabel("Mobile number")).toBeFocused();
   await expect(page.getByLabel("Mobile number")).toHaveValue("01312345678");
   await expect(page.getByLabel("Full name")).toHaveValue("Nadia Rahman");
@@ -279,7 +272,7 @@ test("keeps registration identifiers and method focus across method and language
 });
 
 test("registers by email and Google through other options", async ({ page }) => {
-  await page.goto("/auth/register");
+  await page.goto("/en/auth/register");
   await page.getByLabel("Full name").fill("Nadia Rahman");
   await page.getByLabel("Create a password", { exact: true }).fill("Password1");
   await openOtherOptions(page);
@@ -290,10 +283,10 @@ test("registers by email and Google through other options", async ({ page }) => 
   await page.getByLabel("Email address").fill("nadia@loknibo.test");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await expect(page).toHaveURL(verifyEmailRegisterPattern);
-  await verifyCode(page, "register");
+  await verifyCode(page);
   await expect(page).toHaveURL(onboardingUrlPattern);
 
-  await page.goto("/auth/register");
+  await page.goto("/en/auth/register");
   await openOtherOptions(page);
   await page.getByRole("button", { name: "Sign up with Google" }).click();
   await expect(page).toHaveURL(appUrlPattern);
@@ -301,7 +294,7 @@ test("registers by email and Google through other options", async ({ page }) => 
 });
 
 test("reports phone and email registration collisions", async ({ page }) => {
-  await page.goto("/auth/register");
+  await page.goto("/en/auth/register");
   await page.getByLabel("Full name").fill("Nadia Rahman");
   await page.getByLabel("Mobile number").fill("01712345678");
   await page.getByLabel("Create a password", { exact: true }).fill("Password1");
@@ -316,7 +309,7 @@ test("reports phone and email registration collisions", async ({ page }) => {
 });
 
 test("keeps verification state through reload and replaces localized history", async ({ page }) => {
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await submitPhoneLogin(page);
 
   await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
@@ -333,10 +326,9 @@ test("keeps verification state through reload and replaces localized history", a
   await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "আপনার মোবাইল নম্বর যাচাই করুন" })).toBeVisible();
   await page.getByLabel("যাচাই কোড").fill("123456");
-  await page.getByRole("button", { name: "যাচাই করে সাইন ইন করুন" }).click();
-  await expect(page).toHaveURL(appUrlPattern);
+  await expect(page).toHaveURL("/bn/app");
   await page.goBack();
-  await expect(page).toHaveURL("/auth/login");
+  await expect(page).toHaveURL("/en/auth/login");
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();
 });
 
@@ -344,21 +336,21 @@ test("shows recovery for direct, new-tab, and legacy verification access", async
   context,
   page,
 }) => {
-  await page.goto("/auth/verify?method=email&purpose=login");
+  await page.goto("/en/auth/verify?method=email&purpose=login");
   await expect(page.getByRole("heading", { name: "Start again to get a code" })).toBeVisible();
   const recoveryLink = page.getByRole("link", { name: "Back to sign in" });
-  await expect(recoveryLink).toHaveAttribute("href", "/auth/login?method=email");
+  await expect(recoveryLink).toHaveAttribute("href", "/en/auth/login?method=email");
   await expect(recoveryLink).toHaveCSS("height", "36px");
 
-  await page.goto("/auth/verify-email?email=nadia%40loknibo.test");
+  await page.goto("/en/auth/verify-email?email=nadia%40loknibo.test");
   await expect(page).toHaveURL(verifyEmailRegisterPattern);
   await expect(page).not.toHaveURL(piiUrlPattern);
   await expect(page.getByRole("link", { name: "Create an account" })).toHaveAttribute(
     "href",
-    "/auth/register?method=email",
+    "/en/auth/register?method=email",
   );
 
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await submitPhoneLogin(page);
   const verificationUrl = page.url();
   const newTab = await context.newPage();
@@ -368,7 +360,7 @@ test("shows recovery for direct, new-tab, and legacy verification access", async
 });
 
 test("resends codes and changes method without putting PII in the URL", async ({ page }) => {
-  await page.goto("/auth/login?method=email");
+  await page.goto("/en/auth/login?method=email");
   await page.getByLabel("Email address").fill("demo@loknibo.test");
   await page.getByLabel("Password", { exact: true }).fill("Password1");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -398,7 +390,7 @@ for (const phone of [
   "০১৭১২৩৪৫৬৭৮",
 ]) {
   test(`normalizes ${phone} before verification`, async ({ page }) => {
-    await page.goto("/auth/login");
+    await page.goto("/en/auth/login");
     await submitPhoneLogin(page, phone);
     await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
   });
@@ -408,12 +400,12 @@ test("does not reset an in-progress login form when another tab changes preferen
   context,
   page,
 }) => {
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await page.getByLabel("Mobile number").fill("1712345678");
   await page.getByLabel("Password", { exact: true }).fill("Password1");
 
   const otherTab = await context.newPage();
-  await otherTab.goto("/auth/register");
+  await otherTab.goto("/en/auth/register");
   await otherTab.evaluate((key) => localStorage.setItem(key, "email"), preferenceKey);
 
   await expect(page.getByLabel("Mobile number")).toHaveValue("1712345678");
@@ -428,7 +420,7 @@ test("does not reset an in-progress login form when another tab changes preferen
 test("completes and localizes password reset without changing the email recovery flow", async ({
   page,
 }) => {
-  await page.goto("/auth/forgot-password");
+  await page.goto("/en/auth/forgot-password");
   await page.getByLabel("Email address").fill("nadia@loknibo.test");
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
@@ -482,7 +474,7 @@ for (const path of authPaths) {
 
 test("keeps the real verification form usable at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/auth/login");
+  await page.goto("/en/auth/login");
   await submitPhoneLogin(page);
 
   await expect(page.getByLabel("Verification code")).toBeVisible();
@@ -496,7 +488,7 @@ test("keeps the real verification form usable at 320px", async ({ page }) => {
 });
 
 test("keeps the login keyboard order and focus management predictable", async ({ page }) => {
-  await page.goto("/auth/login?method=email");
+  await page.goto("/en/auth/login?method=email");
   const email = page.getByLabel("Email address");
   const password = page.getByLabel("Password", { exact: true });
   const disclosure = page.getByRole("button", { name: "Other sign-in options" });

@@ -10,7 +10,7 @@ type AuthFormDraftContextValue = {
 };
 
 const AuthFormDraftContext = createContext<AuthFormDraftContextValue | null>(null);
-const registerRoutePattern = /^(?:\/bn)?\/auth\/register\/?$/;
+const registerRoutePattern = /^\/(?:en|bn)\/auth\/register\/?$/;
 
 export function AuthFormDraftProvider({ children }: { children: React.ReactNode }) {
   const registerDraft = useRef<RegisterFormValues | null>(null);

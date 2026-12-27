@@ -28,12 +28,8 @@ export function getLocalizedPath(path: string, locale: Locale) {
   const search = searchIndex >= 0 ? pathAndSearch.slice(searchIndex) : "";
   const pathname = searchIndex >= 0 ? pathAndSearch.slice(0, searchIndex) : pathAndSearch;
   const unprefixedPath = stripLocalePrefix(pathname);
-  const localizedPath =
-    locale === "en"
-      ? unprefixedPath
-      : unprefixedPath === "/"
-        ? getLocalePrefix(locale)
-        : `${getLocalePrefix(locale)}${unprefixedPath}`;
+  const localePrefix = getLocalePrefix(locale);
+  const localizedPath = unprefixedPath === "/" ? localePrefix : `${localePrefix}${unprefixedPath}`;
 
   return `${localizedPath}${search}${hash}`;
 }

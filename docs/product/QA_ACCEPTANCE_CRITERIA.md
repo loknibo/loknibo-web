@@ -42,7 +42,7 @@ returns to the auth screen without a session.
 
 ### QA-M1-AUTH-006
 
-Given `/auth/login` or `/bn/auth/login`, when rendered, then the page has the shared auth layout,
+Given `/en/auth/login` or `/bn/auth/login`, when rendered, then the page has the shared auth layout,
 contains no `contentinfo`, has the correct document language, and remains usable on mobile.
 
 ### QA-M1-AUTH-007

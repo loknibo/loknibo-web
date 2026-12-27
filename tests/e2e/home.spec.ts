@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-const loginUrlPattern = /\/auth\/login(?:\?|$)/;
+const loginUrlPattern = /\/en\/auth\/login(?:\?|$)/;
 const darkClassPattern = /dark/;
 const themeButtonNamePattern = /Switch to .* theme/;
 
 test("shows the public marketplace entry points", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en");
 
   await expect(
     page.getByRole("heading", { name: "Find trusted help for the things that matter." }),
@@ -21,7 +21,7 @@ test("shows the public marketplace entry points", async ({ page }) => {
 
 test("renders the public page without narrow mobile overflow", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
+  await page.goto("/en");
 
   const hasOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -33,7 +33,7 @@ test("renders the public page without narrow mobile overflow", async ({ page }) 
 
 test("supports desktop navigation menus and Escape dismissal", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+  await page.goto("/en");
 
   const trigger = page.getByRole("button", { name: "Find Services" });
   await trigger.click();
@@ -53,7 +53,7 @@ for (const [name, id] of [
 ]) {
   test(`aligns the ${name} submenu with its arrow-marked trigger`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/");
+    await page.goto("/en");
 
     const trigger = page.getByRole("button", { name, exact: true });
     await expect(trigger.locator("svg")).toHaveCount(1);
@@ -76,7 +76,7 @@ for (const [name, id] of [
 
 test("supports desktop hover and keyboard menu entry", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+  await page.goto("/en");
 
   const trigger = page.getByRole("button", { name: "Find Services" });
   await expect(trigger).toBeEnabled();
@@ -104,7 +104,7 @@ test("supports desktop hover and keyboard menu entry", async ({ page }) => {
 
 test("closes desktop navigation when clicking outside", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/en");
 
   await page.getByRole("button", { name: "About", exact: true }).click();
   await expect(
@@ -119,7 +119,7 @@ test("closes desktop navigation when clicking outside", async ({ page }) => {
 
 test("supports mobile navigation and nested menu transitions", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/en");
 
   const openMenu = page.getByRole("button", { name: "Open navigation menu" });
   await expect(openMenu.locator("[data-mobile-menu-line]")).toHaveCount(2);
@@ -147,11 +147,11 @@ test("supports mobile navigation and nested menu transitions", async ({ page }) 
 test("renders landing interactions without browser errors", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto("/");
+  await page.goto("/en");
 
   await page.getByRole("link", { name: "Find a service", exact: true }).first().click();
-  await expect(page).toHaveURL("/workers");
-  await page.goto("/");
+  await expect(page).toHaveURL("/en/workers");
+  await page.goto("/en");
   await page.getByRole("button", { name: "Find Services" }).click();
   await page.keyboard.press("Escape");
 
@@ -160,7 +160,7 @@ test("renders landing interactions without browser errors", async ({ page }) => 
 
 test("uses a full-height mobile navigation without preference controls", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/en");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   const panel = page.locator("#mobile-navigation-panel");
@@ -184,7 +184,7 @@ test("uses a full-height mobile navigation without preference controls", async (
 
 test("reflows at 320px when a scrollbar gutter is reserved", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
+  await page.goto("/en");
   await page.addStyleTag({
     content: "html { overflow-y: scroll; scrollbar-gutter: stable; }",
   });
@@ -200,7 +200,7 @@ test("reflows at 320px when a scrollbar gutter is reserved", async ({ page }) =>
 });
 
 test("switches to dark theme and keeps the preference", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en");
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
 
   await expect(page.locator("html")).toHaveClass(darkClassPattern);
@@ -213,7 +213,7 @@ test("switches to dark theme and keeps the preference", async ({ page }) => {
 
 test("keeps the mobile footer theme control available outside navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/en");
 
   const footerToggle = page
     .getByRole("contentinfo")
@@ -229,7 +229,7 @@ test("keeps the mobile footer theme control available outside navigation", async
 });
 
 test("keeps category discovery informational until filtering exists", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en");
 
   const categories = page.locator("#services");
   await expect(categories.getByRole("listitem")).toHaveCount(4);
@@ -239,7 +239,7 @@ test("keeps category discovery informational until filtering exists", async ({ p
 
 test("scrolls provider navigation directly to the provider audience", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
+  await page.goto("/en");
   await page.getByRole("contentinfo").getByRole("link", { name: "Provider benefits" }).click();
 
   const providerCard = page.locator("#for-providers");
@@ -249,7 +249,7 @@ test("scrolls provider navigation directly to the provider audience", async ({ p
 });
 
 test("uses readable contrast in the closing and provider actions", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en");
 
   const contrastRatios = await page.evaluate(() => {
     const getContrast = (selector: string) => {
@@ -311,7 +311,7 @@ test("uses readable contrast in the closing and provider actions", async ({ page
 for (const width of [320, 360, 375, 390, 430, 768, 1024, 1280, 1440]) {
   test(`keeps the ${width}px English landing page within the viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/en");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
     const hasOverflow = await page.evaluate(
@@ -338,7 +338,7 @@ for (const width of [320, 360, 390, 430, 768]) {
 test("honors reduced motion while keeping menus functional", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/en");
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await expect(page.locator("#mobile-navigation-panel")).toBeVisible();
@@ -347,7 +347,7 @@ test("honors reduced motion while keeping menus functional", async ({ page }) =>
 });
 
 test("protects authenticated routes before authentication is connected", async ({ page }) => {
-  await page.goto("/app");
+  await page.goto("/en/app");
 
   await expect(page).toHaveURL(loginUrlPattern);
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();

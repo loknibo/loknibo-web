@@ -10,635 +10,351 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as BnRouteImport } from './routes/bn'
-import { Route as JobsRouteImport } from './routes/jobs'
-import { Route as WorkersRouteImport } from './routes/workers'
-import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
-import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-password'
-import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as AuthRegisterRouteImport } from './routes/auth/register'
-import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
-import { Route as AuthVerifyRouteImport } from './routes/auth/verify'
-import { Route as AuthVerifyEmailRouteImport } from './routes/auth/verify-email'
-import { Route as BnIndexRouteImport } from './routes/bn/index'
-import { Route as BnAuthenticatedRouteImport } from './routes/bn/_authenticated'
-import { Route as BnAuthRouteImport } from './routes/bn/auth'
-import { Route as BnJobsRouteImport } from './routes/bn/jobs'
-import { Route as BnWorkersRouteImport } from './routes/bn/workers'
-import { Route as JobsIndexRouteImport } from './routes/jobs/index'
-import { Route as JobsJobIdRouteImport } from './routes/jobs/$jobId'
-import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
-import { Route as LegalTermsRouteImport } from './routes/legal/terms'
-import { Route as OnboardingIndexRouteImport } from './routes/onboarding/index'
-import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
-import { Route as AuthenticatedAppClientRouteImport } from './routes/_authenticated/app/client'
-import { Route as AuthenticatedAppFindWorkRouteImport } from './routes/_authenticated/app/find-work'
-import { Route as AuthenticatedAppProviderRouteImport } from './routes/_authenticated/app/provider'
-import { Route as AuthenticatedAppSeekerRouteImport } from './routes/_authenticated/app/seeker'
-import { Route as AuthGoogleCallbackRouteImport } from './routes/auth/google/callback'
-import { Route as BnAuthenticatedAccountRouteImport } from './routes/bn/_authenticated/account'
-import { Route as BnAuthenticatedProfileRouteImport } from './routes/bn/_authenticated/profile'
-import { Route as BnAuthenticatedSettingsRouteImport } from './routes/bn/_authenticated/settings'
-import { Route as BnAuthForgotPasswordRouteImport } from './routes/bn/auth/forgot-password'
-import { Route as BnAuthLoginRouteImport } from './routes/bn/auth/login'
-import { Route as BnAuthRegisterRouteImport } from './routes/bn/auth/register'
-import { Route as BnAuthResetPasswordRouteImport } from './routes/bn/auth/reset-password'
-import { Route as BnAuthVerifyRouteImport } from './routes/bn/auth/verify'
-import { Route as BnAuthVerifyEmailRouteImport } from './routes/bn/auth/verify-email'
-import { Route as BnJobsIndexRouteImport } from './routes/bn/jobs/index'
-import { Route as BnJobsJobIdRouteImport } from './routes/bn/jobs/$jobId'
-import { Route as BnLegalPrivacyRouteImport } from './routes/bn/legal/privacy'
-import { Route as BnLegalTermsRouteImport } from './routes/bn/legal/terms'
-import { Route as BnOnboardingIndexRouteImport } from './routes/bn/onboarding/index'
-import { Route as BnAuthenticatedAppIndexRouteImport } from './routes/bn/_authenticated/app/index'
-import { Route as BnAuthenticatedAppClientRouteImport } from './routes/bn/_authenticated/app/client'
-import { Route as BnAuthenticatedAppFindWorkRouteImport } from './routes/bn/_authenticated/app/find-work'
-import { Route as BnAuthenticatedAppProviderRouteImport } from './routes/bn/_authenticated/app/provider'
-import { Route as BnAuthenticatedAppSeekerRouteImport } from './routes/bn/_authenticated/app/seeker'
-import { Route as BnAuthGoogleCallbackRouteImport } from './routes/bn/auth/google/callback'
+import { Route as LocaleRouteImport } from './routes/$locale'
+import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleAuthenticatedRouteImport } from './routes/$locale/_authenticated'
+import { Route as LocaleAuthRouteImport } from './routes/$locale/auth'
+import { Route as LocaleJobsRouteImport } from './routes/$locale/jobs'
+import { Route as LocaleWorkersRouteImport } from './routes/$locale/workers'
+import { Route as LocaleAuthenticatedAccountRouteImport } from './routes/$locale/_authenticated/account'
+import { Route as LocaleAuthenticatedProfileRouteImport } from './routes/$locale/_authenticated/profile'
+import { Route as LocaleAuthenticatedSettingsRouteImport } from './routes/$locale/_authenticated/settings'
+import { Route as LocaleAuthForgotPasswordRouteImport } from './routes/$locale/auth/forgot-password'
+import { Route as LocaleAuthLoginRouteImport } from './routes/$locale/auth/login'
+import { Route as LocaleAuthRegisterRouteImport } from './routes/$locale/auth/register'
+import { Route as LocaleAuthResetPasswordRouteImport } from './routes/$locale/auth/reset-password'
+import { Route as LocaleAuthVerifyRouteImport } from './routes/$locale/auth/verify'
+import { Route as LocaleAuthVerifyEmailRouteImport } from './routes/$locale/auth/verify-email'
+import { Route as LocaleJobsIndexRouteImport } from './routes/$locale/jobs/index'
+import { Route as LocaleJobsJobIdRouteImport } from './routes/$locale/jobs/$jobId'
+import { Route as LocaleLegalPrivacyRouteImport } from './routes/$locale/legal/privacy'
+import { Route as LocaleLegalTermsRouteImport } from './routes/$locale/legal/terms'
+import { Route as LocaleOnboardingIndexRouteImport } from './routes/$locale/onboarding/index'
+import { Route as LocaleAuthenticatedAppIndexRouteImport } from './routes/$locale/_authenticated/app/index'
+import { Route as LocaleAuthenticatedAppClientRouteImport } from './routes/$locale/_authenticated/app/client'
+import { Route as LocaleAuthenticatedAppFindWorkRouteImport } from './routes/$locale/_authenticated/app/find-work'
+import { Route as LocaleAuthenticatedAppProviderRouteImport } from './routes/$locale/_authenticated/app/provider'
+import { Route as LocaleAuthenticatedAppSeekerRouteImport } from './routes/$locale/_authenticated/app/seeker'
+import { Route as LocaleAuthGoogleCallbackRouteImport } from './routes/$locale/auth/google/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const LocaleRoute = LocaleRouteImport.update({
+  id: '/$locale',
+  path: '/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleAuthenticatedRoute = LocaleAuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleAuthRoute = LocaleAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRoute,
 } as any)
-const BnRoute = BnRouteImport.update({
-  id: '/bn',
-  path: '/bn',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JobsRoute = JobsRouteImport.update({
+const LocaleJobsRoute = LocaleJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRoute,
 } as any)
-const WorkersRoute = WorkersRouteImport.update({
+const LocaleWorkersRoute = LocaleWorkersRouteImport.update({
   id: '/workers',
   path: '/workers',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRoute,
 } as any)
-const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
+const LocaleAuthenticatedAccountRoute =
+  LocaleAuthenticatedAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => LocaleAuthenticatedRoute,
+  } as any)
+const LocaleAuthenticatedProfileRoute =
+  LocaleAuthenticatedProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => LocaleAuthenticatedRoute,
+  } as any)
+const LocaleAuthenticatedSettingsRoute =
+  LocaleAuthenticatedSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => LocaleAuthenticatedRoute,
+  } as any)
+const LocaleAuthForgotPasswordRoute =
+  LocaleAuthForgotPasswordRouteImport.update({
+    id: '/forgot-password',
+    path: '/forgot-password',
+    getParentRoute: () => LocaleAuthRoute,
+  } as any)
+const LocaleAuthLoginRoute = LocaleAuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => LocaleAuthRoute,
 } as any)
-const AuthRegisterRoute = AuthRegisterRouteImport.update({
+const LocaleAuthRegisterRoute = LocaleAuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => LocaleAuthRoute,
 } as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+const LocaleAuthResetPasswordRoute = LocaleAuthResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => LocaleAuthRoute,
 } as any)
-const AuthVerifyRoute = AuthVerifyRouteImport.update({
+const LocaleAuthVerifyRoute = LocaleAuthVerifyRouteImport.update({
   id: '/verify',
   path: '/verify',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => LocaleAuthRoute,
 } as any)
-const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+const LocaleAuthVerifyEmailRoute = LocaleAuthVerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => LocaleAuthRoute,
 } as any)
-const BnIndexRoute = BnIndexRouteImport.update({
+const LocaleJobsIndexRoute = LocaleJobsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => BnRoute,
+  getParentRoute: () => LocaleJobsRoute,
 } as any)
-const BnAuthenticatedRoute = BnAuthenticatedRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnAuthRoute = BnAuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnJobsRoute = BnJobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnWorkersRoute = BnWorkersRouteImport.update({
-  id: '/workers',
-  path: '/workers',
-  getParentRoute: () => BnRoute,
-} as any)
-const JobsIndexRoute = JobsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => JobsRoute,
-} as any)
-const JobsJobIdRoute = JobsJobIdRouteImport.update({
+const LocaleJobsJobIdRoute = LocaleJobsJobIdRouteImport.update({
   id: '/$jobId',
   path: '/$jobId',
-  getParentRoute: () => JobsRoute,
+  getParentRoute: () => LocaleJobsRoute,
 } as any)
-const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+const LocaleLegalPrivacyRoute = LocaleLegalPrivacyRouteImport.update({
   id: '/legal/privacy',
   path: '/legal/privacy',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRoute,
 } as any)
-const LegalTermsRoute = LegalTermsRouteImport.update({
+const LocaleLegalTermsRoute = LocaleLegalTermsRouteImport.update({
   id: '/legal/terms',
   path: '/legal/terms',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRoute,
 } as any)
-const OnboardingIndexRoute = OnboardingIndexRouteImport.update({
+const LocaleOnboardingIndexRoute = LocaleOnboardingIndexRouteImport.update({
   id: '/onboarding/',
   path: '/onboarding/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => LocaleRoute,
 } as any)
-const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
-  id: '/app/',
-  path: '/app/',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedAppClientRoute = AuthenticatedAppClientRouteImport.update({
-  id: '/app/client',
-  path: '/app/client',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedAppFindWorkRoute =
-  AuthenticatedAppFindWorkRouteImport.update({
-    id: '/app/find-work',
-    path: '/app/find-work',
-    getParentRoute: () => AuthenticatedRoute,
+const LocaleAuthenticatedAppIndexRoute =
+  LocaleAuthenticatedAppIndexRouteImport.update({
+    id: '/app/',
+    path: '/app/',
+    getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
-const AuthenticatedAppProviderRoute =
-  AuthenticatedAppProviderRouteImport.update({
-    id: '/app/provider',
-    path: '/app/provider',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppSeekerRoute = AuthenticatedAppSeekerRouteImport.update({
-  id: '/app/seeker',
-  path: '/app/seeker',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthGoogleCallbackRoute = AuthGoogleCallbackRouteImport.update({
-  id: '/google/callback',
-  path: '/google/callback',
-  getParentRoute: () => AuthRoute,
-} as any)
-const BnAuthenticatedAccountRoute = BnAuthenticatedAccountRouteImport.update({
-  id: '/account',
-  path: '/account',
-  getParentRoute: () => BnAuthenticatedRoute,
-} as any)
-const BnAuthenticatedProfileRoute = BnAuthenticatedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => BnAuthenticatedRoute,
-} as any)
-const BnAuthenticatedSettingsRoute = BnAuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => BnAuthenticatedRoute,
-} as any)
-const BnAuthForgotPasswordRoute = BnAuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => BnAuthRoute,
-} as any)
-const BnAuthLoginRoute = BnAuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => BnAuthRoute,
-} as any)
-const BnAuthRegisterRoute = BnAuthRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => BnAuthRoute,
-} as any)
-const BnAuthResetPasswordRoute = BnAuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => BnAuthRoute,
-} as any)
-const BnAuthVerifyRoute = BnAuthVerifyRouteImport.update({
-  id: '/verify',
-  path: '/verify',
-  getParentRoute: () => BnAuthRoute,
-} as any)
-const BnAuthVerifyEmailRoute = BnAuthVerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
-  getParentRoute: () => BnAuthRoute,
-} as any)
-const BnJobsIndexRoute = BnJobsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => BnJobsRoute,
-} as any)
-const BnJobsJobIdRoute = BnJobsJobIdRouteImport.update({
-  id: '/$jobId',
-  path: '/$jobId',
-  getParentRoute: () => BnJobsRoute,
-} as any)
-const BnLegalPrivacyRoute = BnLegalPrivacyRouteImport.update({
-  id: '/legal/privacy',
-  path: '/legal/privacy',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnLegalTermsRoute = BnLegalTermsRouteImport.update({
-  id: '/legal/terms',
-  path: '/legal/terms',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnOnboardingIndexRoute = BnOnboardingIndexRouteImport.update({
-  id: '/onboarding/',
-  path: '/onboarding/',
-  getParentRoute: () => BnRoute,
-} as any)
-const BnAuthenticatedAppIndexRoute = BnAuthenticatedAppIndexRouteImport.update({
-  id: '/app/',
-  path: '/app/',
-  getParentRoute: () => BnAuthenticatedRoute,
-} as any)
-const BnAuthenticatedAppClientRoute =
-  BnAuthenticatedAppClientRouteImport.update({
+const LocaleAuthenticatedAppClientRoute =
+  LocaleAuthenticatedAppClientRouteImport.update({
     id: '/app/client',
     path: '/app/client',
-    getParentRoute: () => BnAuthenticatedRoute,
+    getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
-const BnAuthenticatedAppFindWorkRoute =
-  BnAuthenticatedAppFindWorkRouteImport.update({
+const LocaleAuthenticatedAppFindWorkRoute =
+  LocaleAuthenticatedAppFindWorkRouteImport.update({
     id: '/app/find-work',
     path: '/app/find-work',
-    getParentRoute: () => BnAuthenticatedRoute,
+    getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
-const BnAuthenticatedAppProviderRoute =
-  BnAuthenticatedAppProviderRouteImport.update({
+const LocaleAuthenticatedAppProviderRoute =
+  LocaleAuthenticatedAppProviderRouteImport.update({
     id: '/app/provider',
     path: '/app/provider',
-    getParentRoute: () => BnAuthenticatedRoute,
+    getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
-const BnAuthenticatedAppSeekerRoute =
-  BnAuthenticatedAppSeekerRouteImport.update({
+const LocaleAuthenticatedAppSeekerRoute =
+  LocaleAuthenticatedAppSeekerRouteImport.update({
     id: '/app/seeker',
     path: '/app/seeker',
-    getParentRoute: () => BnAuthenticatedRoute,
+    getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
-const BnAuthGoogleCallbackRoute = BnAuthGoogleCallbackRouteImport.update({
-  id: '/google/callback',
-  path: '/google/callback',
-  getParentRoute: () => BnAuthRoute,
-} as any)
+const LocaleAuthGoogleCallbackRoute =
+  LocaleAuthGoogleCallbackRouteImport.update({
+    id: '/google/callback',
+    path: '/google/callback',
+    getParentRoute: () => LocaleAuthRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRouteWithChildren
-  '/bn': typeof BnRouteWithChildren
-  '/jobs': typeof JobsRouteWithChildren
-  '/workers': typeof WorkersRoute
-  '/account': typeof AuthenticatedAccountRoute
-  '/profile': typeof AuthenticatedProfileRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/auth/forgot-password': typeof AuthForgotPasswordRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/register': typeof AuthRegisterRoute
-  '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/auth/verify': typeof AuthVerifyRoute
-  '/auth/verify-email': typeof AuthVerifyEmailRoute
-  '/bn/auth': typeof BnAuthRouteWithChildren
-  '/bn/jobs': typeof BnJobsRouteWithChildren
-  '/bn/workers': typeof BnWorkersRoute
-  '/jobs/$jobId': typeof JobsJobIdRoute
-  '/legal/privacy': typeof LegalPrivacyRoute
-  '/legal/terms': typeof LegalTermsRoute
-  '/bn/': typeof BnIndexRoute
-  '/jobs/': typeof JobsIndexRoute
-  '/onboarding/': typeof OnboardingIndexRoute
-  '/app/client': typeof AuthenticatedAppClientRoute
-  '/app/find-work': typeof AuthenticatedAppFindWorkRoute
-  '/app/provider': typeof AuthenticatedAppProviderRoute
-  '/app/seeker': typeof AuthenticatedAppSeekerRoute
-  '/auth/google/callback': typeof AuthGoogleCallbackRoute
-  '/bn/account': typeof BnAuthenticatedAccountRoute
-  '/bn/profile': typeof BnAuthenticatedProfileRoute
-  '/bn/settings': typeof BnAuthenticatedSettingsRoute
-  '/bn/auth/forgot-password': typeof BnAuthForgotPasswordRoute
-  '/bn/auth/login': typeof BnAuthLoginRoute
-  '/bn/auth/register': typeof BnAuthRegisterRoute
-  '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
-  '/bn/auth/verify': typeof BnAuthVerifyRoute
-  '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
-  '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
-  '/bn/legal/privacy': typeof BnLegalPrivacyRoute
-  '/bn/legal/terms': typeof BnLegalTermsRoute
-  '/app/': typeof AuthenticatedAppIndexRoute
-  '/bn/jobs/': typeof BnJobsIndexRoute
-  '/bn/onboarding/': typeof BnOnboardingIndexRoute
-  '/bn/app/client': typeof BnAuthenticatedAppClientRoute
-  '/bn/app/find-work': typeof BnAuthenticatedAppFindWorkRoute
-  '/bn/app/provider': typeof BnAuthenticatedAppProviderRoute
-  '/bn/app/seeker': typeof BnAuthenticatedAppSeekerRoute
-  '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
-  '/bn/app/': typeof BnAuthenticatedAppIndexRoute
+  '/$locale': typeof LocaleRouteWithChildren
+  '/$locale/auth': typeof LocaleAuthRouteWithChildren
+  '/$locale/jobs': typeof LocaleJobsRouteWithChildren
+  '/$locale/workers': typeof LocaleWorkersRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/account': typeof LocaleAuthenticatedAccountRoute
+  '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
+  '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
+  '/$locale/auth/forgot-password': typeof LocaleAuthForgotPasswordRoute
+  '/$locale/auth/login': typeof LocaleAuthLoginRoute
+  '/$locale/auth/register': typeof LocaleAuthRegisterRoute
+  '/$locale/auth/reset-password': typeof LocaleAuthResetPasswordRoute
+  '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
+  '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
+  '/$locale/jobs/$jobId': typeof LocaleJobsJobIdRoute
+  '/$locale/legal/privacy': typeof LocaleLegalPrivacyRoute
+  '/$locale/legal/terms': typeof LocaleLegalTermsRoute
+  '/$locale/jobs/': typeof LocaleJobsIndexRoute
+  '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
+  '/$locale/app/client': typeof LocaleAuthenticatedAppClientRoute
+  '/$locale/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
+  '/$locale/app/provider': typeof LocaleAuthenticatedAppProviderRoute
+  '/$locale/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
+  '/$locale/app/': typeof LocaleAuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRouteWithChildren
-  '/workers': typeof WorkersRoute
-  '/account': typeof AuthenticatedAccountRoute
-  '/profile': typeof AuthenticatedProfileRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/auth/forgot-password': typeof AuthForgotPasswordRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/register': typeof AuthRegisterRoute
-  '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/auth/verify': typeof AuthVerifyRoute
-  '/auth/verify-email': typeof AuthVerifyEmailRoute
-  '/bn': typeof BnIndexRoute
-  '/bn/auth': typeof BnAuthRouteWithChildren
-  '/bn/workers': typeof BnWorkersRoute
-  '/jobs/$jobId': typeof JobsJobIdRoute
-  '/legal/privacy': typeof LegalPrivacyRoute
-  '/legal/terms': typeof LegalTermsRoute
-  '/jobs': typeof JobsIndexRoute
-  '/onboarding': typeof OnboardingIndexRoute
-  '/app/client': typeof AuthenticatedAppClientRoute
-  '/app/find-work': typeof AuthenticatedAppFindWorkRoute
-  '/app/provider': typeof AuthenticatedAppProviderRoute
-  '/app/seeker': typeof AuthenticatedAppSeekerRoute
-  '/auth/google/callback': typeof AuthGoogleCallbackRoute
-  '/bn/account': typeof BnAuthenticatedAccountRoute
-  '/bn/profile': typeof BnAuthenticatedProfileRoute
-  '/bn/settings': typeof BnAuthenticatedSettingsRoute
-  '/bn/auth/forgot-password': typeof BnAuthForgotPasswordRoute
-  '/bn/auth/login': typeof BnAuthLoginRoute
-  '/bn/auth/register': typeof BnAuthRegisterRoute
-  '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
-  '/bn/auth/verify': typeof BnAuthVerifyRoute
-  '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
-  '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
-  '/bn/legal/privacy': typeof BnLegalPrivacyRoute
-  '/bn/legal/terms': typeof BnLegalTermsRoute
-  '/app': typeof AuthenticatedAppIndexRoute
-  '/bn/jobs': typeof BnJobsIndexRoute
-  '/bn/onboarding': typeof BnOnboardingIndexRoute
-  '/bn/app/client': typeof BnAuthenticatedAppClientRoute
-  '/bn/app/find-work': typeof BnAuthenticatedAppFindWorkRoute
-  '/bn/app/provider': typeof BnAuthenticatedAppProviderRoute
-  '/bn/app/seeker': typeof BnAuthenticatedAppSeekerRoute
-  '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
-  '/bn/app': typeof BnAuthenticatedAppIndexRoute
+  '/$locale': typeof LocaleIndexRoute
+  '/$locale/auth': typeof LocaleAuthRouteWithChildren
+  '/$locale/workers': typeof LocaleWorkersRoute
+  '/$locale/account': typeof LocaleAuthenticatedAccountRoute
+  '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
+  '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
+  '/$locale/auth/forgot-password': typeof LocaleAuthForgotPasswordRoute
+  '/$locale/auth/login': typeof LocaleAuthLoginRoute
+  '/$locale/auth/register': typeof LocaleAuthRegisterRoute
+  '/$locale/auth/reset-password': typeof LocaleAuthResetPasswordRoute
+  '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
+  '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
+  '/$locale/jobs/$jobId': typeof LocaleJobsJobIdRoute
+  '/$locale/legal/privacy': typeof LocaleLegalPrivacyRoute
+  '/$locale/legal/terms': typeof LocaleLegalTermsRoute
+  '/$locale/jobs': typeof LocaleJobsIndexRoute
+  '/$locale/onboarding': typeof LocaleOnboardingIndexRoute
+  '/$locale/app/client': typeof LocaleAuthenticatedAppClientRoute
+  '/$locale/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
+  '/$locale/app/provider': typeof LocaleAuthenticatedAppProviderRoute
+  '/$locale/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
+  '/$locale/app': typeof LocaleAuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/auth': typeof AuthRouteWithChildren
-  '/bn': typeof BnRouteWithChildren
-  '/jobs': typeof JobsRouteWithChildren
-  '/workers': typeof WorkersRoute
-  '/_authenticated/account': typeof AuthenticatedAccountRoute
-  '/_authenticated/profile': typeof AuthenticatedProfileRoute
-  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
-  '/auth/forgot-password': typeof AuthForgotPasswordRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/register': typeof AuthRegisterRoute
-  '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/auth/verify': typeof AuthVerifyRoute
-  '/auth/verify-email': typeof AuthVerifyEmailRoute
-  '/bn/_authenticated': typeof BnAuthenticatedRouteWithChildren
-  '/bn/auth': typeof BnAuthRouteWithChildren
-  '/bn/jobs': typeof BnJobsRouteWithChildren
-  '/bn/workers': typeof BnWorkersRoute
-  '/jobs/$jobId': typeof JobsJobIdRoute
-  '/legal/privacy': typeof LegalPrivacyRoute
-  '/legal/terms': typeof LegalTermsRoute
-  '/bn/': typeof BnIndexRoute
-  '/jobs/': typeof JobsIndexRoute
-  '/onboarding/': typeof OnboardingIndexRoute
-  '/_authenticated/app/client': typeof AuthenticatedAppClientRoute
-  '/_authenticated/app/find-work': typeof AuthenticatedAppFindWorkRoute
-  '/_authenticated/app/provider': typeof AuthenticatedAppProviderRoute
-  '/_authenticated/app/seeker': typeof AuthenticatedAppSeekerRoute
-  '/auth/google/callback': typeof AuthGoogleCallbackRoute
-  '/bn/_authenticated/account': typeof BnAuthenticatedAccountRoute
-  '/bn/_authenticated/profile': typeof BnAuthenticatedProfileRoute
-  '/bn/_authenticated/settings': typeof BnAuthenticatedSettingsRoute
-  '/bn/auth/forgot-password': typeof BnAuthForgotPasswordRoute
-  '/bn/auth/login': typeof BnAuthLoginRoute
-  '/bn/auth/register': typeof BnAuthRegisterRoute
-  '/bn/auth/reset-password': typeof BnAuthResetPasswordRoute
-  '/bn/auth/verify': typeof BnAuthVerifyRoute
-  '/bn/auth/verify-email': typeof BnAuthVerifyEmailRoute
-  '/bn/jobs/$jobId': typeof BnJobsJobIdRoute
-  '/bn/legal/privacy': typeof BnLegalPrivacyRoute
-  '/bn/legal/terms': typeof BnLegalTermsRoute
-  '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
-  '/bn/jobs/': typeof BnJobsIndexRoute
-  '/bn/onboarding/': typeof BnOnboardingIndexRoute
-  '/bn/_authenticated/app/client': typeof BnAuthenticatedAppClientRoute
-  '/bn/_authenticated/app/find-work': typeof BnAuthenticatedAppFindWorkRoute
-  '/bn/_authenticated/app/provider': typeof BnAuthenticatedAppProviderRoute
-  '/bn/_authenticated/app/seeker': typeof BnAuthenticatedAppSeekerRoute
-  '/bn/auth/google/callback': typeof BnAuthGoogleCallbackRoute
-  '/bn/_authenticated/app/': typeof BnAuthenticatedAppIndexRoute
+  '/$locale': typeof LocaleRouteWithChildren
+  '/$locale/_authenticated': typeof LocaleAuthenticatedRouteWithChildren
+  '/$locale/auth': typeof LocaleAuthRouteWithChildren
+  '/$locale/jobs': typeof LocaleJobsRouteWithChildren
+  '/$locale/workers': typeof LocaleWorkersRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/_authenticated/account': typeof LocaleAuthenticatedAccountRoute
+  '/$locale/_authenticated/profile': typeof LocaleAuthenticatedProfileRoute
+  '/$locale/_authenticated/settings': typeof LocaleAuthenticatedSettingsRoute
+  '/$locale/auth/forgot-password': typeof LocaleAuthForgotPasswordRoute
+  '/$locale/auth/login': typeof LocaleAuthLoginRoute
+  '/$locale/auth/register': typeof LocaleAuthRegisterRoute
+  '/$locale/auth/reset-password': typeof LocaleAuthResetPasswordRoute
+  '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
+  '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
+  '/$locale/jobs/$jobId': typeof LocaleJobsJobIdRoute
+  '/$locale/legal/privacy': typeof LocaleLegalPrivacyRoute
+  '/$locale/legal/terms': typeof LocaleLegalTermsRoute
+  '/$locale/jobs/': typeof LocaleJobsIndexRoute
+  '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
+  '/$locale/_authenticated/app/client': typeof LocaleAuthenticatedAppClientRoute
+  '/$locale/_authenticated/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
+  '/$locale/_authenticated/app/provider': typeof LocaleAuthenticatedAppProviderRoute
+  '/$locale/_authenticated/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
+  '/$locale/_authenticated/app/': typeof LocaleAuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/auth'
-    | '/bn'
-    | '/jobs'
-    | '/workers'
-    | '/account'
-    | '/profile'
-    | '/settings'
-    | '/auth/forgot-password'
-    | '/auth/login'
-    | '/auth/register'
-    | '/auth/reset-password'
-    | '/auth/verify'
-    | '/auth/verify-email'
-    | '/bn/auth'
-    | '/bn/jobs'
-    | '/bn/workers'
-    | '/jobs/$jobId'
-    | '/legal/privacy'
-    | '/legal/terms'
-    | '/bn/'
-    | '/jobs/'
-    | '/onboarding/'
-    | '/app/client'
-    | '/app/find-work'
-    | '/app/provider'
-    | '/app/seeker'
-    | '/auth/google/callback'
-    | '/bn/account'
-    | '/bn/profile'
-    | '/bn/settings'
-    | '/bn/auth/forgot-password'
-    | '/bn/auth/login'
-    | '/bn/auth/register'
-    | '/bn/auth/reset-password'
-    | '/bn/auth/verify'
-    | '/bn/auth/verify-email'
-    | '/bn/jobs/$jobId'
-    | '/bn/legal/privacy'
-    | '/bn/legal/terms'
-    | '/app/'
-    | '/bn/jobs/'
-    | '/bn/onboarding/'
-    | '/bn/app/client'
-    | '/bn/app/find-work'
-    | '/bn/app/provider'
-    | '/bn/app/seeker'
-    | '/bn/auth/google/callback'
-    | '/bn/app/'
+    | '/$locale'
+    | '/$locale/auth'
+    | '/$locale/jobs'
+    | '/$locale/workers'
+    | '/$locale/'
+    | '/$locale/account'
+    | '/$locale/profile'
+    | '/$locale/settings'
+    | '/$locale/auth/forgot-password'
+    | '/$locale/auth/login'
+    | '/$locale/auth/register'
+    | '/$locale/auth/reset-password'
+    | '/$locale/auth/verify'
+    | '/$locale/auth/verify-email'
+    | '/$locale/jobs/$jobId'
+    | '/$locale/legal/privacy'
+    | '/$locale/legal/terms'
+    | '/$locale/jobs/'
+    | '/$locale/onboarding/'
+    | '/$locale/app/client'
+    | '/$locale/app/find-work'
+    | '/$locale/app/provider'
+    | '/$locale/app/seeker'
+    | '/$locale/auth/google/callback'
+    | '/$locale/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/auth'
-    | '/workers'
-    | '/account'
-    | '/profile'
-    | '/settings'
-    | '/auth/forgot-password'
-    | '/auth/login'
-    | '/auth/register'
-    | '/auth/reset-password'
-    | '/auth/verify'
-    | '/auth/verify-email'
-    | '/bn'
-    | '/bn/auth'
-    | '/bn/workers'
-    | '/jobs/$jobId'
-    | '/legal/privacy'
-    | '/legal/terms'
-    | '/jobs'
-    | '/onboarding'
-    | '/app/client'
-    | '/app/find-work'
-    | '/app/provider'
-    | '/app/seeker'
-    | '/auth/google/callback'
-    | '/bn/account'
-    | '/bn/profile'
-    | '/bn/settings'
-    | '/bn/auth/forgot-password'
-    | '/bn/auth/login'
-    | '/bn/auth/register'
-    | '/bn/auth/reset-password'
-    | '/bn/auth/verify'
-    | '/bn/auth/verify-email'
-    | '/bn/jobs/$jobId'
-    | '/bn/legal/privacy'
-    | '/bn/legal/terms'
-    | '/app'
-    | '/bn/jobs'
-    | '/bn/onboarding'
-    | '/bn/app/client'
-    | '/bn/app/find-work'
-    | '/bn/app/provider'
-    | '/bn/app/seeker'
-    | '/bn/auth/google/callback'
-    | '/bn/app'
+    | '/$locale'
+    | '/$locale/auth'
+    | '/$locale/workers'
+    | '/$locale/account'
+    | '/$locale/profile'
+    | '/$locale/settings'
+    | '/$locale/auth/forgot-password'
+    | '/$locale/auth/login'
+    | '/$locale/auth/register'
+    | '/$locale/auth/reset-password'
+    | '/$locale/auth/verify'
+    | '/$locale/auth/verify-email'
+    | '/$locale/jobs/$jobId'
+    | '/$locale/legal/privacy'
+    | '/$locale/legal/terms'
+    | '/$locale/jobs'
+    | '/$locale/onboarding'
+    | '/$locale/app/client'
+    | '/$locale/app/find-work'
+    | '/$locale/app/provider'
+    | '/$locale/app/seeker'
+    | '/$locale/auth/google/callback'
+    | '/$locale/app'
   id:
     | '__root__'
     | '/'
-    | '/_authenticated'
-    | '/auth'
-    | '/bn'
-    | '/jobs'
-    | '/workers'
-    | '/_authenticated/account'
-    | '/_authenticated/profile'
-    | '/_authenticated/settings'
-    | '/auth/forgot-password'
-    | '/auth/login'
-    | '/auth/register'
-    | '/auth/reset-password'
-    | '/auth/verify'
-    | '/auth/verify-email'
-    | '/bn/_authenticated'
-    | '/bn/auth'
-    | '/bn/jobs'
-    | '/bn/workers'
-    | '/jobs/$jobId'
-    | '/legal/privacy'
-    | '/legal/terms'
-    | '/bn/'
-    | '/jobs/'
-    | '/onboarding/'
-    | '/_authenticated/app/client'
-    | '/_authenticated/app/find-work'
-    | '/_authenticated/app/provider'
-    | '/_authenticated/app/seeker'
-    | '/auth/google/callback'
-    | '/bn/_authenticated/account'
-    | '/bn/_authenticated/profile'
-    | '/bn/_authenticated/settings'
-    | '/bn/auth/forgot-password'
-    | '/bn/auth/login'
-    | '/bn/auth/register'
-    | '/bn/auth/reset-password'
-    | '/bn/auth/verify'
-    | '/bn/auth/verify-email'
-    | '/bn/jobs/$jobId'
-    | '/bn/legal/privacy'
-    | '/bn/legal/terms'
-    | '/_authenticated/app/'
-    | '/bn/jobs/'
-    | '/bn/onboarding/'
-    | '/bn/_authenticated/app/client'
-    | '/bn/_authenticated/app/find-work'
-    | '/bn/_authenticated/app/provider'
-    | '/bn/_authenticated/app/seeker'
-    | '/bn/auth/google/callback'
-    | '/bn/_authenticated/app/'
+    | '/$locale'
+    | '/$locale/_authenticated'
+    | '/$locale/auth'
+    | '/$locale/jobs'
+    | '/$locale/workers'
+    | '/$locale/'
+    | '/$locale/_authenticated/account'
+    | '/$locale/_authenticated/profile'
+    | '/$locale/_authenticated/settings'
+    | '/$locale/auth/forgot-password'
+    | '/$locale/auth/login'
+    | '/$locale/auth/register'
+    | '/$locale/auth/reset-password'
+    | '/$locale/auth/verify'
+    | '/$locale/auth/verify-email'
+    | '/$locale/jobs/$jobId'
+    | '/$locale/legal/privacy'
+    | '/$locale/legal/terms'
+    | '/$locale/jobs/'
+    | '/$locale/onboarding/'
+    | '/$locale/_authenticated/app/client'
+    | '/$locale/_authenticated/app/find-work'
+    | '/$locale/_authenticated/app/provider'
+    | '/$locale/_authenticated/app/seeker'
+    | '/$locale/auth/google/callback'
+    | '/$locale/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  AuthRoute: typeof AuthRouteWithChildren
-  BnRoute: typeof BnRouteWithChildren
-  JobsRoute: typeof JobsRouteWithChildren
-  WorkersRoute: typeof WorkersRoute
-  LegalPrivacyRoute: typeof LegalPrivacyRoute
-  LegalTermsRoute: typeof LegalTermsRoute
-  OnboardingIndexRoute: typeof OnboardingIndexRoute
+  LocaleRoute: typeof LocaleRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -650,515 +366,282 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated': {
-      id: '/_authenticated'
+    '/$locale': {
+      id: '/$locale'
+      path: '/$locale'
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/_authenticated': {
+      id: '/$locale/_authenticated'
       path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleAuthenticatedRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/auth': {
-      id: '/auth'
+    '/$locale/auth': {
+      id: '/$locale/auth'
       path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/auth'
+      preLoaderRoute: typeof LocaleAuthRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/bn': {
-      id: '/bn'
-      path: '/bn'
-      fullPath: '/bn'
-      preLoaderRoute: typeof BnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jobs': {
-      id: '/jobs'
+    '/$locale/jobs': {
+      id: '/$locale/jobs'
       path: '/jobs'
-      fullPath: '/jobs'
-      preLoaderRoute: typeof JobsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/jobs'
+      preLoaderRoute: typeof LocaleJobsRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/workers': {
-      id: '/workers'
+    '/$locale/workers': {
+      id: '/$locale/workers'
       path: '/workers'
-      fullPath: '/workers'
-      preLoaderRoute: typeof WorkersRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/workers'
+      preLoaderRoute: typeof LocaleWorkersRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/_authenticated/account': {
-      id: '/_authenticated/account'
+    '/$locale/_authenticated/account': {
+      id: '/$locale/_authenticated/account'
       path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AuthenticatedAccountRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/account'
+      preLoaderRoute: typeof LocaleAuthenticatedAccountRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/_authenticated/profile': {
-      id: '/_authenticated/profile'
+    '/$locale/_authenticated/profile': {
+      id: '/$locale/_authenticated/profile'
       path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/profile'
+      preLoaderRoute: typeof LocaleAuthenticatedProfileRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
+    '/$locale/_authenticated/settings': {
+      id: '/$locale/_authenticated/settings'
       path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/settings'
+      preLoaderRoute: typeof LocaleAuthenticatedSettingsRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/auth/forgot-password': {
-      id: '/auth/forgot-password'
+    '/$locale/auth/forgot-password': {
+      id: '/$locale/auth/forgot-password'
       path: '/forgot-password'
-      fullPath: '/auth/forgot-password'
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport
-      parentRoute: typeof AuthRoute
+      fullPath: '/$locale/auth/forgot-password'
+      preLoaderRoute: typeof LocaleAuthForgotPasswordRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
-    '/auth/login': {
-      id: '/auth/login'
+    '/$locale/auth/login': {
+      id: '/$locale/auth/login'
       path: '/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
+      fullPath: '/$locale/auth/login'
+      preLoaderRoute: typeof LocaleAuthLoginRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
-    '/auth/register': {
-      id: '/auth/register'
+    '/$locale/auth/register': {
+      id: '/$locale/auth/register'
       path: '/register'
-      fullPath: '/auth/register'
-      preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof AuthRoute
+      fullPath: '/$locale/auth/register'
+      preLoaderRoute: typeof LocaleAuthRegisterRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
-    '/auth/reset-password': {
-      id: '/auth/reset-password'
+    '/$locale/auth/reset-password': {
+      id: '/$locale/auth/reset-password'
       path: '/reset-password'
-      fullPath: '/auth/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
-      parentRoute: typeof AuthRoute
+      fullPath: '/$locale/auth/reset-password'
+      preLoaderRoute: typeof LocaleAuthResetPasswordRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
-    '/auth/verify': {
-      id: '/auth/verify'
+    '/$locale/auth/verify': {
+      id: '/$locale/auth/verify'
       path: '/verify'
-      fullPath: '/auth/verify'
-      preLoaderRoute: typeof AuthVerifyRouteImport
-      parentRoute: typeof AuthRoute
+      fullPath: '/$locale/auth/verify'
+      preLoaderRoute: typeof LocaleAuthVerifyRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
-    '/auth/verify-email': {
-      id: '/auth/verify-email'
+    '/$locale/auth/verify-email': {
+      id: '/$locale/auth/verify-email'
       path: '/verify-email'
-      fullPath: '/auth/verify-email'
-      preLoaderRoute: typeof AuthVerifyEmailRouteImport
-      parentRoute: typeof AuthRoute
+      fullPath: '/$locale/auth/verify-email'
+      preLoaderRoute: typeof LocaleAuthVerifyEmailRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
-    '/bn/': {
-      id: '/bn/'
+    '/$locale/jobs/': {
+      id: '/$locale/jobs/'
       path: '/'
-      fullPath: '/bn/'
-      preLoaderRoute: typeof BnIndexRouteImport
-      parentRoute: typeof BnRoute
+      fullPath: '/$locale/jobs/'
+      preLoaderRoute: typeof LocaleJobsIndexRouteImport
+      parentRoute: typeof LocaleJobsRoute
     }
-    '/bn/_authenticated': {
-      id: '/bn/_authenticated'
-      path: ''
-      fullPath: '/bn'
-      preLoaderRoute: typeof BnAuthenticatedRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/auth': {
-      id: '/bn/auth'
-      path: '/auth'
-      fullPath: '/bn/auth'
-      preLoaderRoute: typeof BnAuthRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/jobs': {
-      id: '/bn/jobs'
-      path: '/jobs'
-      fullPath: '/bn/jobs'
-      preLoaderRoute: typeof BnJobsRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/workers': {
-      id: '/bn/workers'
-      path: '/workers'
-      fullPath: '/bn/workers'
-      preLoaderRoute: typeof BnWorkersRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/jobs/': {
-      id: '/jobs/'
-      path: '/'
-      fullPath: '/jobs/'
-      preLoaderRoute: typeof JobsIndexRouteImport
-      parentRoute: typeof JobsRoute
-    }
-    '/jobs/$jobId': {
-      id: '/jobs/$jobId'
+    '/$locale/jobs/$jobId': {
+      id: '/$locale/jobs/$jobId'
       path: '/$jobId'
-      fullPath: '/jobs/$jobId'
-      preLoaderRoute: typeof JobsJobIdRouteImport
-      parentRoute: typeof JobsRoute
+      fullPath: '/$locale/jobs/$jobId'
+      preLoaderRoute: typeof LocaleJobsJobIdRouteImport
+      parentRoute: typeof LocaleJobsRoute
     }
-    '/legal/privacy': {
-      id: '/legal/privacy'
+    '/$locale/legal/privacy': {
+      id: '/$locale/legal/privacy'
       path: '/legal/privacy'
-      fullPath: '/legal/privacy'
-      preLoaderRoute: typeof LegalPrivacyRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/legal/privacy'
+      preLoaderRoute: typeof LocaleLegalPrivacyRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/legal/terms': {
-      id: '/legal/terms'
+    '/$locale/legal/terms': {
+      id: '/$locale/legal/terms'
       path: '/legal/terms'
-      fullPath: '/legal/terms'
-      preLoaderRoute: typeof LegalTermsRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/legal/terms'
+      preLoaderRoute: typeof LocaleLegalTermsRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/onboarding/': {
-      id: '/onboarding/'
+    '/$locale/onboarding/': {
+      id: '/$locale/onboarding/'
       path: '/onboarding'
-      fullPath: '/onboarding/'
-      preLoaderRoute: typeof OnboardingIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/$locale/onboarding/'
+      preLoaderRoute: typeof LocaleOnboardingIndexRouteImport
+      parentRoute: typeof LocaleRoute
     }
-    '/_authenticated/app/': {
-      id: '/_authenticated/app/'
+    '/$locale/_authenticated/app/': {
+      id: '/$locale/_authenticated/app/'
       path: '/app'
-      fullPath: '/app/'
-      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/app/'
+      preLoaderRoute: typeof LocaleAuthenticatedAppIndexRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/_authenticated/app/client': {
-      id: '/_authenticated/app/client'
+    '/$locale/_authenticated/app/client': {
+      id: '/$locale/_authenticated/app/client'
       path: '/app/client'
-      fullPath: '/app/client'
-      preLoaderRoute: typeof AuthenticatedAppClientRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/app/client'
+      preLoaderRoute: typeof LocaleAuthenticatedAppClientRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/_authenticated/app/find-work': {
-      id: '/_authenticated/app/find-work'
+    '/$locale/_authenticated/app/find-work': {
+      id: '/$locale/_authenticated/app/find-work'
       path: '/app/find-work'
-      fullPath: '/app/find-work'
-      preLoaderRoute: typeof AuthenticatedAppFindWorkRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/app/find-work'
+      preLoaderRoute: typeof LocaleAuthenticatedAppFindWorkRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/_authenticated/app/provider': {
-      id: '/_authenticated/app/provider'
+    '/$locale/_authenticated/app/provider': {
+      id: '/$locale/_authenticated/app/provider'
       path: '/app/provider'
-      fullPath: '/app/provider'
-      preLoaderRoute: typeof AuthenticatedAppProviderRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/app/provider'
+      preLoaderRoute: typeof LocaleAuthenticatedAppProviderRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/_authenticated/app/seeker': {
-      id: '/_authenticated/app/seeker'
+    '/$locale/_authenticated/app/seeker': {
+      id: '/$locale/_authenticated/app/seeker'
       path: '/app/seeker'
-      fullPath: '/app/seeker'
-      preLoaderRoute: typeof AuthenticatedAppSeekerRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      fullPath: '/$locale/app/seeker'
+      preLoaderRoute: typeof LocaleAuthenticatedAppSeekerRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/auth/google/callback': {
-      id: '/auth/google/callback'
+    '/$locale/auth/google/callback': {
+      id: '/$locale/auth/google/callback'
       path: '/google/callback'
-      fullPath: '/auth/google/callback'
-      preLoaderRoute: typeof AuthGoogleCallbackRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/bn/_authenticated/account': {
-      id: '/bn/_authenticated/account'
-      path: '/account'
-      fullPath: '/bn/account'
-      preLoaderRoute: typeof BnAuthenticatedAccountRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/_authenticated/profile': {
-      id: '/bn/_authenticated/profile'
-      path: '/profile'
-      fullPath: '/bn/profile'
-      preLoaderRoute: typeof BnAuthenticatedProfileRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/_authenticated/settings': {
-      id: '/bn/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/bn/settings'
-      preLoaderRoute: typeof BnAuthenticatedSettingsRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/auth/forgot-password': {
-      id: '/bn/auth/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/bn/auth/forgot-password'
-      preLoaderRoute: typeof BnAuthForgotPasswordRouteImport
-      parentRoute: typeof BnAuthRoute
-    }
-    '/bn/auth/login': {
-      id: '/bn/auth/login'
-      path: '/login'
-      fullPath: '/bn/auth/login'
-      preLoaderRoute: typeof BnAuthLoginRouteImport
-      parentRoute: typeof BnAuthRoute
-    }
-    '/bn/auth/register': {
-      id: '/bn/auth/register'
-      path: '/register'
-      fullPath: '/bn/auth/register'
-      preLoaderRoute: typeof BnAuthRegisterRouteImport
-      parentRoute: typeof BnAuthRoute
-    }
-    '/bn/auth/reset-password': {
-      id: '/bn/auth/reset-password'
-      path: '/reset-password'
-      fullPath: '/bn/auth/reset-password'
-      preLoaderRoute: typeof BnAuthResetPasswordRouteImport
-      parentRoute: typeof BnAuthRoute
-    }
-    '/bn/auth/verify': {
-      id: '/bn/auth/verify'
-      path: '/verify'
-      fullPath: '/bn/auth/verify'
-      preLoaderRoute: typeof BnAuthVerifyRouteImport
-      parentRoute: typeof BnAuthRoute
-    }
-    '/bn/auth/verify-email': {
-      id: '/bn/auth/verify-email'
-      path: '/verify-email'
-      fullPath: '/bn/auth/verify-email'
-      preLoaderRoute: typeof BnAuthVerifyEmailRouteImport
-      parentRoute: typeof BnAuthRoute
-    }
-    '/bn/jobs/': {
-      id: '/bn/jobs/'
-      path: '/'
-      fullPath: '/bn/jobs/'
-      preLoaderRoute: typeof BnJobsIndexRouteImport
-      parentRoute: typeof BnJobsRoute
-    }
-    '/bn/jobs/$jobId': {
-      id: '/bn/jobs/$jobId'
-      path: '/$jobId'
-      fullPath: '/bn/jobs/$jobId'
-      preLoaderRoute: typeof BnJobsJobIdRouteImport
-      parentRoute: typeof BnJobsRoute
-    }
-    '/bn/legal/privacy': {
-      id: '/bn/legal/privacy'
-      path: '/legal/privacy'
-      fullPath: '/bn/legal/privacy'
-      preLoaderRoute: typeof BnLegalPrivacyRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/legal/terms': {
-      id: '/bn/legal/terms'
-      path: '/legal/terms'
-      fullPath: '/bn/legal/terms'
-      preLoaderRoute: typeof BnLegalTermsRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/onboarding/': {
-      id: '/bn/onboarding/'
-      path: '/onboarding'
-      fullPath: '/bn/onboarding/'
-      preLoaderRoute: typeof BnOnboardingIndexRouteImport
-      parentRoute: typeof BnRoute
-    }
-    '/bn/_authenticated/app/': {
-      id: '/bn/_authenticated/app/'
-      path: '/app'
-      fullPath: '/bn/app/'
-      preLoaderRoute: typeof BnAuthenticatedAppIndexRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/_authenticated/app/client': {
-      id: '/bn/_authenticated/app/client'
-      path: '/app/client'
-      fullPath: '/bn/app/client'
-      preLoaderRoute: typeof BnAuthenticatedAppClientRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/_authenticated/app/find-work': {
-      id: '/bn/_authenticated/app/find-work'
-      path: '/app/find-work'
-      fullPath: '/bn/app/find-work'
-      preLoaderRoute: typeof BnAuthenticatedAppFindWorkRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/_authenticated/app/provider': {
-      id: '/bn/_authenticated/app/provider'
-      path: '/app/provider'
-      fullPath: '/bn/app/provider'
-      preLoaderRoute: typeof BnAuthenticatedAppProviderRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/_authenticated/app/seeker': {
-      id: '/bn/_authenticated/app/seeker'
-      path: '/app/seeker'
-      fullPath: '/bn/app/seeker'
-      preLoaderRoute: typeof BnAuthenticatedAppSeekerRouteImport
-      parentRoute: typeof BnAuthenticatedRoute
-    }
-    '/bn/auth/google/callback': {
-      id: '/bn/auth/google/callback'
-      path: '/google/callback'
-      fullPath: '/bn/auth/google/callback'
-      preLoaderRoute: typeof BnAuthGoogleCallbackRouteImport
-      parentRoute: typeof BnAuthRoute
+      fullPath: '/$locale/auth/google/callback'
+      preLoaderRoute: typeof LocaleAuthGoogleCallbackRouteImport
+      parentRoute: typeof LocaleAuthRoute
     }
   }
 }
 
-interface AuthenticatedRouteChildren {
-  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
-  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
-  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
-  AuthenticatedAppClientRoute: typeof AuthenticatedAppClientRoute
-  AuthenticatedAppFindWorkRoute: typeof AuthenticatedAppFindWorkRoute
-  AuthenticatedAppProviderRoute: typeof AuthenticatedAppProviderRoute
-  AuthenticatedAppSeekerRoute: typeof AuthenticatedAppSeekerRoute
-  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+interface LocaleAuthenticatedRouteChildren {
+  LocaleAuthenticatedAccountRoute: typeof LocaleAuthenticatedAccountRoute
+  LocaleAuthenticatedProfileRoute: typeof LocaleAuthenticatedProfileRoute
+  LocaleAuthenticatedSettingsRoute: typeof LocaleAuthenticatedSettingsRoute
+  LocaleAuthenticatedAppClientRoute: typeof LocaleAuthenticatedAppClientRoute
+  LocaleAuthenticatedAppFindWorkRoute: typeof LocaleAuthenticatedAppFindWorkRoute
+  LocaleAuthenticatedAppProviderRoute: typeof LocaleAuthenticatedAppProviderRoute
+  LocaleAuthenticatedAppSeekerRoute: typeof LocaleAuthenticatedAppSeekerRoute
+  LocaleAuthenticatedAppIndexRoute: typeof LocaleAuthenticatedAppIndexRoute
 }
 
-const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
-  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
-  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
-  AuthenticatedAppClientRoute: AuthenticatedAppClientRoute,
-  AuthenticatedAppFindWorkRoute: AuthenticatedAppFindWorkRoute,
-  AuthenticatedAppProviderRoute: AuthenticatedAppProviderRoute,
-  AuthenticatedAppSeekerRoute: AuthenticatedAppSeekerRoute,
-  AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+const LocaleAuthenticatedRouteChildren: LocaleAuthenticatedRouteChildren = {
+  LocaleAuthenticatedAccountRoute: LocaleAuthenticatedAccountRoute,
+  LocaleAuthenticatedProfileRoute: LocaleAuthenticatedProfileRoute,
+  LocaleAuthenticatedSettingsRoute: LocaleAuthenticatedSettingsRoute,
+  LocaleAuthenticatedAppClientRoute: LocaleAuthenticatedAppClientRoute,
+  LocaleAuthenticatedAppFindWorkRoute: LocaleAuthenticatedAppFindWorkRoute,
+  LocaleAuthenticatedAppProviderRoute: LocaleAuthenticatedAppProviderRoute,
+  LocaleAuthenticatedAppSeekerRoute: LocaleAuthenticatedAppSeekerRoute,
+  LocaleAuthenticatedAppIndexRoute: LocaleAuthenticatedAppIndexRoute,
 }
 
-const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
-  AuthenticatedRouteChildren,
+const LocaleAuthenticatedRouteWithChildren =
+  LocaleAuthenticatedRoute._addFileChildren(LocaleAuthenticatedRouteChildren)
+
+interface LocaleAuthRouteChildren {
+  LocaleAuthForgotPasswordRoute: typeof LocaleAuthForgotPasswordRoute
+  LocaleAuthLoginRoute: typeof LocaleAuthLoginRoute
+  LocaleAuthRegisterRoute: typeof LocaleAuthRegisterRoute
+  LocaleAuthResetPasswordRoute: typeof LocaleAuthResetPasswordRoute
+  LocaleAuthVerifyRoute: typeof LocaleAuthVerifyRoute
+  LocaleAuthVerifyEmailRoute: typeof LocaleAuthVerifyEmailRoute
+  LocaleAuthGoogleCallbackRoute: typeof LocaleAuthGoogleCallbackRoute
+}
+
+const LocaleAuthRouteChildren: LocaleAuthRouteChildren = {
+  LocaleAuthForgotPasswordRoute: LocaleAuthForgotPasswordRoute,
+  LocaleAuthLoginRoute: LocaleAuthLoginRoute,
+  LocaleAuthRegisterRoute: LocaleAuthRegisterRoute,
+  LocaleAuthResetPasswordRoute: LocaleAuthResetPasswordRoute,
+  LocaleAuthVerifyRoute: LocaleAuthVerifyRoute,
+  LocaleAuthVerifyEmailRoute: LocaleAuthVerifyEmailRoute,
+  LocaleAuthGoogleCallbackRoute: LocaleAuthGoogleCallbackRoute,
+}
+
+const LocaleAuthRouteWithChildren = LocaleAuthRoute._addFileChildren(
+  LocaleAuthRouteChildren,
 )
 
-interface AuthRouteChildren {
-  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthRegisterRoute: typeof AuthRegisterRoute
-  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
-  AuthVerifyRoute: typeof AuthVerifyRoute
-  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute
-  AuthGoogleCallbackRoute: typeof AuthGoogleCallbackRoute
+interface LocaleJobsRouteChildren {
+  LocaleJobsJobIdRoute: typeof LocaleJobsJobIdRoute
+  LocaleJobsIndexRoute: typeof LocaleJobsIndexRoute
 }
 
-const AuthRouteChildren: AuthRouteChildren = {
-  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
-  AuthLoginRoute: AuthLoginRoute,
-  AuthRegisterRoute: AuthRegisterRoute,
-  AuthResetPasswordRoute: AuthResetPasswordRoute,
-  AuthVerifyRoute: AuthVerifyRoute,
-  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
-  AuthGoogleCallbackRoute: AuthGoogleCallbackRoute,
+const LocaleJobsRouteChildren: LocaleJobsRouteChildren = {
+  LocaleJobsJobIdRoute: LocaleJobsJobIdRoute,
+  LocaleJobsIndexRoute: LocaleJobsIndexRoute,
 }
 
-const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
-
-interface BnAuthenticatedRouteChildren {
-  BnAuthenticatedAccountRoute: typeof BnAuthenticatedAccountRoute
-  BnAuthenticatedProfileRoute: typeof BnAuthenticatedProfileRoute
-  BnAuthenticatedSettingsRoute: typeof BnAuthenticatedSettingsRoute
-  BnAuthenticatedAppClientRoute: typeof BnAuthenticatedAppClientRoute
-  BnAuthenticatedAppFindWorkRoute: typeof BnAuthenticatedAppFindWorkRoute
-  BnAuthenticatedAppProviderRoute: typeof BnAuthenticatedAppProviderRoute
-  BnAuthenticatedAppSeekerRoute: typeof BnAuthenticatedAppSeekerRoute
-  BnAuthenticatedAppIndexRoute: typeof BnAuthenticatedAppIndexRoute
-}
-
-const BnAuthenticatedRouteChildren: BnAuthenticatedRouteChildren = {
-  BnAuthenticatedAccountRoute: BnAuthenticatedAccountRoute,
-  BnAuthenticatedProfileRoute: BnAuthenticatedProfileRoute,
-  BnAuthenticatedSettingsRoute: BnAuthenticatedSettingsRoute,
-  BnAuthenticatedAppClientRoute: BnAuthenticatedAppClientRoute,
-  BnAuthenticatedAppFindWorkRoute: BnAuthenticatedAppFindWorkRoute,
-  BnAuthenticatedAppProviderRoute: BnAuthenticatedAppProviderRoute,
-  BnAuthenticatedAppSeekerRoute: BnAuthenticatedAppSeekerRoute,
-  BnAuthenticatedAppIndexRoute: BnAuthenticatedAppIndexRoute,
-}
-
-const BnAuthenticatedRouteWithChildren = BnAuthenticatedRoute._addFileChildren(
-  BnAuthenticatedRouteChildren,
+const LocaleJobsRouteWithChildren = LocaleJobsRoute._addFileChildren(
+  LocaleJobsRouteChildren,
 )
 
-interface BnAuthRouteChildren {
-  BnAuthForgotPasswordRoute: typeof BnAuthForgotPasswordRoute
-  BnAuthLoginRoute: typeof BnAuthLoginRoute
-  BnAuthRegisterRoute: typeof BnAuthRegisterRoute
-  BnAuthResetPasswordRoute: typeof BnAuthResetPasswordRoute
-  BnAuthVerifyRoute: typeof BnAuthVerifyRoute
-  BnAuthVerifyEmailRoute: typeof BnAuthVerifyEmailRoute
-  BnAuthGoogleCallbackRoute: typeof BnAuthGoogleCallbackRoute
+interface LocaleRouteChildren {
+  LocaleAuthenticatedRoute: typeof LocaleAuthenticatedRouteWithChildren
+  LocaleAuthRoute: typeof LocaleAuthRouteWithChildren
+  LocaleJobsRoute: typeof LocaleJobsRouteWithChildren
+  LocaleWorkersRoute: typeof LocaleWorkersRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
+  LocaleLegalPrivacyRoute: typeof LocaleLegalPrivacyRoute
+  LocaleLegalTermsRoute: typeof LocaleLegalTermsRoute
+  LocaleOnboardingIndexRoute: typeof LocaleOnboardingIndexRoute
 }
 
-const BnAuthRouteChildren: BnAuthRouteChildren = {
-  BnAuthForgotPasswordRoute: BnAuthForgotPasswordRoute,
-  BnAuthLoginRoute: BnAuthLoginRoute,
-  BnAuthRegisterRoute: BnAuthRegisterRoute,
-  BnAuthResetPasswordRoute: BnAuthResetPasswordRoute,
-  BnAuthVerifyRoute: BnAuthVerifyRoute,
-  BnAuthVerifyEmailRoute: BnAuthVerifyEmailRoute,
-  BnAuthGoogleCallbackRoute: BnAuthGoogleCallbackRoute,
+const LocaleRouteChildren: LocaleRouteChildren = {
+  LocaleAuthenticatedRoute: LocaleAuthenticatedRouteWithChildren,
+  LocaleAuthRoute: LocaleAuthRouteWithChildren,
+  LocaleJobsRoute: LocaleJobsRouteWithChildren,
+  LocaleWorkersRoute: LocaleWorkersRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
+  LocaleLegalPrivacyRoute: LocaleLegalPrivacyRoute,
+  LocaleLegalTermsRoute: LocaleLegalTermsRoute,
+  LocaleOnboardingIndexRoute: LocaleOnboardingIndexRoute,
 }
 
-const BnAuthRouteWithChildren =
-  BnAuthRoute._addFileChildren(BnAuthRouteChildren)
-
-interface BnJobsRouteChildren {
-  BnJobsJobIdRoute: typeof BnJobsJobIdRoute
-  BnJobsIndexRoute: typeof BnJobsIndexRoute
-}
-
-const BnJobsRouteChildren: BnJobsRouteChildren = {
-  BnJobsJobIdRoute: BnJobsJobIdRoute,
-  BnJobsIndexRoute: BnJobsIndexRoute,
-}
-
-const BnJobsRouteWithChildren =
-  BnJobsRoute._addFileChildren(BnJobsRouteChildren)
-
-interface BnRouteChildren {
-  BnAuthenticatedRoute: typeof BnAuthenticatedRouteWithChildren
-  BnAuthRoute: typeof BnAuthRouteWithChildren
-  BnJobsRoute: typeof BnJobsRouteWithChildren
-  BnWorkersRoute: typeof BnWorkersRoute
-  BnIndexRoute: typeof BnIndexRoute
-  BnLegalPrivacyRoute: typeof BnLegalPrivacyRoute
-  BnLegalTermsRoute: typeof BnLegalTermsRoute
-  BnOnboardingIndexRoute: typeof BnOnboardingIndexRoute
-}
-
-const BnRouteChildren: BnRouteChildren = {
-  BnAuthenticatedRoute: BnAuthenticatedRouteWithChildren,
-  BnAuthRoute: BnAuthRouteWithChildren,
-  BnJobsRoute: BnJobsRouteWithChildren,
-  BnWorkersRoute: BnWorkersRoute,
-  BnIndexRoute: BnIndexRoute,
-  BnLegalPrivacyRoute: BnLegalPrivacyRoute,
-  BnLegalTermsRoute: BnLegalTermsRoute,
-  BnOnboardingIndexRoute: BnOnboardingIndexRoute,
-}
-
-const BnRouteWithChildren = BnRoute._addFileChildren(BnRouteChildren)
-
-interface JobsRouteChildren {
-  JobsJobIdRoute: typeof JobsJobIdRoute
-  JobsIndexRoute: typeof JobsIndexRoute
-}
-
-const JobsRouteChildren: JobsRouteChildren = {
-  JobsJobIdRoute: JobsJobIdRoute,
-  JobsIndexRoute: JobsIndexRoute,
-}
-
-const JobsRouteWithChildren = JobsRoute._addFileChildren(JobsRouteChildren)
+const LocaleRouteWithChildren =
+  LocaleRoute._addFileChildren(LocaleRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  AuthRoute: AuthRouteWithChildren,
-  BnRoute: BnRouteWithChildren,
-  JobsRoute: JobsRouteWithChildren,
-  WorkersRoute: WorkersRoute,
-  LegalPrivacyRoute: LegalPrivacyRoute,
-  LegalTermsRoute: LegalTermsRoute,
-  OnboardingIndexRoute: OnboardingIndexRoute,
+  LocaleRoute: LocaleRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
