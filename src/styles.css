@@ -228,7 +228,6 @@
   body {
     @apply m-0 bg-background text-foreground antialiased;
     position: relative;
-    min-width: 20rem;
     transition:
       background-color 180ms ease,
       color 180ms ease;

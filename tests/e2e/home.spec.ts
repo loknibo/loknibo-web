@@ -54,12 +54,23 @@ test("supports desktop hover and keyboard menu entry", async ({ page }) => {
   await trigger.hover();
   const submenu = page.locator("#desktop-services-menu");
   await expect(submenu).toBeVisible();
+  await trigger.click();
+  await expect(submenu).toBeVisible();
 
+  const firstLink = submenu.getByRole("link").first();
+  const linkBox = await firstLink.boundingBox();
+  expect(linkBox).not.toBeNull();
+  if (linkBox) {
+    await page.mouse.move(linkBox.x + linkBox.width / 2, linkBox.y + linkBox.height / 2, {
+      steps: 12,
+    });
+  }
+  await expect(submenu).toBeVisible();
   await trigger.focus();
   await page.keyboard.press("Escape");
   await expect(submenu).toBeHidden();
   await trigger.press("ArrowDown");
-  await expect(submenu.getByRole("link").first()).toBeFocused();
+  await expect(firstLink).toBeFocused();
 });
 
 test("closes desktop navigation when clicking outside", async ({ page }) => {
@@ -115,6 +126,39 @@ test("renders landing interactions without browser errors", async ({ page }) => 
   expect(pageErrors).toEqual([]);
 });
 
+test("keeps mobile language selection within the navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await page
+    .locator("#mobile-navigation-panel")
+    .getByRole("combobox", { name: "Switch language" })
+    .click();
+  await page.getByRole("option", { name: "বাংলা", exact: true }).click();
+
+  await expect(page).toHaveURL("/bn");
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+  await expect(page.getByRole("button", { name: "নেভিগেশন মেনু খুলুন" })).toBeVisible();
+});
+
+test("reflows at 320px when a scrollbar gutter is reserved", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await page.addStyleTag({
+    content: "html { overflow-y: scroll; scrollbar-gutter: stable; }",
+  });
+
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    minimumBodyWidth: getComputedStyle(document.body).minWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+  expect(dimensions.minimumBodyWidth).toBe("0px");
+});
+
 test("switches to dark theme and keeps the preference", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
@@ -125,6 +169,106 @@ test("switches to dark theme and keeps the preference", async ({ page }) => {
 
   await expect(page.locator("html")).toHaveClass(darkClassPattern);
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+});
+
+test("keeps mobile and footer theme controls synchronized", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await page
+    .locator("#mobile-navigation-panel")
+    .getByRole("button", { name: "Switch to dark theme" })
+    .click();
+  await page.keyboard.press("Escape");
+
+  await expect(page.locator("html")).toHaveClass(darkClassPattern);
+  const footerToggle = page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: "Switch to light theme" });
+  await expect(footerToggle).toBeVisible();
+  await footerToggle.click();
+  await expect(page.locator("html")).not.toHaveClass(darkClassPattern);
+});
+
+test("keeps category discovery informational until filtering exists", async ({ page }) => {
+  await page.goto("/");
+
+  const categories = page.locator("#services");
+  await expect(categories.getByRole("listitem")).toHaveCount(4);
+  await expect(categories.getByRole("listitem").getByRole("link")).toHaveCount(0);
+  await expect(categories.getByRole("link", { name: "Explore local professionals" })).toBeVisible();
+});
+
+test("scrolls provider navigation directly to the provider audience", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Provider benefits" }).click();
+
+  const providerCard = page.locator("#for-providers");
+  await expect(providerCard).toBeVisible();
+  await expect.poll(async () => (await providerCard.boundingBox())?.y).toBeGreaterThanOrEqual(64);
+  await expect.poll(async () => (await providerCard.boundingBox())?.y).toBeLessThanOrEqual(144);
+});
+
+test("uses readable contrast in the closing and provider actions", async ({ page }) => {
+  await page.goto("/");
+
+  const contrastRatios = await page.evaluate(() => {
+    const getContrast = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!(element instanceof HTMLElement)) {
+        return 0;
+      }
+
+      const colorContext = document.createElement("canvas").getContext("2d");
+      if (!colorContext) {
+        return 0;
+      }
+      const toRgb = (value: string) => {
+        colorContext.clearRect(0, 0, 1, 1);
+        colorContext.fillStyle = value;
+        colorContext.fillRect(0, 0, 1, 1);
+        return Array.from(colorContext.getImageData(0, 0, 1, 1).data).slice(0, 3);
+      };
+      const luminance = (values: number[]) =>
+        values
+          .map((channel) => {
+            const normalized = channel / 255;
+            return normalized <= 0.04045
+              ? normalized / 12.92
+              : ((normalized + 0.055) / 1.055) ** 2.4;
+          })
+          .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+
+      const foreground = luminance(toRgb(getComputedStyle(element).color));
+      let backgroundElement: HTMLElement | null = element;
+      let background = [255, 255, 255];
+      while (backgroundElement) {
+        const color = getComputedStyle(backgroundElement).backgroundColor;
+        if (color !== "rgba(0, 0, 0, 0)") {
+          background = toRgb(color);
+          break;
+        }
+        backgroundElement = backgroundElement.parentElement;
+      }
+      const backgroundLuminance = luminance(background);
+      return (
+        (Math.max(foreground, backgroundLuminance) + 0.05) /
+        (Math.min(foreground, backgroundLuminance) + 0.05)
+      );
+    };
+
+    return {
+      ctaDescription: getContrast("[data-landing-cta-description]"),
+      ctaAction: getContrast("[data-landing-cta-primary]"),
+      providerAction: getContrast("[data-provider-action]"),
+    };
+  });
+
+  expect(contrastRatios.ctaDescription).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatios.ctaAction).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatios.providerAction).toBeGreaterThanOrEqual(4.5);
 });
 
 for (const width of [320, 360, 375, 390, 430, 768, 1024, 1280, 1440]) {

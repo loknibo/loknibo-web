@@ -15,7 +15,11 @@ import { getLocalizedPath } from "@/i18n/locale-utils";
 import { isSupportedLocale, supportedLocales } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
 
-export function LanguageSwitcher() {
+type LanguageSwitcherProps = {
+  onLocaleChange?: () => void;
+};
+
+export function LanguageSwitcher({ onLocaleChange }: LanguageSwitcherProps) {
   const [isReady, setIsReady] = useState(false);
   const router = useRouter();
   const location = useRouterState({ select: (state) => state.location });
@@ -39,6 +43,7 @@ export function LanguageSwitcher() {
       return;
     }
 
+    onLocaleChange?.();
     void router.navigate({
       href: getLocalizedPath(location.href, targetLocale),
       replace: true,

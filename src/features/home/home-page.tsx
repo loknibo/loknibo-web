@@ -100,15 +100,12 @@ function ServicesSection() {
             </p>
           </div>
           <ul className="grid border-t border-border sm:grid-cols-2">
-            {serviceCategories.map(({ icon, key }, index) => (
+            {serviceCategories.map(({ icon, key }) => (
               <li
                 className="border-b border-border sm:odd:border-r sm:even:pl-6 sm:odd:pr-6"
                 key={key}
               >
-                <LocalizedLink
-                  className="group flex min-h-40 items-start justify-between gap-5 py-6 sm:min-h-44"
-                  to={`/workers?category=${key}`}
-                >
+                <div className="flex min-h-40 items-start py-6 sm:min-h-44">
                   <span>
                     <HugeiconsIcon aria-hidden="true" className="size-6 text-primary" icon={icon} />
                     <span className="mt-6 block text-lg font-medium">
@@ -118,13 +115,7 @@ function ServicesSection() {
                       {t(`services.categories.${key}.description`)}
                     </span>
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="mt-1 text-xs text-muted-foreground transition-transform duration-150 group-hover:translate-x-1 motion-reduce:transform-none"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </LocalizedLink>
+                </div>
               </li>
             ))}
           </ul>
@@ -185,10 +176,7 @@ function AudiencesSection() {
         <div className="max-w-3xl">
           <SectionHeading>{t("audiences.title")}</SectionHeading>
         </div>
-        <div
-          className="mt-12 grid overflow-hidden rounded-[var(--radius-xl)] border border-border lg:grid-cols-2"
-          id="for-providers"
-        >
+        <div className="mt-12 grid overflow-hidden rounded-[var(--radius-xl)] border border-border lg:grid-cols-2">
           <div className="flex min-h-96 flex-col bg-card p-7 sm:p-10 lg:p-12">
             <div className="flex items-center gap-3 text-sm text-primary">
               <Home01IconBlock />
@@ -207,7 +195,10 @@ function AudiencesSection() {
               <HugeiconsIcon aria-hidden="true" icon={ArrowRight01Icon} />
             </LocalizedLink>
           </div>
-          <div className="flex min-h-96 flex-col border-t border-border bg-brand-soft p-7 sm:p-10 lg:border-t-0 lg:border-l lg:p-12">
+          <div
+            className="flex min-h-96 scroll-mt-28 flex-col border-t border-border bg-brand-soft p-7 sm:p-10 lg:border-t-0 lg:border-l lg:p-12"
+            id="for-providers"
+          >
             <div className="flex items-center gap-3 text-sm text-primary">
               <BriefcaseIconBlock />
             </div>
@@ -218,7 +209,8 @@ function AudiencesSection() {
               {t("audiences.provider.description")}
             </p>
             <LocalizedLink
-              className="mt-7 inline-flex items-center gap-2 font-medium text-primary"
+              data-provider-action
+              className="mt-7 inline-flex items-center gap-2 font-medium text-foreground"
               to="/auth/register"
             >
               {t("audiences.provider.action")}
@@ -287,13 +279,17 @@ function ClosingSection() {
             <h2 className="max-w-3xl text-4xl leading-tight font-semibold tracking-[-0.045em] text-balance sm:text-5xl [&:lang(bn)]:tracking-normal">
               {t("cta.title")}
             </h2>
-            <p className="mt-5 max-w-xl leading-7 text-primary-foreground/80">
+            <p
+              className="mt-5 max-w-xl leading-7 text-primary-foreground"
+              data-landing-cta-description
+            >
               {t("cta.description")}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
             <LocalizedLink
-              className={buttonVariants({ variant: "secondary", size: "lg" })}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+              data-landing-cta-primary
               to="/workers"
             >
               {t("cta.findService")}
