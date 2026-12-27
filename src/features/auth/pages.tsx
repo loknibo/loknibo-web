@@ -126,12 +126,12 @@ export function LoginPage({ method: searchMethod }: LoginPageProps) {
         )}
         {primaryMethod && (
           <div className="flex w-full justify-center flex-col">
-          <AuthOtherOptions
-            disabled={!ready || pending}
-            onSelect={selectMethod}
-            primaryMethod={primaryMethod}
-            purpose="login"
-          />
+            <AuthOtherOptions
+              disabled={!ready || pending}
+              onSelect={selectMethod}
+              primaryMethod={primaryMethod}
+              purpose="login"
+            />
           </div>
         )}
       </div>
@@ -450,15 +450,14 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
           >
             {t("auth:register.submit")}
           </Button>
-           <div className="flex w-full justify-center flex-col">
-
-          <AuthOtherOptions
-            disabled={!ready || isSubmitting || googlePending}
-            onSelect={selectMethod}
-            primaryMethod={method}
-            purpose="register"
+          <div className="flex w-full justify-center flex-col">
+            <AuthOtherOptions
+              disabled={!ready || isSubmitting || googlePending}
+              onSelect={selectMethod}
+              primaryMethod={method}
+              purpose="register"
             />
-            </div>
+          </div>
         </FieldGroup>
       </form>
     </AuthPageShell>
@@ -619,9 +618,15 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
               values={{ destination }}
             />
           </p>
-          <p aria-live="polite" className="mt-2 font-medium text-primary empty:mt-0" role="status">
-            {resent ? t("auth:verify.resent") : null}
-          </p>
+          {resent ? (
+            <p
+              aria-live="polite"
+              className="mt-2 font-medium text-primary empty:mt-0"
+              role="status"
+            >
+              {t("auth:verify.resent")}
+            </p>
+          ) : null}
         </AuthNotice>
         <AuthDevNote>{t("auth:verify.mockHint")}</AuthDevNote>
         <form noValidate onSubmit={verify}>

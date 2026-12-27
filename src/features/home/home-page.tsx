@@ -296,7 +296,8 @@ function ClosingSection() {
               <HugeiconsIcon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
             </LocalizedLink>
             <LocalizedLink
-              className="inline-flex h-9 items-center justify-center rounded-lg border border-primary-foreground/35 px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+              // className={buttonVariants({ variant: "default", size: "lg" })}
+              className="inline-flex h-9 items-center justify-center border rounded-full border-primary-foreground/35 px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10"
               to="/auth/register"
             >
               {t("cta.becomeProvider")}

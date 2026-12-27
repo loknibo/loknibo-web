@@ -59,7 +59,12 @@ export function AuthOtpField({
       >
         <InputOTPGroup className="gap-0 bg-card">
           {codeSlotIndexes.map((slotIndex) => (
-            <InputOTPSlot aria-invalid={Boolean(error)} index={slotIndex} key={slotIndex} />
+            <InputOTPSlot
+              aria-invalid={Boolean(error)}
+              index={slotIndex}
+              key={slotIndex}
+              className="size-12"
+            />
           ))}
         </InputOTPGroup>
       </InputOTP>
