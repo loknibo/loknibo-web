@@ -17,8 +17,8 @@ describe("i18n instances", () => {
     await bangla.changeLanguage("bn");
     await english.changeLanguage("en");
 
-    expect(english.t("notFoundTitle")).toBe("Page not found");
-    expect(bangla.t("notFoundTitle")).toBe("পাতাটি পাওয়া যায়নি");
+    expect(english.t("notFoundTitle")).toBe("Looks like you've taken a wrong turn.");
+    expect(bangla.t("notFoundTitle")).toBe("মনে হচ্ছে আপনি ভুল পথে এসেছেন।");
   });
 
   it("formats locale-sensitive values without changing IDs", () => {

@@ -71,7 +71,10 @@ test("supports localized dynamic and authenticated routes", async ({ page }) => 
 test("keeps unknown locale prefixes as 404 pages", async ({ page }) => {
   await page.goto("/fr/jobs");
 
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Looks like you've taken a wrong turn." }),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 

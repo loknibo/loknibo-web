@@ -9,9 +9,10 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
-import { I18nextProvider, useTranslation } from "react-i18next";
+import { I18nextProvider } from "react-i18next";
 
 import { AuthFormDraftProvider } from "@/features/auth/auth-form-draft";
+import { NotFoundPage } from "@/features/not-found/not-found-page";
 import { getLocaleFromPathname } from "@/i18n/locale-utils";
 import { localeConfig } from "@/i18n/locales";
 import type { RouterContext } from "@/lib/router-context";
@@ -37,17 +38,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFoundPage,
   shellComponent: RootDocument,
 });
-
-function NotFoundPage() {
-  const { t } = useTranslation("common");
-
-  return (
-    <main className="site-container py-16">
-      <h1 className="text-3xl font-semibold">{t("notFoundTitle")}</h1>
-      <p className="mt-3 text-muted-foreground">{t("notFoundDescription")}</p>
-    </main>
-  );
-}
 
 function RootComponent() {
   const { i18n, queryClient } = Route.useRouteContext();
