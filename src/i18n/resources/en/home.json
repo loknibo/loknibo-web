@@ -1,55 +1,115 @@
 {
   "meta": {
-    "title": "Loknibo | Local services and work",
-    "description": "Find local service professionals, post work, and build a dependable work network across Bangladesh."
+    "title": "Loknibo | A local connection. A trusted helping hand.",
+    "description": "Find trusted local help for everyday services, share the work you need done, and connect with skilled service providers across Bangladesh."
   },
-  "title": "Find the help you need, close to home.",
-  "description": "Discover local service professionals, post jobs, and build a dependable work network in your area.",
-  "actions": {
-    "findWorker": "Find a worker",
-    "browseJobs": "Browse jobs"
+  "hero": {
+    "title": "Find trusted help for the things that matter.",
+    "description": "From everyday home repairs to skilled local services, find the right people for the work you need done.",
+    "tagline": "A local connection. A trusted helping hand.",
+    "findService": "Find a service",
+    "becomeProvider": "Become a service provider",
+    "sceneLabel": "Illustration of a local technician servicing an air conditioner inside a Bangladesh home."
   },
-  "benefits": {
-    "local": "Area-based discovery",
-    "singleAccount": "One account, two ways to work"
-  },
-  "preview": {
-    "label": "Loknibo marketplace preview",
-    "title": "Services near your area",
-    "description": "Explore by need and availability",
-    "location": "Dhaka",
-    "assurance": "Profiles, jobs, proposals, and messaging in one workspace."
-  },
-  "categories": {
-    "home": {
-      "title": "Home services",
-      "description": "Cleaning, repairs, and household support"
-    },
-    "trades": {
-      "title": "Skilled trades",
-      "description": "Electrical, plumbing, AC, and appliance work"
-    },
-    "construction": {
-      "title": "Construction",
-      "description": "Maintenance and construction workers"
-    },
-    "delivery": {
-      "title": "Delivery",
-      "description": "Local transport and delivery services"
+  "services": {
+    "title": "Whatever needs fixing, start here.",
+    "description": "Find people with the skills to get everyday jobs done, from quick repairs to ongoing work.",
+    "browse": "Explore local professionals",
+    "categories": {
+      "home": {
+        "title": "Home services",
+        "description": "Cleaning and dependable support around the home."
+      },
+      "trades": {
+        "title": "Skilled trades",
+        "description": "Electrical, plumbing, AC, and appliance work."
+      },
+      "construction": {
+        "title": "Construction & repair",
+        "description": "Practical help for maintenance and building work."
+      },
+      "delivery": {
+        "title": "Moving & delivery",
+        "description": "Local transport and everyday moving support."
+      }
     }
   },
-  "steps": {
-    "describe": {
-      "title": "Describe the work",
-      "description": "Search for a service or post a one-time or recurring job."
-    },
-    "connect": {
-      "title": "Connect locally",
-      "description": "Review profiles, applications, proposals, and service areas."
-    },
-    "manage": {
-      "title": "Manage the job",
-      "description": "Move from acceptance to hiring, messaging, and reviews."
+  "how": {
+    "title": "Getting the right help shouldn't be complicated.",
+    "description": "Keep the work clear from the first request to the final conversation.",
+    "steps": {
+      "describe": {
+        "title": "Tell us what you need",
+        "description": "Describe the work, add a location, and share the details that matter."
+      },
+      "compare": {
+        "title": "Compare your options",
+        "description": "Review relevant profiles and proposals, then choose someone who fits your needs."
+      },
+      "connect": {
+        "title": "Get the work moving",
+        "description": "Discuss the details, agree on the work, and start when you are both ready."
+      }
     }
+  },
+  "audiences": {
+    "title": "One place. Better opportunities on both sides.",
+    "seeker": {
+      "title": "Find the right person for the job.",
+      "description": "Share what you need, hear from service providers, compare your options, and choose the help that works for you.",
+      "action": "Find a service"
+    },
+    "provider": {
+      "title": "Let more people discover your skills.",
+      "description": "Create your professional profile, show the services you offer, and connect with people looking for your expertise.",
+      "action": "Join as a provider"
+    }
+  },
+  "why": {
+    "title": "Finding local help, made more straightforward.",
+    "description": "Loknibo keeps the important parts of a service connection clear, without overstating what happens next.",
+    "items": {
+      "local": {
+        "title": "Local connections",
+        "description": "Discover service providers based on the areas where you need help."
+      },
+      "choices": {
+        "title": "More informed choices",
+        "description": "Review available profiles and proposals before deciding who to hire."
+      },
+      "conversation": {
+        "title": "Clear conversations",
+        "description": "Discuss the job and work out the details before getting started."
+      },
+      "flexibility": {
+        "title": "Flexible work",
+        "description": "Look for help with a one-time task or an ongoing service arrangement."
+      }
+    }
+  },
+  "demo": {
+    "title": "See how a local connection comes together.",
+    "description": "A clear job request gives service providers enough context to respond with useful options. The seeker can compare those options before choosing a next step.",
+    "illustration": "Illustrative example. No real customer, provider, proposal, or rating is shown.",
+    "jobLabel": "Job request",
+    "jobTitle": "Service the AC at a Dhanmondi flat",
+    "jobDescription": "The split AC is running but not cooling well. The home is available on Friday afternoon.",
+    "jobLocation": "Dhanmondi, Dhaka",
+    "jobTiming": "One-time job",
+    "proposalsLabel": "Compare proposals",
+    "proposalOne": {
+      "label": "Option 1",
+      "description": "Can inspect the indoor and outdoor units, clean the filters, and check the cooling issue first."
+    },
+    "proposalTwo": {
+      "label": "Option 2",
+      "description": "Available Friday afternoon and can explain any repair or part replacement needed before work begins."
+    }
+  },
+  "cta": {
+    "title": "Your next task starts with the right connection.",
+    "description": "Whether you need a hand or have skills to share, Loknibo helps bring the two together.",
+    "findService": "Find a service",
+    "becomeProvider": "Become a provider"
   }
 }
