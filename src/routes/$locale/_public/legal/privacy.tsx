@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { WorkersPage } from "@/features/marketplace/pages";
+import { PrivacyPage } from "@/features/legal/pages";
 import { createPageHead } from "@/i18n/seo";
 
-export const Route = createFileRoute("/$locale/workers")({
-  component: WorkersPage,
+export const Route = createFileRoute("/$locale/_public/legal/privacy")({
+  component: PrivacyPage,
   head: ({ match }) =>
     createPageHead({
       i18n: match.context.i18n,
       locale: match.context.locale,
-      page: "workers",
+      page: "privacy",
       pathname: match.pathname,
     }),
 });

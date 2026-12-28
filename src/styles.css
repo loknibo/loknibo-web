@@ -252,6 +252,10 @@
     @apply min-h-(--control-height) items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground;
   }
 
+  [data-active-page] {
+    @apply bg-muted text-foreground;
+  }
+
   .hero-grid {
     @apply grid items-center gap-14 lg:grid-cols-[1fr_0.9fr];
   }

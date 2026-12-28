@@ -8,8 +8,10 @@
   "privacy": "Privacy",
   "terms": "Terms",
   "public": {
+    "discover": "Discover",
     "findServices": "Find Services",
-    "howItWorks": "How It Works",
+    "howItWorks": "How it works",
+    "forProfessionals": "For professionals",
     "forProviders": "For Service Providers",
     "about": "About",
     "login": "Log in",

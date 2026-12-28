@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { JobDetailsPage } from "@/features/marketplace/pages";
 import { createPageHead } from "@/i18n/seo";
 
-export const Route = createFileRoute("/$locale/jobs/$jobId")({
+export const Route = createFileRoute("/$locale/_public/jobs/$jobId")({
   component: JobDetailsRoutePage,
   head: ({ match, params }) =>
     createPageHead({

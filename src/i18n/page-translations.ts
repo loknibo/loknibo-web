@@ -1,11 +1,23 @@
 export const pageTranslationKeys = {
+  about: {
+    title: "marketing:meta.about.title",
+    description: "marketing:meta.about.description",
+  },
   account: {
     title: "profile:account.title",
     description: "profile:account.description",
   },
+  discover: {
+    title: "marketing:meta.discover.title",
+    description: "marketing:meta.discover.description",
+  },
   forgotPassword: {
     title: "auth:forgotPassword.title",
     description: "auth:forgotPassword.description",
+  },
+  forProfessionals: {
+    title: "marketing:meta.forProfessionals.title",
+    description: "marketing:meta.forProfessionals.description",
   },
   googleCallback: {
     title: "auth:googleCallback.title",
@@ -14,6 +26,10 @@ export const pageTranslationKeys = {
   home: {
     title: "home:meta.title",
     description: "home:meta.description",
+  },
+  howItWorks: {
+    title: "marketing:meta.howItWorks.title",
+    description: "marketing:meta.howItWorks.description",
   },
   jobDetails: {
     title: "jobs:jobDetails.title",

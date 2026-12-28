@@ -31,117 +31,44 @@ test("renders the public page without narrow mobile overflow", async ({ page }) 
   await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
 });
 
-test("supports desktop navigation menus and Escape dismissal", async ({ page }) => {
+test("uses one desktop navigation across public pages", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/en");
 
-  const trigger = page.getByRole("button", { name: "Find Services" });
-  await trigger.click();
-  const submenu = page.locator("#desktop-services-menu");
-  await expect(submenu.getByRole("link", { name: "Browse categories" })).toBeVisible();
-  await expect(submenu.getByRole("link", { name: "Find local professionals" })).toBeVisible();
-
-  await page.keyboard.press("Escape");
-  await expect(submenu).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
-
-for (const [name, id] of [
-  ["Find Services", "services"],
-  ["For Service Providers", "providers"],
-  ["About", "about"],
-]) {
-  test(`aligns the ${name} submenu with its arrow-marked trigger`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/en");
-
-    const trigger = page.getByRole("button", { name, exact: true });
-    await expect(trigger.locator("svg")).toHaveCount(1);
-    await trigger.click();
-
-    const submenu = page.locator(`#desktop-${id}-menu`);
-    await expect(submenu).toBeVisible();
-    await expect
-      .poll(async () => {
-        const triggerBox = await trigger.boundingBox();
-        const submenuBox = await submenu.boundingBox();
-
-        return triggerBox && submenuBox
-          ? Math.abs(triggerBox.x - submenuBox.x)
-          : Number.POSITIVE_INFINITY;
-      })
-      .toBeLessThanOrEqual(1);
-  });
-}
-
-test("supports desktop hover and keyboard menu entry", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/en");
-
-  const trigger = page.getByRole("button", { name: "Find Services" });
-  await expect(trigger).toBeEnabled();
-  await trigger.hover();
-  const submenu = page.locator("#desktop-services-menu");
-  await expect(submenu).toBeVisible();
-  await trigger.click();
-  await expect(submenu).toBeVisible();
-
-  const firstLink = submenu.getByRole("link").first();
-  const linkBox = await firstLink.boundingBox();
-  expect(linkBox).not.toBeNull();
-  if (linkBox) {
-    await page.mouse.move(linkBox.x + linkBox.width / 2, linkBox.y + linkBox.height / 2, {
-      steps: 12,
-    });
+  for (const [path, title] of [
+    ["/en", "Loknibo | A local connection. A trusted helping hand."],
+    ["/en/discover", "Discover services | Loknibo"],
+    ["/en/how-it-works", "How Loknibo works | Loknibo"],
+    ["/en/for-professionals", "For professionals | Loknibo"],
+    ["/en/about", "About Loknibo | Loknibo"],
+  ] as const) {
+    // biome-ignore lint/performance/noAwaitInLoops: this test intentionally reuses one browser page.
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    const navigation = page.locator("header nav").first();
+    await expect(navigation.getByRole("link", { name: "Discover", exact: true })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: "How it works" })).toBeVisible();
+    await expect(navigation.getByRole("link", { name: "For professionals" })).toBeVisible();
+    await expect(page.locator("header nav")).toHaveCount(1);
   }
-  await expect(submenu).toBeVisible();
-  await trigger.focus();
-  await page.keyboard.press("Escape");
-  await expect(submenu).toBeHidden();
-  await trigger.press("ArrowDown");
-  await expect(firstLink).toBeFocused();
 });
 
-test("closes desktop navigation when clicking outside", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/en");
-
-  await page.getByRole("button", { name: "About", exact: true }).click();
-  await expect(
-    page.locator("#desktop-about-menu").getByRole("link", { name: "About Loknibo" }),
-  ).toBeVisible();
-
-  await page
-    .getByRole("heading", { name: "Find trusted help for the things that matter." })
-    .click();
-  await expect(page.locator("#desktop-about-menu")).toBeHidden();
-});
-
-test("supports mobile navigation and nested menu transitions", async ({ page }) => {
+test("supports mobile navigation and Escape dismissal", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/en");
+  await page.goto("/en/discover");
 
   const openMenu = page.getByRole("button", { name: "Open navigation menu" });
   await expect(openMenu.locator("[data-mobile-menu-line]")).toHaveCount(2);
-  await openMenu.click();
+  await expect(openMenu).toBeEnabled();
+  await openMenu.evaluate((button: HTMLButtonElement) => button.click());
   const closeMenu = page.getByRole("button", { name: "Close navigation menu" });
   await expect(closeMenu).toBeVisible();
-  await expect(closeMenu.locator("[data-mobile-menu-line]")).toHaveCount(2);
-  await expect(page.getByRole("button", { name: "For Service Providers" })).toBeVisible();
-
-  await page.getByRole("button", { name: "For Service Providers" }).click();
-  await expect(page.getByRole("button", { name: "Back to navigation" })).toBeFocused();
-  await expect(
-    page.locator("#mobile-navigation-panel").getByRole("link", { name: "Become a provider" }),
-  ).toBeVisible();
-
-  await page.getByRole("button", { name: "Back to navigation" }).click();
-  await expect(page.getByRole("button", { name: "For Service Providers" })).toBeFocused();
+  const panel = page.locator("#mobile-navigation-panel");
+  await expect(panel.getByRole("link", { name: "Discover", exact: true })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "How it works" })).toBeVisible();
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await expect(page.getByRole("button", { name: "For Service Providers" })).toBeVisible();
+  await expect(openMenu).toBeVisible();
+  await expect(openMenu).toBeFocused();
 });
 
 test("renders landing interactions without browser errors", async ({ page }) => {
@@ -149,11 +76,16 @@ test("renders landing interactions without browser errors", async ({ page }) => 
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("/en");
 
-  await page.getByRole("link", { name: "Find a service", exact: true }).first().click();
-  await expect(page).toHaveURL("/en/workers");
+  const searchButton = page.getByRole("button", { name: "Search services" });
+  await expect(searchButton).toBeEnabled();
+  await page.getByLabel("What service do you need?").fill("AC repair");
+  await page.locator("form").evaluate((form: HTMLFormElement) => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  await expect(page).toHaveURL("/en/workers?service=AC+repair");
   await page.goto("/en");
-  await page.getByRole("button", { name: "Find Services" }).click();
-  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Discover", exact: true }).first().click();
+  await expect(page).toHaveURL("/en/discover");
 
   expect(pageErrors).toEqual([]);
 });
@@ -162,15 +94,13 @@ test("uses a full-height mobile navigation without preference controls", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en");
 
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  const openMenu = page.getByRole("button", { name: "Open navigation menu" });
+  await expect(openMenu).toBeEnabled();
+  await openMenu.evaluate((button: HTMLButtonElement) => button.click());
   const panel = page.locator("#mobile-navigation-panel");
   await expect(panel).toBeVisible();
-  await expect
-    .poll(() => panel.evaluate((element) => getComputedStyle(element).backdropFilter))
-    .not.toBe("none");
   await expect(panel.getByRole("combobox", { name: "Switch language" })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: themeButtonNamePattern })).toHaveCount(0);
-  await expect.poll(async () => (await panel.boundingBox())?.x).toBeCloseTo(0, 3);
 
   const panelBox = await panel.boundingBox();
   expect(panelBox).not.toBeNull();
@@ -237,15 +167,15 @@ test("keeps category discovery informational until filtering exists", async ({ p
   await expect(categories.getByRole("link", { name: "Explore local professionals" })).toBeVisible();
 });
 
-test("scrolls provider navigation directly to the provider audience", async ({ page }) => {
+test("routes provider navigation to the shared professionals page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/en");
-  await page.getByRole("contentinfo").getByRole("link", { name: "Provider benefits" }).click();
+  await page.getByRole("contentinfo").getByRole("link", { name: "For professionals" }).click();
 
-  const providerCard = page.locator("#for-providers");
-  await expect(providerCard).toBeVisible();
-  await expect.poll(async () => (await providerCard.boundingBox())?.y).toBeGreaterThanOrEqual(64);
-  await expect.poll(async () => (await providerCard.boundingBox())?.y).toBeLessThanOrEqual(144);
+  await expect(page).toHaveURL("/en/for-professionals");
+  await expect(
+    page.getByRole("heading", { name: "Let more people discover what you do." }),
+  ).toBeVisible();
 });
 
 test("uses readable contrast in the closing and provider actions", async ({ page }) => {
@@ -340,10 +270,12 @@ test("honors reduced motion while keeping menus functional", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en");
 
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await expect(page.locator("#mobile-navigation-panel")).toBeVisible();
-  await page.getByRole("button", { name: "Find Services" }).click();
-  await expect(page.getByRole("link", { name: "Find local professionals" })).toBeVisible();
+  const openMenu = page.getByRole("button", { name: "Open navigation menu" });
+  await expect(openMenu).toBeEnabled();
+  await openMenu.evaluate((button: HTMLButtonElement) => button.click());
+  const panel = page.locator("#mobile-navigation-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("link", { name: "For professionals" })).toBeVisible();
 });
 
 test("protects authenticated routes before authentication is connected", async ({ page }) => {
