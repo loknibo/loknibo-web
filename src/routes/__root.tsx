@@ -13,6 +13,7 @@ import { I18nextProvider } from "react-i18next";
 
 import { AuthFormDraftProvider } from "@/features/auth/auth-form-draft";
 import { NotFoundPage } from "@/features/not-found/not-found-page";
+import { readLocalePreference, writeLocalePreference } from "@/i18n/locale-preference";
 import { getLocaleFromPathname } from "@/i18n/locale-utils";
 import { localeConfig } from "@/i18n/locales";
 import type { RouterContext } from "@/lib/router-context";
@@ -21,7 +22,8 @@ import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async ({ context, location }) => {
-    const locale = getLocaleFromPathname(location.pathname);
+    const locale = getLocaleFromPathname(location.pathname, readLocalePreference());
+    writeLocalePreference(locale);
     await context.i18n.changeLanguage(locale);
 
     return { locale };
@@ -55,7 +57,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const locale = getLocaleFromPathname(pathname);
+  const locale = getLocaleFromPathname(pathname, readLocalePreference());
 
   return (
     <html

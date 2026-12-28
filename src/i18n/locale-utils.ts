@@ -14,10 +14,13 @@ export function stripLocalePrefix(pathname: string) {
   return stripped;
 }
 
-export function getLocaleFromPathname(pathname: string): Locale {
+export function getLocaleFromPathname(
+  pathname: string,
+  fallbackLocale: Locale = defaultLocale,
+): Locale {
   const locale = pathname.match(firstPathSegmentPattern)?.[1];
 
-  return isSupportedLocale(locale) && locale !== defaultLocale ? locale : defaultLocale;
+  return isSupportedLocale(locale) ? locale : fallbackLocale;
 }
 
 export function getLocalizedPath(path: string, locale: Locale) {
