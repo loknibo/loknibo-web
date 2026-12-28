@@ -4,7 +4,7 @@ export function ServiceScene() {
   const { t } = useTranslation("home");
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border bg-brand-soft">
+    <div className="overflow-hidden rounded-xl border border-border bg-brand-soft">
       <svg
         aria-label={t("hero.sceneLabel")}
         className="h-auto w-full"

@@ -175,7 +175,7 @@ function MobileNavigation({ ready }: { ready: boolean }) {
                     }}
                   >
                     <LocalizedLink
-                      className="flex min-h-16 items-center border-b border-border text-2xl font-medium"
+                      className="flex min-h-16 items-center text-2xl font-medium"
                       onClick={() => setOpen(false)}
                       to={item.href}
                     >
