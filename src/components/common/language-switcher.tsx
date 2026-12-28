@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { writeLocalePreference } from "@/i18n/locale-preference";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { isSupportedLocale, supportedLocales } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
@@ -43,6 +44,7 @@ export function LanguageSwitcher({ onLocaleChange }: LanguageSwitcherProps) {
       return;
     }
 
+    writeLocalePreference(targetLocale);
     onLocaleChange?.();
     void router.navigate({
       href: getLocalizedPath(location.href, targetLocale),

@@ -20,6 +20,13 @@ describe("locale utilities", () => {
     expect(getLocaleFromPathname(pathname)).toBe(locale);
   });
 
+  it("uses the preferred locale only when the path has no locale", () => {
+    expect(getLocaleFromPathname("/", "bn")).toBe("bn");
+    expect(getLocaleFromPathname("/jobs", "bn")).toBe("bn");
+    expect(getLocaleFromPathname("/en/jobs", "bn")).toBe("en");
+    expect(getLocaleFromPathname("/bn/jobs", "en")).toBe("bn");
+  });
+
   it("removes supported locale prefixes without treating unknown segments as locales", () => {
     expect(stripLocalePrefix("/bn/jobs")).toBe("/jobs");
     expect(stripLocalePrefix("/bn/bn/jobs")).toBe("/jobs");
