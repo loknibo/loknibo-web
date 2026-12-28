@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
 import { buttonVariants } from "@/components/ui/button";
-import { MarketingSearch } from "@/features/marketing/components/marketing-search";
 
 import { ProductDemo } from "./components/product-demo";
 import { ServiceScene } from "./components/service-scene";
@@ -62,9 +61,9 @@ function HeroSection() {
           <p className="mt-7 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
             {t("hero.description")}
           </p>
-          <div className="mt-8 max-w-2xl">
+          {/* <div className="mt-8 max-w-2xl">
             <MarketingSearch compact />
-          </div>
+          </div> */}
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <LocalizedLink className={buttonVariants({ size: "lg" })} to="/workers">
               {t("hero.findService")}

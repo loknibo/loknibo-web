@@ -42,7 +42,7 @@ export function MarketingSearch({ compact = false }: MarketingSearchProps) {
 
   return (
     <form
-      className={`grid gap-2 rounded-2xl border border-border bg-card p-2 shadow-lg sm:grid-cols-[1fr_0.75fr_auto] ${
+      className={`grid gap-2 rounded-2xl border border-border items-center bg-card p-2 shadow-lg sm:grid-cols-[1fr_0.75fr_auto] ${
         compact ? "" : "w-full"
       }`}
       onSubmit={handleSubmit}

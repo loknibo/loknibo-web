@@ -72,7 +72,9 @@ function Button({
       >
         {children}
       </span>
-      {isLoading && <Spinner className="absolute inset-0 m-auto text-current" />}
+      {isLoading && (
+        <Spinner className="pointer-events-none absolute" data-slot="button-loading-indicator" />
+      )}
     </ButtonPrimitive>
   );
 }
