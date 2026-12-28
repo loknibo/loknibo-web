@@ -17,7 +17,7 @@ export function MarketingHeading({
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-      <h1 className="text-[clamp(3rem,8vw,6.5rem)] leading-[0.98] font-semibold tracking-[-0.055em] text-balance [&:lang(bn)]:tracking-normal">
+      <h1 className="text-[clamp(3rem,8vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.055em] text-balance [&:lang(bn)]:tracking-normal">
         {title}
       </h1>
       <p className="mt-7 text-lg leading-8 text-muted-foreground sm:text-xl">{description}</p>
