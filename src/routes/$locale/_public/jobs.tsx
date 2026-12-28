@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/$locale/jobs")({
+export const Route = createFileRoute("/$locale/_public/jobs")({
   component: JobsLayout,
 });
 

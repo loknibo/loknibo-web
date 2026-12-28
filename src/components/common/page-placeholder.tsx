@@ -2,7 +2,6 @@ import { BriefcaseBusinessIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
-import { AppShell } from "@/components/layout/app-shell";
 import type { PageTranslationKey } from "@/i18n/page-translations";
 
 type PagePlaceholderProps = {
@@ -11,11 +10,7 @@ type PagePlaceholderProps = {
 };
 
 export function PagePlaceholder({ page, values = {} }: PagePlaceholderProps) {
-  return (
-    <AppShell>
-      <PagePlaceholderContent page={page} values={values} />
-    </AppShell>
-  );
+  return <PagePlaceholderContent page={page} values={values} />;
 }
 
 export function PagePlaceholderContent({ page, values = {} }: PagePlaceholderProps) {

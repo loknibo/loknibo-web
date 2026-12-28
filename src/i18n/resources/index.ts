@@ -4,6 +4,7 @@ import errorsBn from "./bn/errors.json";
 import homeBn from "./bn/home.json";
 import jobsBn from "./bn/jobs.json";
 import legalBn from "./bn/legal.json";
+import marketingBn from "./bn/marketing.json";
 import navigationBn from "./bn/navigation.json";
 import notificationsBn from "./bn/notifications.json";
 import profileBn from "./bn/profile.json";
@@ -15,6 +16,7 @@ import errorsEn from "./en/errors.json";
 import homeEn from "./en/home.json";
 import jobsEn from "./en/jobs.json";
 import legalEn from "./en/legal.json";
+import marketingEn from "./en/marketing.json";
 import navigationEn from "./en/navigation.json";
 import notificationsEn from "./en/notifications.json";
 import profileEn from "./en/profile.json";
@@ -29,6 +31,7 @@ export const resources = {
     home: homeEn,
     jobs: jobsEn,
     legal: legalEn,
+    marketing: marketingEn,
     navigation: navigationEn,
     notifications: notificationsEn,
     profile: profileEn,
@@ -42,6 +45,7 @@ export const resources = {
     home: homeBn,
     jobs: jobsBn,
     legal: legalBn,
+    marketing: marketingBn,
     navigation: navigationBn,
     notifications: notificationsBn,
     profile: profileBn,

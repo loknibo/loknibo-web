@@ -11,30 +11,35 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
-import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleAuthenticatedRouteImport } from './routes/$locale/_authenticated'
+import { Route as LocalePublicRouteImport } from './routes/$locale/_public'
 import { Route as LocaleAuthRouteImport } from './routes/$locale/auth'
-import { Route as LocaleJobsRouteImport } from './routes/$locale/jobs'
-import { Route as LocaleWorkersRouteImport } from './routes/$locale/workers'
 import { Route as LocaleAuthenticatedAccountRouteImport } from './routes/$locale/_authenticated/account'
 import { Route as LocaleAuthenticatedProfileRouteImport } from './routes/$locale/_authenticated/profile'
 import { Route as LocaleAuthenticatedSettingsRouteImport } from './routes/$locale/_authenticated/settings'
+import { Route as LocalePublicIndexRouteImport } from './routes/$locale/_public/index'
+import { Route as LocalePublicAboutRouteImport } from './routes/$locale/_public/about'
+import { Route as LocalePublicDiscoverRouteImport } from './routes/$locale/_public/discover'
+import { Route as LocalePublicForProfessionalsRouteImport } from './routes/$locale/_public/for-professionals'
+import { Route as LocalePublicHowItWorksRouteImport } from './routes/$locale/_public/how-it-works'
+import { Route as LocalePublicJobsRouteImport } from './routes/$locale/_public/jobs'
+import { Route as LocalePublicWorkersRouteImport } from './routes/$locale/_public/workers'
 import { Route as LocaleAuthForgotPasswordRouteImport } from './routes/$locale/auth/forgot-password'
 import { Route as LocaleAuthLoginRouteImport } from './routes/$locale/auth/login'
 import { Route as LocaleAuthRegisterRouteImport } from './routes/$locale/auth/register'
 import { Route as LocaleAuthResetPasswordRouteImport } from './routes/$locale/auth/reset-password'
 import { Route as LocaleAuthVerifyRouteImport } from './routes/$locale/auth/verify'
 import { Route as LocaleAuthVerifyEmailRouteImport } from './routes/$locale/auth/verify-email'
-import { Route as LocaleJobsIndexRouteImport } from './routes/$locale/jobs/index'
-import { Route as LocaleJobsJobIdRouteImport } from './routes/$locale/jobs/$jobId'
-import { Route as LocaleLegalPrivacyRouteImport } from './routes/$locale/legal/privacy'
-import { Route as LocaleLegalTermsRouteImport } from './routes/$locale/legal/terms'
 import { Route as LocaleOnboardingIndexRouteImport } from './routes/$locale/onboarding/index'
 import { Route as LocaleAuthenticatedAppIndexRouteImport } from './routes/$locale/_authenticated/app/index'
 import { Route as LocaleAuthenticatedAppClientRouteImport } from './routes/$locale/_authenticated/app/client'
 import { Route as LocaleAuthenticatedAppFindWorkRouteImport } from './routes/$locale/_authenticated/app/find-work'
 import { Route as LocaleAuthenticatedAppProviderRouteImport } from './routes/$locale/_authenticated/app/provider'
 import { Route as LocaleAuthenticatedAppSeekerRouteImport } from './routes/$locale/_authenticated/app/seeker'
+import { Route as LocalePublicJobsIndexRouteImport } from './routes/$locale/_public/jobs/index'
+import { Route as LocalePublicJobsJobIdRouteImport } from './routes/$locale/_public/jobs/$jobId'
+import { Route as LocalePublicLegalPrivacyRouteImport } from './routes/$locale/_public/legal/privacy'
+import { Route as LocalePublicLegalTermsRouteImport } from './routes/$locale/_public/legal/terms'
 import { Route as LocaleAuthGoogleCallbackRouteImport } from './routes/$locale/auth/google/callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,28 +52,17 @@ const LocaleRoute = LocaleRouteImport.update({
   path: '/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleIndexRoute = LocaleIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LocaleRoute,
-} as any)
 const LocaleAuthenticatedRoute = LocaleAuthenticatedRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocalePublicRoute = LocalePublicRouteImport.update({
+  id: '/_public',
   getParentRoute: () => LocaleRoute,
 } as any)
 const LocaleAuthRoute = LocaleAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => LocaleRoute,
-} as any)
-const LocaleJobsRoute = LocaleJobsRouteImport.update({
-  id: '/jobs',
-  path: '/jobs',
-  getParentRoute: () => LocaleRoute,
-} as any)
-const LocaleWorkersRoute = LocaleWorkersRouteImport.update({
-  id: '/workers',
-  path: '/workers',
   getParentRoute: () => LocaleRoute,
 } as any)
 const LocaleAuthenticatedAccountRoute =
@@ -89,6 +83,42 @@ const LocaleAuthenticatedSettingsRoute =
     path: '/settings',
     getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
+const LocalePublicIndexRoute = LocalePublicIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const LocalePublicAboutRoute = LocalePublicAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const LocalePublicDiscoverRoute = LocalePublicDiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const LocalePublicForProfessionalsRoute =
+  LocalePublicForProfessionalsRouteImport.update({
+    id: '/for-professionals',
+    path: '/for-professionals',
+    getParentRoute: () => LocalePublicRoute,
+  } as any)
+const LocalePublicHowItWorksRoute = LocalePublicHowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const LocalePublicJobsRoute = LocalePublicJobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
+const LocalePublicWorkersRoute = LocalePublicWorkersRouteImport.update({
+  id: '/workers',
+  path: '/workers',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
 const LocaleAuthForgotPasswordRoute =
   LocaleAuthForgotPasswordRouteImport.update({
     id: '/forgot-password',
@@ -119,26 +149,6 @@ const LocaleAuthVerifyEmailRoute = LocaleAuthVerifyEmailRouteImport.update({
   id: '/verify-email',
   path: '/verify-email',
   getParentRoute: () => LocaleAuthRoute,
-} as any)
-const LocaleJobsIndexRoute = LocaleJobsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LocaleJobsRoute,
-} as any)
-const LocaleJobsJobIdRoute = LocaleJobsJobIdRouteImport.update({
-  id: '/$jobId',
-  path: '/$jobId',
-  getParentRoute: () => LocaleJobsRoute,
-} as any)
-const LocaleLegalPrivacyRoute = LocaleLegalPrivacyRouteImport.update({
-  id: '/legal/privacy',
-  path: '/legal/privacy',
-  getParentRoute: () => LocaleRoute,
-} as any)
-const LocaleLegalTermsRoute = LocaleLegalTermsRouteImport.update({
-  id: '/legal/terms',
-  path: '/legal/terms',
-  getParentRoute: () => LocaleRoute,
 } as any)
 const LocaleOnboardingIndexRoute = LocaleOnboardingIndexRouteImport.update({
   id: '/onboarding/',
@@ -175,6 +185,27 @@ const LocaleAuthenticatedAppSeekerRoute =
     path: '/app/seeker',
     getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
+const LocalePublicJobsIndexRoute = LocalePublicJobsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocalePublicJobsRoute,
+} as any)
+const LocalePublicJobsJobIdRoute = LocalePublicJobsJobIdRouteImport.update({
+  id: '/$jobId',
+  path: '/$jobId',
+  getParentRoute: () => LocalePublicJobsRoute,
+} as any)
+const LocalePublicLegalPrivacyRoute =
+  LocalePublicLegalPrivacyRouteImport.update({
+    id: '/legal/privacy',
+    path: '/legal/privacy',
+    getParentRoute: () => LocalePublicRoute,
+  } as any)
+const LocalePublicLegalTermsRoute = LocalePublicLegalTermsRouteImport.update({
+  id: '/legal/terms',
+  path: '/legal/terms',
+  getParentRoute: () => LocalePublicRoute,
+} as any)
 const LocaleAuthGoogleCallbackRoute =
   LocaleAuthGoogleCallbackRouteImport.update({
     id: '/google/callback',
@@ -186,85 +217,98 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/$locale/auth': typeof LocaleAuthRouteWithChildren
-  '/$locale/jobs': typeof LocaleJobsRouteWithChildren
-  '/$locale/workers': typeof LocaleWorkersRoute
-  '/$locale/': typeof LocaleIndexRoute
   '/$locale/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
   '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
+  '/$locale/about': typeof LocalePublicAboutRoute
+  '/$locale/discover': typeof LocalePublicDiscoverRoute
+  '/$locale/for-professionals': typeof LocalePublicForProfessionalsRoute
+  '/$locale/how-it-works': typeof LocalePublicHowItWorksRoute
+  '/$locale/jobs': typeof LocalePublicJobsRouteWithChildren
+  '/$locale/workers': typeof LocalePublicWorkersRoute
   '/$locale/auth/forgot-password': typeof LocaleAuthForgotPasswordRoute
   '/$locale/auth/login': typeof LocaleAuthLoginRoute
   '/$locale/auth/register': typeof LocaleAuthRegisterRoute
   '/$locale/auth/reset-password': typeof LocaleAuthResetPasswordRoute
   '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
-  '/$locale/jobs/$jobId': typeof LocaleJobsJobIdRoute
-  '/$locale/legal/privacy': typeof LocaleLegalPrivacyRoute
-  '/$locale/legal/terms': typeof LocaleLegalTermsRoute
-  '/$locale/jobs/': typeof LocaleJobsIndexRoute
+  '/$locale/': typeof LocalePublicIndexRoute
   '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
   '/$locale/app/client': typeof LocaleAuthenticatedAppClientRoute
   '/$locale/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
   '/$locale/app/provider': typeof LocaleAuthenticatedAppProviderRoute
   '/$locale/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/jobs/$jobId': typeof LocalePublicJobsJobIdRoute
+  '/$locale/legal/privacy': typeof LocalePublicLegalPrivacyRoute
+  '/$locale/legal/terms': typeof LocalePublicLegalTermsRoute
   '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
   '/$locale/app/': typeof LocaleAuthenticatedAppIndexRoute
+  '/$locale/jobs/': typeof LocalePublicJobsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$locale': typeof LocaleIndexRoute
+  '/$locale': typeof LocalePublicIndexRoute
   '/$locale/auth': typeof LocaleAuthRouteWithChildren
-  '/$locale/workers': typeof LocaleWorkersRoute
   '/$locale/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
   '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
+  '/$locale/about': typeof LocalePublicAboutRoute
+  '/$locale/discover': typeof LocalePublicDiscoverRoute
+  '/$locale/for-professionals': typeof LocalePublicForProfessionalsRoute
+  '/$locale/how-it-works': typeof LocalePublicHowItWorksRoute
+  '/$locale/workers': typeof LocalePublicWorkersRoute
   '/$locale/auth/forgot-password': typeof LocaleAuthForgotPasswordRoute
   '/$locale/auth/login': typeof LocaleAuthLoginRoute
   '/$locale/auth/register': typeof LocaleAuthRegisterRoute
   '/$locale/auth/reset-password': typeof LocaleAuthResetPasswordRoute
   '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
-  '/$locale/jobs/$jobId': typeof LocaleJobsJobIdRoute
-  '/$locale/legal/privacy': typeof LocaleLegalPrivacyRoute
-  '/$locale/legal/terms': typeof LocaleLegalTermsRoute
-  '/$locale/jobs': typeof LocaleJobsIndexRoute
   '/$locale/onboarding': typeof LocaleOnboardingIndexRoute
   '/$locale/app/client': typeof LocaleAuthenticatedAppClientRoute
   '/$locale/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
   '/$locale/app/provider': typeof LocaleAuthenticatedAppProviderRoute
   '/$locale/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/jobs/$jobId': typeof LocalePublicJobsJobIdRoute
+  '/$locale/legal/privacy': typeof LocalePublicLegalPrivacyRoute
+  '/$locale/legal/terms': typeof LocalePublicLegalTermsRoute
   '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
   '/$locale/app': typeof LocaleAuthenticatedAppIndexRoute
+  '/$locale/jobs': typeof LocalePublicJobsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/$locale/_authenticated': typeof LocaleAuthenticatedRouteWithChildren
+  '/$locale/_public': typeof LocalePublicRouteWithChildren
   '/$locale/auth': typeof LocaleAuthRouteWithChildren
-  '/$locale/jobs': typeof LocaleJobsRouteWithChildren
-  '/$locale/workers': typeof LocaleWorkersRoute
-  '/$locale/': typeof LocaleIndexRoute
   '/$locale/_authenticated/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/_authenticated/profile': typeof LocaleAuthenticatedProfileRoute
   '/$locale/_authenticated/settings': typeof LocaleAuthenticatedSettingsRoute
+  '/$locale/_public/about': typeof LocalePublicAboutRoute
+  '/$locale/_public/discover': typeof LocalePublicDiscoverRoute
+  '/$locale/_public/for-professionals': typeof LocalePublicForProfessionalsRoute
+  '/$locale/_public/how-it-works': typeof LocalePublicHowItWorksRoute
+  '/$locale/_public/jobs': typeof LocalePublicJobsRouteWithChildren
+  '/$locale/_public/workers': typeof LocalePublicWorkersRoute
   '/$locale/auth/forgot-password': typeof LocaleAuthForgotPasswordRoute
   '/$locale/auth/login': typeof LocaleAuthLoginRoute
   '/$locale/auth/register': typeof LocaleAuthRegisterRoute
   '/$locale/auth/reset-password': typeof LocaleAuthResetPasswordRoute
   '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
-  '/$locale/jobs/$jobId': typeof LocaleJobsJobIdRoute
-  '/$locale/legal/privacy': typeof LocaleLegalPrivacyRoute
-  '/$locale/legal/terms': typeof LocaleLegalTermsRoute
-  '/$locale/jobs/': typeof LocaleJobsIndexRoute
+  '/$locale/_public/': typeof LocalePublicIndexRoute
   '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
   '/$locale/_authenticated/app/client': typeof LocaleAuthenticatedAppClientRoute
   '/$locale/_authenticated/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
   '/$locale/_authenticated/app/provider': typeof LocaleAuthenticatedAppProviderRoute
   '/$locale/_authenticated/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/_public/jobs/$jobId': typeof LocalePublicJobsJobIdRoute
+  '/$locale/_public/legal/privacy': typeof LocalePublicLegalPrivacyRoute
+  '/$locale/_public/legal/terms': typeof LocalePublicLegalTermsRoute
   '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
   '/$locale/_authenticated/app/': typeof LocaleAuthenticatedAppIndexRoute
+  '/$locale/_public/jobs/': typeof LocalePublicJobsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -272,84 +316,97 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/$locale/auth'
-    | '/$locale/jobs'
-    | '/$locale/workers'
-    | '/$locale/'
     | '/$locale/account'
     | '/$locale/profile'
     | '/$locale/settings'
+    | '/$locale/about'
+    | '/$locale/discover'
+    | '/$locale/for-professionals'
+    | '/$locale/how-it-works'
+    | '/$locale/jobs'
+    | '/$locale/workers'
     | '/$locale/auth/forgot-password'
     | '/$locale/auth/login'
     | '/$locale/auth/register'
     | '/$locale/auth/reset-password'
     | '/$locale/auth/verify'
     | '/$locale/auth/verify-email'
-    | '/$locale/jobs/$jobId'
-    | '/$locale/legal/privacy'
-    | '/$locale/legal/terms'
-    | '/$locale/jobs/'
+    | '/$locale/'
     | '/$locale/onboarding/'
     | '/$locale/app/client'
     | '/$locale/app/find-work'
     | '/$locale/app/provider'
     | '/$locale/app/seeker'
+    | '/$locale/jobs/$jobId'
+    | '/$locale/legal/privacy'
+    | '/$locale/legal/terms'
     | '/$locale/auth/google/callback'
     | '/$locale/app/'
+    | '/$locale/jobs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$locale'
     | '/$locale/auth'
-    | '/$locale/workers'
     | '/$locale/account'
     | '/$locale/profile'
     | '/$locale/settings'
+    | '/$locale/about'
+    | '/$locale/discover'
+    | '/$locale/for-professionals'
+    | '/$locale/how-it-works'
+    | '/$locale/workers'
     | '/$locale/auth/forgot-password'
     | '/$locale/auth/login'
     | '/$locale/auth/register'
     | '/$locale/auth/reset-password'
     | '/$locale/auth/verify'
     | '/$locale/auth/verify-email'
-    | '/$locale/jobs/$jobId'
-    | '/$locale/legal/privacy'
-    | '/$locale/legal/terms'
-    | '/$locale/jobs'
     | '/$locale/onboarding'
     | '/$locale/app/client'
     | '/$locale/app/find-work'
     | '/$locale/app/provider'
     | '/$locale/app/seeker'
+    | '/$locale/jobs/$jobId'
+    | '/$locale/legal/privacy'
+    | '/$locale/legal/terms'
     | '/$locale/auth/google/callback'
     | '/$locale/app'
+    | '/$locale/jobs'
   id:
     | '__root__'
     | '/'
     | '/$locale'
     | '/$locale/_authenticated'
+    | '/$locale/_public'
     | '/$locale/auth'
-    | '/$locale/jobs'
-    | '/$locale/workers'
-    | '/$locale/'
     | '/$locale/_authenticated/account'
     | '/$locale/_authenticated/profile'
     | '/$locale/_authenticated/settings'
+    | '/$locale/_public/about'
+    | '/$locale/_public/discover'
+    | '/$locale/_public/for-professionals'
+    | '/$locale/_public/how-it-works'
+    | '/$locale/_public/jobs'
+    | '/$locale/_public/workers'
     | '/$locale/auth/forgot-password'
     | '/$locale/auth/login'
     | '/$locale/auth/register'
     | '/$locale/auth/reset-password'
     | '/$locale/auth/verify'
     | '/$locale/auth/verify-email'
-    | '/$locale/jobs/$jobId'
-    | '/$locale/legal/privacy'
-    | '/$locale/legal/terms'
-    | '/$locale/jobs/'
+    | '/$locale/_public/'
     | '/$locale/onboarding/'
     | '/$locale/_authenticated/app/client'
     | '/$locale/_authenticated/app/find-work'
     | '/$locale/_authenticated/app/provider'
     | '/$locale/_authenticated/app/seeker'
+    | '/$locale/_public/jobs/$jobId'
+    | '/$locale/_public/legal/privacy'
+    | '/$locale/_public/legal/terms'
     | '/$locale/auth/google/callback'
     | '/$locale/_authenticated/app/'
+    | '/$locale/_public/jobs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -373,13 +430,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$locale/': {
-      id: '/$locale/'
-      path: '/'
-      fullPath: '/$locale/'
-      preLoaderRoute: typeof LocaleIndexRouteImport
-      parentRoute: typeof LocaleRoute
-    }
     '/$locale/_authenticated': {
       id: '/$locale/_authenticated'
       path: ''
@@ -387,25 +437,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthenticatedRouteImport
       parentRoute: typeof LocaleRoute
     }
+    '/$locale/_public': {
+      id: '/$locale/_public'
+      path: ''
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocalePublicRouteImport
+      parentRoute: typeof LocaleRoute
+    }
     '/$locale/auth': {
       id: '/$locale/auth'
       path: '/auth'
       fullPath: '/$locale/auth'
       preLoaderRoute: typeof LocaleAuthRouteImport
-      parentRoute: typeof LocaleRoute
-    }
-    '/$locale/jobs': {
-      id: '/$locale/jobs'
-      path: '/jobs'
-      fullPath: '/$locale/jobs'
-      preLoaderRoute: typeof LocaleJobsRouteImport
-      parentRoute: typeof LocaleRoute
-    }
-    '/$locale/workers': {
-      id: '/$locale/workers'
-      path: '/workers'
-      fullPath: '/$locale/workers'
-      preLoaderRoute: typeof LocaleWorkersRouteImport
       parentRoute: typeof LocaleRoute
     }
     '/$locale/_authenticated/account': {
@@ -428,6 +471,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/settings'
       preLoaderRoute: typeof LocaleAuthenticatedSettingsRouteImport
       parentRoute: typeof LocaleAuthenticatedRoute
+    }
+    '/$locale/_public/': {
+      id: '/$locale/_public/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocalePublicIndexRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/about': {
+      id: '/$locale/_public/about'
+      path: '/about'
+      fullPath: '/$locale/about'
+      preLoaderRoute: typeof LocalePublicAboutRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/discover': {
+      id: '/$locale/_public/discover'
+      path: '/discover'
+      fullPath: '/$locale/discover'
+      preLoaderRoute: typeof LocalePublicDiscoverRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/for-professionals': {
+      id: '/$locale/_public/for-professionals'
+      path: '/for-professionals'
+      fullPath: '/$locale/for-professionals'
+      preLoaderRoute: typeof LocalePublicForProfessionalsRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/how-it-works': {
+      id: '/$locale/_public/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/$locale/how-it-works'
+      preLoaderRoute: typeof LocalePublicHowItWorksRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/jobs': {
+      id: '/$locale/_public/jobs'
+      path: '/jobs'
+      fullPath: '/$locale/jobs'
+      preLoaderRoute: typeof LocalePublicJobsRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/workers': {
+      id: '/$locale/_public/workers'
+      path: '/workers'
+      fullPath: '/$locale/workers'
+      preLoaderRoute: typeof LocalePublicWorkersRouteImport
+      parentRoute: typeof LocalePublicRoute
     }
     '/$locale/auth/forgot-password': {
       id: '/$locale/auth/forgot-password'
@@ -471,34 +563,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthVerifyEmailRouteImport
       parentRoute: typeof LocaleAuthRoute
     }
-    '/$locale/jobs/': {
-      id: '/$locale/jobs/'
-      path: '/'
-      fullPath: '/$locale/jobs/'
-      preLoaderRoute: typeof LocaleJobsIndexRouteImport
-      parentRoute: typeof LocaleJobsRoute
-    }
-    '/$locale/jobs/$jobId': {
-      id: '/$locale/jobs/$jobId'
-      path: '/$jobId'
-      fullPath: '/$locale/jobs/$jobId'
-      preLoaderRoute: typeof LocaleJobsJobIdRouteImport
-      parentRoute: typeof LocaleJobsRoute
-    }
-    '/$locale/legal/privacy': {
-      id: '/$locale/legal/privacy'
-      path: '/legal/privacy'
-      fullPath: '/$locale/legal/privacy'
-      preLoaderRoute: typeof LocaleLegalPrivacyRouteImport
-      parentRoute: typeof LocaleRoute
-    }
-    '/$locale/legal/terms': {
-      id: '/$locale/legal/terms'
-      path: '/legal/terms'
-      fullPath: '/$locale/legal/terms'
-      preLoaderRoute: typeof LocaleLegalTermsRouteImport
-      parentRoute: typeof LocaleRoute
-    }
     '/$locale/onboarding/': {
       id: '/$locale/onboarding/'
       path: '/onboarding'
@@ -541,6 +605,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthenticatedAppSeekerRouteImport
       parentRoute: typeof LocaleAuthenticatedRoute
     }
+    '/$locale/_public/jobs/': {
+      id: '/$locale/_public/jobs/'
+      path: '/'
+      fullPath: '/$locale/jobs/'
+      preLoaderRoute: typeof LocalePublicJobsIndexRouteImport
+      parentRoute: typeof LocalePublicJobsRoute
+    }
+    '/$locale/_public/jobs/$jobId': {
+      id: '/$locale/_public/jobs/$jobId'
+      path: '/$jobId'
+      fullPath: '/$locale/jobs/$jobId'
+      preLoaderRoute: typeof LocalePublicJobsJobIdRouteImport
+      parentRoute: typeof LocalePublicJobsRoute
+    }
+    '/$locale/_public/legal/privacy': {
+      id: '/$locale/_public/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/$locale/legal/privacy'
+      preLoaderRoute: typeof LocalePublicLegalPrivacyRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
+    '/$locale/_public/legal/terms': {
+      id: '/$locale/_public/legal/terms'
+      path: '/legal/terms'
+      fullPath: '/$locale/legal/terms'
+      preLoaderRoute: typeof LocalePublicLegalTermsRouteImport
+      parentRoute: typeof LocalePublicRoute
+    }
     '/$locale/auth/google/callback': {
       id: '/$locale/auth/google/callback'
       path: '/google/callback'
@@ -576,6 +668,47 @@ const LocaleAuthenticatedRouteChildren: LocaleAuthenticatedRouteChildren = {
 const LocaleAuthenticatedRouteWithChildren =
   LocaleAuthenticatedRoute._addFileChildren(LocaleAuthenticatedRouteChildren)
 
+interface LocalePublicJobsRouteChildren {
+  LocalePublicJobsJobIdRoute: typeof LocalePublicJobsJobIdRoute
+  LocalePublicJobsIndexRoute: typeof LocalePublicJobsIndexRoute
+}
+
+const LocalePublicJobsRouteChildren: LocalePublicJobsRouteChildren = {
+  LocalePublicJobsJobIdRoute: LocalePublicJobsJobIdRoute,
+  LocalePublicJobsIndexRoute: LocalePublicJobsIndexRoute,
+}
+
+const LocalePublicJobsRouteWithChildren =
+  LocalePublicJobsRoute._addFileChildren(LocalePublicJobsRouteChildren)
+
+interface LocalePublicRouteChildren {
+  LocalePublicAboutRoute: typeof LocalePublicAboutRoute
+  LocalePublicDiscoverRoute: typeof LocalePublicDiscoverRoute
+  LocalePublicForProfessionalsRoute: typeof LocalePublicForProfessionalsRoute
+  LocalePublicHowItWorksRoute: typeof LocalePublicHowItWorksRoute
+  LocalePublicJobsRoute: typeof LocalePublicJobsRouteWithChildren
+  LocalePublicWorkersRoute: typeof LocalePublicWorkersRoute
+  LocalePublicIndexRoute: typeof LocalePublicIndexRoute
+  LocalePublicLegalPrivacyRoute: typeof LocalePublicLegalPrivacyRoute
+  LocalePublicLegalTermsRoute: typeof LocalePublicLegalTermsRoute
+}
+
+const LocalePublicRouteChildren: LocalePublicRouteChildren = {
+  LocalePublicAboutRoute: LocalePublicAboutRoute,
+  LocalePublicDiscoverRoute: LocalePublicDiscoverRoute,
+  LocalePublicForProfessionalsRoute: LocalePublicForProfessionalsRoute,
+  LocalePublicHowItWorksRoute: LocalePublicHowItWorksRoute,
+  LocalePublicJobsRoute: LocalePublicJobsRouteWithChildren,
+  LocalePublicWorkersRoute: LocalePublicWorkersRoute,
+  LocalePublicIndexRoute: LocalePublicIndexRoute,
+  LocalePublicLegalPrivacyRoute: LocalePublicLegalPrivacyRoute,
+  LocalePublicLegalTermsRoute: LocalePublicLegalTermsRoute,
+}
+
+const LocalePublicRouteWithChildren = LocalePublicRoute._addFileChildren(
+  LocalePublicRouteChildren,
+)
+
 interface LocaleAuthRouteChildren {
   LocaleAuthForgotPasswordRoute: typeof LocaleAuthForgotPasswordRoute
   LocaleAuthLoginRoute: typeof LocaleAuthLoginRoute
@@ -600,39 +733,17 @@ const LocaleAuthRouteWithChildren = LocaleAuthRoute._addFileChildren(
   LocaleAuthRouteChildren,
 )
 
-interface LocaleJobsRouteChildren {
-  LocaleJobsJobIdRoute: typeof LocaleJobsJobIdRoute
-  LocaleJobsIndexRoute: typeof LocaleJobsIndexRoute
-}
-
-const LocaleJobsRouteChildren: LocaleJobsRouteChildren = {
-  LocaleJobsJobIdRoute: LocaleJobsJobIdRoute,
-  LocaleJobsIndexRoute: LocaleJobsIndexRoute,
-}
-
-const LocaleJobsRouteWithChildren = LocaleJobsRoute._addFileChildren(
-  LocaleJobsRouteChildren,
-)
-
 interface LocaleRouteChildren {
   LocaleAuthenticatedRoute: typeof LocaleAuthenticatedRouteWithChildren
+  LocalePublicRoute: typeof LocalePublicRouteWithChildren
   LocaleAuthRoute: typeof LocaleAuthRouteWithChildren
-  LocaleJobsRoute: typeof LocaleJobsRouteWithChildren
-  LocaleWorkersRoute: typeof LocaleWorkersRoute
-  LocaleIndexRoute: typeof LocaleIndexRoute
-  LocaleLegalPrivacyRoute: typeof LocaleLegalPrivacyRoute
-  LocaleLegalTermsRoute: typeof LocaleLegalTermsRoute
   LocaleOnboardingIndexRoute: typeof LocaleOnboardingIndexRoute
 }
 
 const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleAuthenticatedRoute: LocaleAuthenticatedRouteWithChildren,
+  LocalePublicRoute: LocalePublicRouteWithChildren,
   LocaleAuthRoute: LocaleAuthRouteWithChildren,
-  LocaleJobsRoute: LocaleJobsRouteWithChildren,
-  LocaleWorkersRoute: LocaleWorkersRoute,
-  LocaleIndexRoute: LocaleIndexRoute,
-  LocaleLegalPrivacyRoute: LocaleLegalPrivacyRoute,
-  LocaleLegalTermsRoute: LocaleLegalTermsRoute,
   LocaleOnboardingIndexRoute: LocaleOnboardingIndexRoute,
 }
 

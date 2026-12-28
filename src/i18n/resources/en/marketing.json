@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "discover": {
+      "title": "Discover services | Loknibo",
+      "description": "Explore service categories and begin your search for local professionals on Loknibo."
+    },
+    "howItWorks": {
+      "title": "How Loknibo works | Loknibo",
+      "description": "See how service seekers and service professionals can get started with Loknibo."
+    },
+    "forProfessionals": {
+      "title": "For professionals | Loknibo",
+      "description": "Build a professional presence, showcase your work, and help local customers discover your services."
+    },
+    "about": {
+      "title": "About Loknibo | Loknibo",
+      "description": "Learn why Loknibo is building a clearer way to discover and offer local services."
+    }
+  },
+  "search": {
+    "serviceLabel": "What service do you need?",
+    "servicePlaceholder": "Electrician, plumber, AC repair",
+    "locationLabel": "Area",
+    "locationPlaceholder": "Select or enter your area",
+    "submit": "Search services"
+  },
+  "common": {
+    "exploreServices": "Explore services",
+    "joinLoknibo": "Join Loknibo",
+    "joinAsProfessional": "Join as a professional",
+    "learnHow": "See how it works",
+    "illustration": "Illustrative preview. No live availability, rating, or customer data is shown.",
+    "faq": "Questions, answered",
+    "startHere": "Start with what you need."
+  },
+  "categories": {
+    "home": {
+      "title": "Home maintenance",
+      "description": "Cleaning and dependable help around the home."
+    },
+    "electrical": {
+      "title": "Electrical services",
+      "description": "Installation, inspection, and everyday repairs."
+    },
+    "plumbing": {
+      "title": "Plumbing",
+      "description": "Repairs, fittings, and water-system support."
+    },
+    "ac": {
+      "title": "AC & appliance repair",
+      "description": "Care and repair for the devices you rely on."
+    },
+    "painting": {
+      "title": "Painting",
+      "description": "Interior and exterior work for a fresh finish."
+    },
+    "carpentry": {
+      "title": "Carpentry",
+      "description": "Practical repairs, fittings, and custom woodwork."
+    },
+    "moving": {
+      "title": "Moving & shifting",
+      "description": "Local transport and everyday moving support."
+    },
+    "technology": {
+      "title": "Technology support",
+      "description": "Help with devices, networks, and setup."
+    }
+  },
+  "discover": {
+    "heroTitle": "Find the help you're looking for.",
+    "heroDescription": "Explore local services and discover professionals who can help with your next task.",
+    "categoriesTitle": "Whatever needs doing, start here.",
+    "categoriesDescription": "Choose a service to carry that term into the discovery experience.",
+    "popularTitle": "A few useful starting points",
+    "popularDescription": "These examples open the same discovery route with a ready-to-use search term.",
+    "popular": {
+      "electrician": "Electrician near me",
+      "plumbing": "Plumbing services",
+      "ac": "AC repair",
+      "cleaning": "Home cleaning",
+      "painting": "Painting services"
+    },
+    "evaluateTitle": "Look beyond the service name.",
+    "evaluateDescription": "A useful profile gives you the context to understand who you are considering before reaching out.",
+    "evaluate": {
+      "service": {
+        "title": "Understand the service",
+        "description": "Check whether the professional offers the specific help you need."
+      },
+      "experience": {
+        "title": "Review skills and experience",
+        "description": "Look for the background and work that are relevant to your task."
+      },
+      "portfolio": {
+        "title": "Explore previous work",
+        "description": "Portfolio details can make it easier to assess the kind of work someone does."
+      },
+      "context": {
+        "title": "Consider location and reviews",
+        "description": "Use available service areas and review information to add useful context."
+      }
+    },
+    "locationTitle": "Search from where you are.",
+    "locationDescription": "Location-aware discovery is designed to help you explore professionals in the areas that matter to you. Live results will depend on the product data available when search is connected.",
+    "faq": [
+      {
+        "question": "Can I explore before contacting a professional?",
+        "answer": "Yes. The discovery experience is designed around reviewing available profile information first, then choosing whom to contact."
+      },
+      {
+        "question": "How specific should my search be?",
+        "answer": "Start with the service or task you need. Add an area when location matters to the work."
+      },
+      {
+        "question": "Are these example searches live results?",
+        "answer": "No. Search terms on this page lead into the discovery route; this marketing preview does not claim to show live professionals."
+      },
+      {
+        "question": "Can I use Loknibo in any area?",
+        "answer": "Available professionals and coverage depend on the platform data in each location. No nationwide coverage is implied here."
+      }
+    ]
+  },
+  "how": {
+    "heroTitle": "A simpler way to connect with local professionals.",
+    "heroDescription": "Whether you need help or offer a service, follow a clear path from getting started to building a useful local connection.",
+    "seekers": "When you need a service",
+    "providers": "When you offer a service",
+    "comparisonTitle": "Two journeys. One account.",
+    "comparisonDescription": "Loknibo is designed to keep seeker and provider experiences compatible through the same account.",
+    "steps": {
+      "seeker": [
+        {
+          "title": "Create your account",
+          "description": "Register using an available sign-in method and complete any required verification."
+        },
+        {
+          "title": "Set your location",
+          "description": "Choose an area so discovery can be more relevant to where help is needed."
+        },
+        {
+          "title": "Explore services",
+          "description": "Browse categories or search for the kind of professional you need."
+        },
+        {
+          "title": "Review profiles",
+          "description": "Read available skills, experience, portfolio details, and review information."
+        },
+        {
+          "title": "Make contact",
+          "description": "Choose a professional and use the contact options supported by the application."
+        }
+      ],
+      "provider": [
+        {
+          "title": "Create your account",
+          "description": "Register and complete the verification required by the current sign-in flow."
+        },
+        {
+          "title": "Choose provider mode",
+          "description": "Select the service-provider experience during onboarding."
+        },
+        {
+          "title": "Set up your profile",
+          "description": "Add your professional information and the service areas you cover."
+        },
+        {
+          "title": "Showcase your work",
+          "description": "Describe your services, skills, experience, and portfolio."
+        },
+        {
+          "title": "Become discoverable",
+          "description": "Make your profile available according to the platform's visibility rules."
+        }
+      ]
+    },
+    "faq": [
+      {
+        "question": "Do I need separate accounts to seek and offer services?",
+        "answer": "Loknibo is designed for both capabilities through one account, with mode selection handled during the supported onboarding flow."
+      },
+      {
+        "question": "Can I choose my location?",
+        "answer": "Location setup is part of onboarding. Browser location access may require permission, so users should also be able to choose an area manually where supported."
+      },
+      {
+        "question": "When can I contact a professional?",
+        "answer": "After reviewing an available profile, use the contact options enabled by the implemented product experience."
+      },
+      {
+        "question": "Does joining guarantee work or customers?",
+        "answer": "No. Loknibo provides a discovery and profile experience; it does not guarantee availability, work, service quality, or responses."
+      }
+    ]
+  },
+  "professionals": {
+    "heroTitle": "Let more people discover what you do.",
+    "heroDescription": "Create your professional presence on Loknibo. Share the services you offer, show relevant work, and make it easier for local customers to understand your expertise.",
+    "benefitsTitle": "Your work deserves a place to be seen.",
+    "benefits": {
+      "presence": {
+        "title": "Build your presence",
+        "description": "Create a profile that explains who you are and what services you provide."
+      },
+      "experience": {
+        "title": "Show your experience",
+        "description": "Highlight relevant skills, previous work, and portfolio details."
+      },
+      "discovery": {
+        "title": "Be easier to find",
+        "description": "Make useful professional information available to people exploring local services."
+      }
+    },
+    "profileTitle": "A profile that helps people understand your work.",
+    "profileDescription": "Bring your service areas, skills, experience, and portfolio together in one clear professional presence.",
+    "gettingStartedTitle": "Set up your professional presence in steps.",
+    "gettingStarted": [
+      "Register or log in to your account.",
+      "Choose service-provider mode during onboarding.",
+      "Set your service location and contact information.",
+      "Complete your professional profile.",
+      "Add services, skills, experience, and portfolio details."
+    ],
+    "whoTitle": "Made for local service professionals.",
+    "whoDescription": "Electricians, plumbers, AC technicians, cleaners, painters, carpenters, beauty professionals, and other local service providers can begin with the same onboarding experience.",
+    "faq": [
+      {
+        "question": "Who can create a professional profile?",
+        "answer": "People who offer services can begin the supported registration and onboarding flow. Eligibility and required profile information remain subject to the product's approved rules."
+      },
+      {
+        "question": "How do I join Loknibo?",
+        "answer": "Create an account, complete verification when required, and choose the provider experience during onboarding."
+      },
+      {
+        "question": "What should I add to my profile?",
+        "answer": "Use the current onboarding fields to share accurate professional information, service areas, skills, experience, and relevant portfolio work."
+      },
+      {
+        "question": "Can I update my profile later?",
+        "answer": "The product architecture includes profile management, but availability of each field depends on the current implemented profile flow."
+      },
+      {
+        "question": "Does Loknibo guarantee customers?",
+        "answer": "No. A profile helps people discover and understand your services; it does not guarantee requests, responses, or work."
+      }
+    ],
+    "finalTitle": "Make your skills easier to find.",
+    "finalDescription": "Take the first step toward building your professional presence on Loknibo."
+  },
+  "about": {
+    "heroTitle": "Making local service discovery simpler.",
+    "heroDescription": "Loknibo exists to make it easier for people to discover relevant local professionals and for service providers to present useful information about their work.",
+    "storyTitle": "A clearer starting point for a local connection.",
+    "story": [
+      "Finding the right person for a service can mean relying on scattered recommendations, incomplete posts, or information that is difficult to compare.",
+      "Loknibo brings service discovery, professional profiles, skills, portfolio details, and location context into one organized experience.",
+      "The goal is straightforward: help people understand their options, and help professionals show the work they are ready to be discovered for."
+    ],
+    "principles": {
+      "clarity": {
+        "title": "Clarity over claims",
+        "description": "Show useful, relevant information without promising outcomes the product cannot guarantee."
+      },
+      "local": {
+        "title": "Local by design",
+        "description": "Service areas and location context help make discovery more relevant."
+      },
+      "choice": {
+        "title": "Better-informed choice",
+        "description": "Profiles, experience, and portfolio information support more thoughtful decisions."
+      }
+    },
+    "finalTitle": "Discover what you need. Help others discover what you do.",
+    "finalDescription": "Explore local services or begin building your professional presence."
+  },
+  "profilePreview": {
+    "profile": "Professional profile",
+    "example": "Illustrative example",
+    "name": "Arafat Rahman",
+    "trade": "AC & appliance technician",
+    "location": "Dhanmondi service area",
+    "rating": "Review details supported",
+    "description": "Available for AC inspection, cleaning, and repair discussions. Service details, experience, and portfolio can be reviewed before contact.",
+    "portfolioOne": "AC servicing",
+    "portfolioTwo": "Filter cleaning",
+    "portfolioThree": "Unit inspection",
+    "disclaimer": "Demo profile for visual explanation only. This person and portfolio are not live platform data."
+  },
+  "locationPreview": {
+    "search": "Search by area in Dhaka",
+    "nearby": "Nearby service example",
+    "service": "AC & appliance repair",
+    "area": "Dhanmondi, Dhaka",
+    "disclaimer": "Static map illustration. It does not show live locations, availability, or professional coverage."
+  }
+}

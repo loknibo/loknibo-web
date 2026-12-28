@@ -8,8 +8,10 @@
   "privacy": "গোপনীয়তা",
   "terms": "শর্তাবলি",
   "public": {
+    "discover": "সেবা দেখুন",
     "findServices": "সেবা খুঁজুন",
     "howItWorks": "কীভাবে কাজ করে",
+    "forProfessionals": "পেশাজীবীদের জন্য",
     "forProviders": "সেবা প্রদানকারীদের জন্য",
     "about": "আমাদের সম্পর্কে",
     "login": "লগ ইন",

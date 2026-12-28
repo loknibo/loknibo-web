@@ -24,21 +24,21 @@ export function PublicFooter() {
             className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4"
           >
             <FooterGroup title={t("navigation:footer.explore")}>
-              <FooterLink to="/workers">{t("navigation:public.findServices")}</FooterLink>
-              <FooterLink to="/#services">{t("navigation:footer.browseCategories")}</FooterLink>
-              <FooterLink to="/#how-it-works">{t("navigation:public.howItWorks")}</FooterLink>
+              <FooterLink to="/discover">{t("navigation:public.discover")}</FooterLink>
+              <FooterLink to="/discover">{t("navigation:footer.browseCategories")}</FooterLink>
+              <FooterLink to="/how-it-works">{t("navigation:public.howItWorks")}</FooterLink>
             </FooterGroup>
             <FooterGroup title={t("navigation:footer.professionals")}>
+              <FooterLink to="/for-professionals">
+                {t("navigation:public.forProfessionals")}
+              </FooterLink>
               <FooterLink to="/auth/register">
                 {t("navigation:public.items.becomeProvider")}
               </FooterLink>
-              <FooterLink to="/#for-providers">
-                {t("navigation:footer.providerBenefits")}
-              </FooterLink>
             </FooterGroup>
             <FooterGroup title={t("navigation:footer.company")}>
-              <FooterLink to="/#about">{t("navigation:public.about")}</FooterLink>
-              <FooterLink to="/#why-loknibo">{t("navigation:public.items.whyLoknibo")}</FooterLink>
+              <FooterLink to="/about">{t("navigation:public.about")}</FooterLink>
+              <FooterLink to="/workers">{t("navigation:public.findServices")}</FooterLink>
             </FooterGroup>
             <FooterGroup title={t("navigation:footer.legal")}>
               <FooterLink to="/legal/privacy">{t("navigation:privacy")}</FooterLink>
