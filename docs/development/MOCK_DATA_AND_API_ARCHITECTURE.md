@@ -132,20 +132,20 @@ Do not use real personal data. Keep records small, meaningful, and linked by sta
 
 ### Authentication fixtures
 
-| Operation             | Fixture                                 | Result                                               |
-| --------------------- | --------------------------------------- | ---------------------------------------------------- |
-| Phone login           | `01712345678`, `01812345678`            | Verification challenge                               |
-| Phone login           | `01912345678`                           | `NETWORK_ERROR`                                      |
-| Phone login           | Other valid local number                | `INVALID_CREDENTIALS`                                |
-| Email login           | `demo@loknibo.test`, `new@loknibo.test` | Verification challenge                               |
-| Email login           | `network@loknibo.test`                  | `NETWORK_ERROR`                                      |
-| Email login           | Other valid email                       | `INVALID_CREDENTIALS`                                |
-| Phone registration    | `01712345678`, `01812345678`            | `PHONE_EXISTS`                                       |
-| Phone registration    | `01912345678`                           | `NETWORK_ERROR`                                      |
-| Email registration    | `existing@loknibo.test`                 | `EMAIL_EXISTS`                                       |
-| Email registration    | `network@loknibo.test`                  | `NETWORK_ERROR`                                      |
-| Verification          | `123456`                                | Verified result; otherwise `INVALID_OR_EXPIRED_CODE` |
-| Verified login        | `01812345678`, `new@loknibo.test`       | `/en/onboarding`; other verified logins go to `/en/app`    |
+| Operation             | Fixture                                 | Result                                                  |
+| --------------------- | --------------------------------------- | ------------------------------------------------------- |
+| Phone login           | `01712345678`, `01812345678`            | Verification challenge                                  |
+| Phone login           | `01912345678`                           | `NETWORK_ERROR`                                         |
+| Phone login           | Other valid local number                | `INVALID_CREDENTIALS`                                   |
+| Email login           | `demo@loknibo.test`, `new@loknibo.test` | Verification challenge                                  |
+| Email login           | `network@loknibo.test`                  | `NETWORK_ERROR`                                         |
+| Email login           | Other valid email                       | `INVALID_CREDENTIALS`                                   |
+| Phone registration    | `01712345678`, `01812345678`            | `PHONE_EXISTS`                                          |
+| Phone registration    | `01912345678`                           | `NETWORK_ERROR`                                         |
+| Email registration    | `existing@loknibo.test`                 | `EMAIL_EXISTS`                                          |
+| Email registration    | `network@loknibo.test`                  | `NETWORK_ERROR`                                         |
+| Verification          | `123456`                                | Verified result; otherwise `INVALID_OR_EXPIRED_CODE`    |
+| Verified login        | `01812345678`, `new@loknibo.test`       | `/en/onboarding`; other verified logins go to `/en/app` |
 | Verified registration | Any valid challenge                     | `/en/onboarding`                                        |
 
 The password step never creates a session. Only `verifyCode` and a successful Google callback call

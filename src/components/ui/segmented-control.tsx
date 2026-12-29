@@ -1,16 +1,24 @@
 "use client";
 
+import {
+  type Context,
+  type CSSProperties,
+  createContext,
+  type ReactElement,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
-import * as React from "react";
+
 import { cn } from "@/lib/utils";
 
 export type SegmentedControlSize = "default" | "lg" | "sm";
 
-export const segmentedControlItemSizeClassNames: Record<
-  SegmentedControlSize,
-  string
-> = {
+export const segmentedControlItemSizeClassNames: Record<SegmentedControlSize, string> = {
   default: "h-8.5 px-[calc(--spacing(2.5)-1px)] sm:h-7.5",
   lg: "h-9.5 px-[calc(--spacing(3)-1px)] sm:h-8.5",
   sm: "h-7.5 px-[calc(--spacing(2)-1px)] sm:h-6.5",
@@ -22,8 +30,8 @@ export const segmentedControlItemLayoutClassName =
 export const segmentedControlIndicatorSurfaceClassName =
   "rounded-md bg-background shadow-sm/5 dark:bg-input";
 
-const SegmentedControlContext: React.Context<SegmentedControlSize> =
-  React.createContext<SegmentedControlSize>("default");
+const SegmentedControlContext: Context<SegmentedControlSize> =
+  createContext<SegmentedControlSize>("default");
 
 export function SegmentedControl({
   className,
@@ -33,7 +41,7 @@ export function SegmentedControl({
   ...props
 }: useRender.ComponentProps<"div"> & {
   size?: SegmentedControlSize;
-}): React.ReactElement {
+}): ReactElement {
   const defaultProps = {
     children: (
       <>
@@ -56,9 +64,7 @@ export function SegmentedControl({
   });
 
   return (
-    <SegmentedControlContext.Provider value={size}>
-      {element}
-    </SegmentedControlContext.Provider>
+    <SegmentedControlContext.Provider value={size}>{element}</SegmentedControlContext.Provider>
   );
 }
 
@@ -69,8 +75,8 @@ export function SegmentedControlItem({
   ...props
 }: useRender.ComponentProps<"button"> & {
   size?: SegmentedControlSize;
-}): React.ReactElement {
-  const contextSize = React.useContext(SegmentedControlContext);
+}): ReactElement {
+  const contextSize = useContext(SegmentedControlContext);
   const resolvedSize = size ?? contextSize;
 
   const defaultProps = {
@@ -99,11 +105,7 @@ export function SegmentedControlItem({
 const activeItemSelector =
   ':scope > [data-checked], :scope > [aria-current="page"], :scope > [data-pressed]';
 
-const observedAttributes: string[] = [
-  "data-checked",
-  "aria-current",
-  "data-pressed",
-];
+const observedAttributes: string[] = ["data-checked", "aria-current", "data-pressed"];
 
 const MAX_LAYOUT_ROUNDING_ERROR = 2;
 
@@ -114,15 +116,9 @@ interface ActiveItemRect {
   width: number;
 }
 
-function isSameRect(
-  a: ActiveItemRect | null,
-  b: ActiveItemRect | null,
-): boolean {
+function isSameRect(a: ActiveItemRect | null, b: ActiveItemRect | null): boolean {
   return (
-    a?.left === b?.left &&
-    a?.top === b?.top &&
-    a?.width === b?.width &&
-    a?.height === b?.height
+    a?.left === b?.left && a?.top === b?.top && a?.width === b?.width && a?.height === b?.height
   );
 }
 
@@ -130,10 +126,7 @@ function getCssSize(element: HTMLElement): { height: number; width: number } {
   const style = getComputedStyle(element);
   const width = Number.parseFloat(style.width) || 0;
   const height = Number.parseFloat(style.height) || 0;
-  if (
-    Math.round(width) !== element.offsetWidth ||
-    Math.round(height) !== element.offsetHeight
-  ) {
+  if (Math.round(width) !== element.offsetWidth || Math.round(height) !== element.offsetHeight) {
     return { height: element.offsetHeight, width: element.offsetWidth };
   }
   return { height, width };
@@ -147,12 +140,8 @@ function measureItem(item: HTMLElement, root: HTMLElement): ActiveItemRect {
   const scaleX = rootSize.width > 0 ? rootRect.width / rootSize.width : 1;
   const scaleY = rootSize.height > 0 ? rootRect.height / rootSize.height : 1;
 
-  const rectLeft =
-    (itemRect.left - rootRect.left) / scaleX -
-    root.clientLeft +
-    root.scrollLeft;
-  const rectTop =
-    (itemRect.top - rootRect.top) / scaleY - root.clientTop + root.scrollTop;
+  const rectLeft = (itemRect.left - rootRect.left) / scaleX - root.clientLeft + root.scrollLeft;
+  const rectTop = (itemRect.top - rootRect.top) / scaleY - root.clientTop + root.scrollTop;
 
   const isUndistorted =
     Math.abs(rectLeft - item.offsetLeft) <= MAX_LAYOUT_ROUNDING_ERROR &&
@@ -166,11 +155,11 @@ function measureItem(item: HTMLElement, root: HTMLElement): ActiveItemRect {
   };
 }
 
-function SegmentedControlIndicator(): React.ReactElement {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  const [rect, setRect] = React.useState<ActiveItemRect | null>(null);
+function SegmentedControlIndicator(): ReactElement {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [rect, setRect] = useState<ActiveItemRect | null>(null);
 
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     const root = ref.current?.parentElement;
     if (!root) {
       return;
@@ -227,7 +216,7 @@ function SegmentedControlIndicator(): React.ReactElement {
           "--active-item-left": `${rect?.left ?? 0}px`,
           "--active-item-top": `${rect?.top ?? 0}px`,
           "--active-item-width": `${rect?.width ?? 0}px`,
-        } as React.CSSProperties
+        } as CSSProperties
       }
     />
   );
