@@ -79,7 +79,7 @@ function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: st
       render={<LocalizedLink to={item.href} />}
       tooltip={label}
     >
-      <Icon aria-hidden="true" icon={item.icon} className="text-muted-foreground" />
+      <Icon aria-hidden="true" icon={item.icon} />
       <span className="text-[13.5px]">{label}</span>
     </SidebarMenuButton>
   );
@@ -101,7 +101,11 @@ function ApplicationSidebar() {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton render={<LocalizedLink to="/app" />} size="lg">
+            <SidebarMenuButton
+              className="text-sidebar-foreground"
+              render={<LocalizedLink to="/app" />}
+              size="lg"
+            >
               <span
                 aria-hidden="true"
                 className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary font-semibold text-primary-foreground"
