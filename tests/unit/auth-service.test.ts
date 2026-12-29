@@ -143,6 +143,94 @@ describe("mock auth service", () => {
     });
   });
 
+  it("attaches the registered name and phone identifier to the current identity", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+    const challenge = await service.register({
+      method: "phone",
+      name: "Nadia Rahman",
+      identifier: "01512345678",
+      password: validPassword,
+    });
+
+    await service.verifyCode({ ...challenge, code: validCode });
+
+    expect(service.getCurrentIdentity()).toEqual({
+      name: "Nadia Rahman",
+      identifier: "01512345678",
+    });
+  });
+
+  it("falls back to a default display name for a login session", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+    const challenge = await service.startPasswordLogin({
+      method: "phone",
+      identifier: "01712345678",
+      password: validPassword,
+    });
+
+    await service.verifyCode({ ...challenge, code: validCode });
+
+    const identity = service.getCurrentIdentity();
+    expect(identity?.name).toBeTruthy();
+    expect(identity?.identifier).toBe("01712345678");
+  });
+
+  it("never writes the display name or identifier to storage", async () => {
+    const storage = createStorage();
+    const service = createMockAuthService({ delay: 0, storage });
+    const challenge = await service.register({
+      method: "email",
+      name: "Nadia Rahman",
+      identifier: "nadia@loknibo.test",
+      password: validPassword,
+    });
+    await service.verifyCode({ ...challenge, code: validCode });
+
+    const storedValues = Array.from({ length: storage.length }, (_, index) =>
+      storage.getItem(storage.key(index) ?? ""),
+    );
+    for (const value of storedValues) {
+      expect(value).not.toContain("Nadia Rahman");
+      expect(value).not.toContain("nadia@loknibo.test");
+    }
+  });
+
+  it("has no current identity before sign-in or after a fresh reload", async () => {
+    const storage = createStorage();
+    const service = createMockAuthService({ delay: 0, storage });
+    expect(service.getCurrentIdentity()).toBeNull();
+
+    const challenge = await service.register({
+      method: "email",
+      name: "Nadia Rahman",
+      identifier: "nadia@loknibo.test",
+      password: validPassword,
+    });
+    await service.verifyCode({ ...challenge, code: validCode });
+    expect(service.getCurrentIdentity()).not.toBeNull();
+
+    // A fresh instance (as a full page reload would create) still finds the
+    // session in storage, but the in-memory-only identity does not survive.
+    const reloadedService = createMockAuthService({ delay: 0, storage });
+    expect(reloadedService.getStoredSession()).not.toBeNull();
+    expect(reloadedService.getCurrentIdentity()).toBeNull();
+  });
+
+  it("clears the current identity on logout", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+    const challenge = await service.startPasswordLogin({
+      method: "email",
+      identifier: "demo@loknibo.test",
+      password: validPassword,
+    });
+    await service.verifyCode({ ...challenge, code: validCode });
+    expect(service.getCurrentIdentity()).not.toBeNull();
+
+    await service.logout();
+
+    expect(service.getCurrentIdentity()).toBeNull();
+  });
+
   it("clears the stored session on logout", async () => {
     const service = createMockAuthService({ delay: 0, storage: createStorage() });
     const challenge = await service.startPasswordLogin({
@@ -283,6 +371,7 @@ describe("mock auth service", () => {
       requiresOnboarding: true,
       redirectTo: "/onboarding",
     });
+    expect(service.getCurrentIdentity()?.identifier).toBe("demo.account@gmail.com");
   });
 
   it("does not accept an expired reset token", async () => {
@@ -336,6 +425,7 @@ describe("mock auth service", () => {
     );
     await expect(service.logout()).resolves.toBeUndefined();
     expect(service.getStoredSession()).toBeNull();
+    expect(service.getCurrentIdentity()).toBeNull();
   });
 });
 
