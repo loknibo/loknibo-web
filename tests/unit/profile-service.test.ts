@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+
+import { fullNameSchema, phoneCodeSchema, validateAvatarFile } from "@/features/profile/schemas";
+import {
+  createMockProfileService,
+  createUnavailableProfileService,
+} from "@/features/profile/services/mock-profile-service";
+
+const validCode = "123456";
+const bangladeshiPhonePattern = /^01\d{9}$/;
+
+describe("mock profile service", () => {
+  it("seeds an unverified email and phone", async () => {
+    const service = createMockProfileService({ delay: 0 });
+    const profile = await service.getProfile();
+
+    expect(profile.email.verified).toBe(false);
+    expect(profile.phone.verified).toBe(false);
+    expect(profile.email.value).toContain("@");
+    expect(profile.phone.value).toMatch(bangladeshiPhonePattern);
+    expect(profile.avatarUrl).toBeNull();
+    expect(profile.fullName.length).toBeGreaterThan(0);
+  });
+
+  it("trims and persists the full name", async () => {
+    const service = createMockProfileService({ delay: 0 });
+
+    const updated = await service.updateFullName("  Nadia Rahman  ");
+    expect(updated.fullName).toBe("Nadia Rahman");
+
+    const reread = await service.getProfile();
+    expect(reread.fullName).toBe("Nadia Rahman");
+  });
+
+  it("sets and removes the avatar", async () => {
+    const service = createMockProfileService({ delay: 0 });
+
+    const withAvatar = await service.updateAvatar("data:image/png;base64,AAAA");
+    expect(withAvatar.avatarUrl).toBe("data:image/png;base64,AAAA");
+
+    const withoutAvatar = await service.removeAvatar();
+    expect(withoutAvatar.avatarUrl).toBeNull();
+  });
+
+  it("verifies the phone only with the expected code", async () => {
+    const service = createMockProfileService({ delay: 0 });
+    await service.requestPhoneCode();
+
+    await expect(service.verifyPhoneCode("000000")).rejects.toMatchObject({
+      code: "INVALID_OR_EXPIRED_CODE",
+    });
+
+    const verified = await service.verifyPhoneCode(validCode);
+    expect(verified.phone.verified).toBe(true);
+    expect((await service.getProfile()).phone.verified).toBe(true);
+  });
+
+  it("verifies the email only with the issued token", async () => {
+    const service = createMockProfileService({ delay: 0 });
+    const { token } = await service.requestEmailLink();
+
+    await expect(service.confirmEmailLink("not-the-token")).rejects.toMatchObject({
+      code: "INVALID_OR_EXPIRED_LINK",
+    });
+
+    const verified = await service.confirmEmailLink(token);
+    expect(verified.email.verified).toBe(true);
+    expect((await service.getProfile()).email.verified).toBe(true);
+  });
+
+  it("rejects every unavailable production operation", async () => {
+    const service = createUnavailableProfileService();
+
+    const operations = [
+      service.getProfile(),
+      service.updateFullName("Nadia Rahman"),
+      service.updateAvatar("data:image/png;base64,AAAA"),
+      service.removeAvatar(),
+      service.requestPhoneCode(),
+      service.verifyPhoneCode(validCode),
+      service.requestEmailLink(),
+      service.confirmEmailLink("token"),
+    ];
+
+    await Promise.all(
+      operations.map((operation) =>
+        expect(operation).rejects.toMatchObject({ code: "PROFILE_UNAVAILABLE" }),
+      ),
+    );
+  });
+});
+
+describe("profile schemas", () => {
+  it("requires a full name and a minimum length", () => {
+    expect(fullNameSchema.safeParse({ fullName: "" }).error?.issues[0]?.message).toBe(
+      "nameRequired",
+    );
+    expect(fullNameSchema.safeParse({ fullName: "A" }).error?.issues[0]?.message).toBe(
+      "nameTooShort",
+    );
+    expect(fullNameSchema.safeParse({ fullName: "  Ali  " }).success).toBe(true);
+  });
+
+  it("accepts only a six-digit numeric code", () => {
+    expect(phoneCodeSchema.safeParse({ code: "123456" }).success).toBe(true);
+    expect(phoneCodeSchema.safeParse({ code: "12345" }).error?.issues[0]?.message).toBe(
+      "invalidOtp",
+    );
+    expect(phoneCodeSchema.safeParse({ code: "12345a" }).error?.issues[0]?.message).toBe(
+      "invalidOtp",
+    );
+  });
+});
+
+describe("validateAvatarFile", () => {
+  function createFile(type: string, sizeBytes: number): File {
+    const file = new File(["x"], "avatar", { type });
+    Object.defineProperty(file, "size", { value: sizeBytes });
+    return file;
+  }
+
+  it("accepts supported image types within the size limit", () => {
+    expect(validateAvatarFile(createFile("image/png", 1024))).toBeNull();
+    expect(validateAvatarFile(createFile("image/jpeg", 1024))).toBeNull();
+    expect(validateAvatarFile(createFile("image/webp", 1024))).toBeNull();
+  });
+
+  it("rejects unsupported types", () => {
+    expect(validateAvatarFile(createFile("image/gif", 1024))).toBe("avatarType");
+    expect(validateAvatarFile(createFile("application/pdf", 1024))).toBe("avatarType");
+  });
+
+  it("rejects files over the size limit", () => {
+    expect(validateAvatarFile(createFile("image/png", 3 * 1024 * 1024))).toBe("avatarSize");
+  });
+});

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ProfilePage } from "@/features/account/pages";
+import { ProfilePage } from "@/features/profile/profile-page";
 import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/$locale/_authenticated/profile")({
