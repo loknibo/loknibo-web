@@ -1,19 +1,9 @@
-import { useEffect, useState } from "react";
+import { useMediaQuery } from "./use-media-query";
 
-const MOBILE_BREAKPOINT = 768;
+// Below Tailwind's `sm` breakpoint (640px) the sidebar is presented as an
+// off-canvas drawer instead of a docked rail.
+const MOBILE_MAX_WIDTH = 639;
 
 export function useIsMobile() {
-  const [isMobile, setIsMobile] = useState<boolean | undefined>(undefined);
-
-  useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    const onChange = () => {
-      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    };
-    mql.addEventListener("change", onChange);
-    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  return !!isMobile;
+  return useMediaQuery(`(max-width: ${MOBILE_MAX_WIDTH}px)`);
 }

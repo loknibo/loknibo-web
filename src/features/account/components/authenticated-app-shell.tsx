@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccountMenu } from "@/features/account/components/account-menu";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { stripLocalePrefix } from "@/i18n/locale-utils";
 
 type NavigationItem = {
@@ -91,6 +92,7 @@ function ApplicationSidebar() {
 
   return (
     <Sidebar
+      collapsible="icon"
       mobileDescription={t("navigation:app.navigationDescription")}
       mobileTitle={t("navigation:app.navigationTitle")}
       variant="inset"
@@ -128,30 +130,34 @@ function ApplicationSidebar() {
   );
 }
 
-// The authenticated desktop sidebar stays permanently expanded. Controlling the
-// open state and ignoring change requests prevents the trigger and keyboard
-// shortcut from collapsing it while the mobile drawer keeps its own state.
-function keepSidebarExpanded() {
-  // Ignore open-state change requests to lock the desktop sidebar open.
+// The docked sidebar is driven by the viewport, not by the user: expanded on
+// large screens and an icon-only rail on medium screens. Ignoring open-change
+// requests prevents the keyboard shortcut from fighting the responsive state
+// while the mobile drawer keeps its own separate state.
+function ignoreSidebarOpenChange() {
+  // Intentionally empty: the open state is controlled by the viewport below.
 }
 
 export function AuthenticatedAppShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation("navigation");
+  // Expanded from Tailwind's `lg` breakpoint up; collapsed to an icon rail
+  // between `sm` and `lg`.
+  const isWideViewport = useMediaQuery("(min-width: 1024px)");
 
   return (
     <TooltipProvider>
-      <SidebarProvider onOpenChange={keepSidebarExpanded} open>
+      <SidebarProvider onOpenChange={ignoreSidebarOpenChange} open={isWideViewport}>
         <ApplicationSidebar />
         <SidebarInset id="main-content">
           <a className="skip-link" href="#main-content">
             {t("app.skipToContent")}
           </a>
-          <header className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-sm md:rounded-t-xl">
+          <header className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-sm sm:rounded-t-xl">
             <div className="flex min-h-16 items-center justify-between gap-2 px-3 sm:px-5">
               <div className="flex min-w-0 items-center gap-2">
                 <SidebarTrigger
                   aria-label={t("app.toggleSidebar")}
-                  className="shrink-0 md:hidden"
+                  className="shrink-0 sm:hidden"
                   type="button"
                 />
               </div>

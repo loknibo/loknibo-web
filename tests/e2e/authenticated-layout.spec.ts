@@ -63,6 +63,30 @@ test("keeps the desktop sidebar expanded and highlights the active page", async 
   await expect(findWork).toHaveAttribute("aria-current", "page");
 });
 
+test("collapses the sidebar to an icon rail with tooltips between sm and lg", async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 800 });
+  await signIn(page);
+
+  const sidebar = page.locator('[data-slot="sidebar"]');
+  await expect(sidebar).toHaveAttribute("data-state", "collapsed");
+  await expect(sidebar).toHaveAttribute("data-collapsible", "icon");
+
+  // The off-canvas drawer trigger is only for narrow (< sm) screens.
+  await expect(page.getByRole("button", { name: "Toggle navigation sidebar" })).toBeHidden();
+
+  const navigation = page.getByRole("navigation", { name: "Application navigation" });
+  const client = navigation.getByRole("link", { name: "Client" });
+
+  // Hovering a collapsed icon reveals the page name.
+  await client.hover();
+  await expect(page.locator('[data-slot="tooltip-content"]', { hasText: "Client" })).toBeVisible();
+
+  // The collapsed icon's click area still navigates.
+  await client.click();
+  await expect(page).toHaveURL(clientUrlPattern);
+  await expect(client).toHaveAttribute("aria-current", "page");
+});
+
 test("exposes an account menu with profile, settings, and guarded logout", async ({ page }) => {
   await signIn(page);
 
