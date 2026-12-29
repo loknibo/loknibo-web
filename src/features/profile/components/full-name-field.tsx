@@ -128,7 +128,7 @@ export function FullNameField({ fullName }: FullNameFieldProps) {
         </div>
       ) : (
         <div className="flex min-w-0 items-center gap-1">
-          <span className="min-w-0 text-sm break-words text-foreground">{fullName}</span>
+          <span className="min-w-0 text-sm wrap-break-word text-foreground">{fullName}</span>
           <Button
             aria-label={t("profile:settings.fullName.edit")}
             className="text-muted-foreground"
