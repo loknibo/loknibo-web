@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { fullNameSchema, phoneCodeSchema, validateAvatarFile } from "@/features/profile/schemas";
+import {
+  emailContactSchema,
+  fullNameSchema,
+  phoneCodeSchema,
+  phoneContactSchema,
+  validateAvatarFile,
+} from "@/features/profile/schemas";
 import {
   createMockProfileService,
   createUnavailableProfileService,
@@ -10,16 +16,38 @@ const validCode = "123456";
 const bangladeshiPhonePattern = /^01\d{9}$/;
 
 describe("mock profile service", () => {
-  it("seeds an unverified email and phone", async () => {
+  it("seeds a demo email with no phone number when no identity is in memory", async () => {
     const service = createMockProfileService({ delay: 0 });
     const profile = await service.getProfile();
 
     expect(profile.email.verified).toBe(false);
-    expect(profile.phone.verified).toBe(false);
     expect(profile.email.value).toContain("@");
-    expect(profile.phone.value).toMatch(bangladeshiPhonePattern);
+    // A session carries a single identifier, so the other contact starts absent.
+    expect(profile.phone.value).toBeNull();
+    expect(profile.phone.verified).toBe(false);
     expect(profile.avatarUrl).toBeNull();
     expect(profile.fullName.length).toBeGreaterThan(0);
+  });
+
+  it("adds a phone number in an unverified state", async () => {
+    const service = createMockProfileService({ delay: 0 });
+
+    const updated = await service.updatePhone("  01712345678  ");
+    expect(updated.phone.value).toBe("01712345678");
+    expect(updated.phone.value).toMatch(bangladeshiPhonePattern);
+    expect(updated.phone.verified).toBe(false);
+  });
+
+  it("returns an email to unverified when it is changed", async () => {
+    const service = createMockProfileService({ delay: 0 });
+    const { token } = await service.requestEmailLink();
+    await service.confirmEmailLink(token);
+    expect((await service.getProfile()).email.verified).toBe(true);
+
+    const updated = await service.updateEmail("updated@example.com");
+    expect(updated.email.value).toBe("updated@example.com");
+    expect(updated.email.verified).toBe(false);
+    expect((await service.getProfile()).email.verified).toBe(false);
   });
 
   it("trims and persists the full name", async () => {
@@ -76,6 +104,8 @@ describe("mock profile service", () => {
       service.updateFullName("Nadia Rahman"),
       service.updateAvatar("data:image/png;base64,AAAA"),
       service.removeAvatar(),
+      service.updateEmail("updated@example.com"),
+      service.updatePhone("01712345678"),
       service.requestPhoneCode(),
       service.verifyPhoneCode(validCode),
       service.requestEmailLink(),
@@ -108,6 +138,24 @@ describe("profile schemas", () => {
     );
     expect(phoneCodeSchema.safeParse({ code: "12345a" }).error?.issues[0]?.message).toBe(
       "invalidOtp",
+    );
+  });
+
+  it("trims and validates a new email address", () => {
+    const valid = emailContactSchema.safeParse({ email: "  person@example.com  " });
+    expect(valid.success).toBe(true);
+    expect(valid.data?.email).toBe("person@example.com");
+    expect(emailContactSchema.safeParse({ email: "not-an-email" }).error?.issues[0]?.message).toBe(
+      "invalidEmail",
+    );
+  });
+
+  it("normalises and validates a new Bangladeshi phone number", () => {
+    const valid = phoneContactSchema.safeParse({ phone: "+880 1712-345678" });
+    expect(valid.success).toBe(true);
+    expect(valid.data?.phone).toBe("01712345678");
+    expect(phoneContactSchema.safeParse({ phone: "12345" }).error?.issues[0]?.message).toBe(
+      "invalidPhone",
     );
   });
 });
