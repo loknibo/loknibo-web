@@ -251,7 +251,7 @@ Use Loknibo's established design system as the reference.
 Check:
 
 - Trustworthy Teal palette.
-- Inter and Hind Siliguri typography.
+- Geist and Hind Siliguri typography.
 - Consistent component variants.
 - shadcn/ui usage.
 - Existing Base UI interaction behavior.

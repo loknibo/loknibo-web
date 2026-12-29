@@ -5,12 +5,13 @@ import {
   DashboardSquare02Icon,
   User02Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { IconSvgElement } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { LocalizedLink, type LocalizedLinkPath } from "@/components/common/localized-link";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { Icon } from "@/components/ui/icon";
 import {
   Sidebar,
   SidebarContent,
@@ -78,8 +79,8 @@ function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: st
       render={<LocalizedLink to={item.href} />}
       tooltip={label}
     >
-      <HugeiconsIcon aria-hidden="true" icon={item.icon} />
-      <span>{label}</span>
+      <Icon aria-hidden="true" icon={item.icon} strokeWidth={2} className="text-muted-foreground" />
+      <span className="text-[13.5px]">{label}</span>
     </SidebarMenuButton>
   );
 }
