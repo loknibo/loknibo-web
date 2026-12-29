@@ -48,6 +48,15 @@ export type GoogleCallbackInput = {
   scenario: GoogleCallbackScenario;
 };
 
+// The signed-in account's display identity: a name and the email or phone
+// number it signed in with. Held only in memory for the life of the page,
+// never persisted (see getCurrentIdentity), so it never reaches local
+// storage, logs, or analytics.
+export type AuthIdentity = {
+  name: string;
+  identifier: string;
+};
+
 export type AuthService = {
   startPasswordLogin(input: PasswordLoginInput): Promise<VerificationChallenge>;
   register(input: RegisterInput): Promise<VerificationChallenge>;
@@ -57,5 +66,6 @@ export type AuthService = {
   resetPassword(input: ResetPasswordInput): Promise<void>;
   completeGoogleCallback(input: GoogleCallbackInput): Promise<AuthRedirect>;
   getStoredSession(): AuthSession | null;
+  getCurrentIdentity(): AuthIdentity | null;
   logout(): Promise<void>;
 };
