@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
@@ -25,9 +27,18 @@ export function AuthOtherOptions({
   purpose,
 }: AuthOtherOptionsProps) {
   const { t } = useTranslation("auth");
+  const [open, setOpen] = useState(false);
+  const [lastPrimaryMethod, setLastPrimaryMethod] = useState(primaryMethod);
+
+  // Collapse the options when the primary method changes so choices left open
+  // for a previous method are not shown after the user switches sign-in method.
+  if (primaryMethod !== lastPrimaryMethod) {
+    setLastPrimaryMethod(primaryMethod);
+    setOpen(false);
+  }
 
   return (
-    <Collapsible>
+    <Collapsible disabled={disabled} onOpenChange={setOpen} open={open}>
       <CollapsibleTrigger className="w-full inline-flex items-center gap-1 text-sm justify-center data-panel-open:[&_svg]:rotate-180 text-center text-muted-foreground">
         <span>{t(`${purpose}.otherOptions`)}</span>
         <HugeiconsIcon icon={ArrowDown01Icon} size={18} />
