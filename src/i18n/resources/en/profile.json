@@ -74,6 +74,19 @@
     "toast": {
       "updated": "Profile updated"
     },
+    "deleteAccount": {
+      "heading": "Danger zone",
+      "description": "Deleting your account permanently removes it and cannot be undone.",
+      "action": "Delete account",
+      "dialogTitle": "Delete your account?",
+      "dialogDescription": "This permanently deletes your account. This action cannot be undone. To confirm, type the word delete below.",
+      "confirmLabel": "Type delete to confirm",
+      "confirmHint": "Enter the word delete.",
+      "cancel": "Cancel",
+      "confirmAction": "Delete account",
+      "deleting": "Deleting…",
+      "deleteError": "We couldn't delete your account. Try again."
+    },
     "errors": {
       "nameRequired": "Enter your full name",
       "nameTooShort": "Enter at least 2 characters",

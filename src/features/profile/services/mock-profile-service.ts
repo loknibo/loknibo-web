@@ -166,6 +166,14 @@ export function createMockProfileService({
       current.email = { ...current.email, verified: true };
       return snapshot();
     },
+
+    async deleteAccount() {
+      await wait();
+      // Drop the in-memory profile so a fresh seed is produced if this mock is
+      // reused. Session teardown and redirect are the caller's responsibility
+      // (via useLogout), keeping deletion and navigation concerns separate.
+      profile = null;
+    },
   };
 }
 
@@ -189,6 +197,7 @@ export function createUnavailableProfileService(): ProfileService {
     verifyPhoneCode: unavailable,
     requestEmailLink: unavailable,
     confirmEmailLink: unavailable,
+    deleteAccount: unavailable,
   };
 }
 

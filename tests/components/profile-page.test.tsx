@@ -1,11 +1,21 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 
 import userEvent from "@testing-library/user-event";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createI18nInstance } from "@/i18n/config";
+
+// The delete-account flow calls useLogout() on success. Swap it for a spy so
+// the test can assert it fires without standing up a real router.
+const { logoutSpy } = vi.hoisted(() => ({ logoutSpy: vi.fn(() => Promise.resolve()) }));
+
+vi.mock("@/features/auth/hooks/use-auth-navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/features/auth/hooks/use-auth-navigation")>();
+
+  return { ...actual, useLogout: () => logoutSpy };
+});
 
 // Swap the singleton for a zero-delay instance so queries resolve immediately
 // while still exercising the real mock service logic. The inner instance is
@@ -28,6 +38,7 @@ vi.mock("@/features/profile/services/mock-profile-service", async (importOrigina
     verifyPhoneCode: (code) => inner.verifyPhoneCode(code),
     requestEmailLink: () => inner.requestEmailLink(),
     confirmEmailLink: (token) => inner.confirmEmailLink(token),
+    deleteAccount: () => inner.deleteAccount(),
   };
 
   return {
@@ -49,6 +60,7 @@ beforeEach(() => {
   (
     profileServiceModule as unknown as { __resetProfileService: () => void }
   ).__resetProfileService();
+  logoutSpy.mockClear();
 });
 
 function renderProfilePage() {
@@ -218,5 +230,88 @@ describe("ProfilePage", () => {
     const menu = await screen.findByRole("menu");
     expect(within(menu).getByRole("menuitem", { name: "Change avatar" })).toBeInTheDocument();
     expect(within(menu).queryByRole("menuitem", { name: "Remove avatar" })).toBeNull();
+  });
+
+  it("shows a danger zone section once the profile loads", async () => {
+    renderProfilePage();
+
+    const heading = await screen.findByRole("heading", { level: 2, name: "Danger zone" });
+    expect(heading).toBeInTheDocument();
+    expect(
+      screen.getByText("Deleting your account permanently removes it and cannot be undone."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete account" })).toBeInTheDocument();
+  });
+
+  it("gates the delete confirmation on typing the word delete", async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole("button", { name: "Delete account" }));
+
+    const dialog = await screen.findByRole("alertdialog");
+    const confirmInput = within(dialog).getByLabelText("Type delete to confirm");
+    const confirmButton = within(dialog).getByRole("button", { name: "Delete account" });
+
+    // Disabled while empty and for a non-matching value.
+    expect(confirmButton).toBeDisabled();
+    await user.type(confirmInput, "remove");
+    expect(confirmButton).toBeDisabled();
+
+    // Matching is case-insensitive and trims surrounding whitespace.
+    await user.clear(confirmInput);
+    await user.type(confirmInput, " DELETE ");
+    expect(confirmButton).toBeEnabled();
+  });
+
+  it("clears the confirmation when the dialog is cancelled", async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole("button", { name: "Delete account" }));
+    let dialog = await screen.findByRole("alertdialog");
+    await user.type(within(dialog).getByLabelText("Type delete to confirm"), "delete");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+    // Reopening starts a fresh, unmatched attempt.
+    await user.click(screen.getByRole("button", { name: "Delete account" }));
+    dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByLabelText("Type delete to confirm")).toHaveValue("");
+    expect(within(dialog).getByRole("button", { name: "Delete account" })).toBeDisabled();
+  });
+
+  it("deletes the account and logs out after a valid confirmation", async () => {
+    const user = userEvent.setup();
+    renderProfilePage();
+
+    await user.click(await screen.findByRole("button", { name: "Delete account" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.type(within(dialog).getByLabelText("Type delete to confirm"), "delete");
+    await user.click(within(dialog).getByRole("button", { name: "Delete account" }));
+
+    await waitFor(() => expect(logoutSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it("keeps the dialog open and surfaces an error when deletion fails", async () => {
+    const user = userEvent.setup();
+    const deleteSpy = vi
+      .spyOn(profileServiceModule.profileService, "deleteAccount")
+      .mockRejectedValueOnce(new Error("boom"));
+    renderProfilePage();
+
+    await user.click(await screen.findByRole("button", { name: "Delete account" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.type(within(dialog).getByLabelText("Type delete to confirm"), "delete");
+    await user.click(within(dialog).getByRole("button", { name: "Delete account" }));
+
+    expect(
+      await screen.findByText("We couldn't delete your account. Try again."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(logoutSpy).not.toHaveBeenCalled();
+
+    deleteSpy.mockRestore();
   });
 });
