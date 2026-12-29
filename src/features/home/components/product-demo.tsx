@@ -1,6 +1,7 @@
 import { Location01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
+
+import { Icon } from "@/components/ui/icon";
 
 const proposalKeys = ["proposalOne", "proposalTwo"] as const;
 
@@ -17,7 +18,7 @@ export function ProductDemo() {
         <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("demo.jobDescription")}</p>
         <dl className="mt-auto grid gap-3 border-t border-border pt-6 text-sm">
           <div className="flex items-center gap-2">
-            <HugeiconsIcon aria-hidden="true" className="text-primary" icon={Location01Icon} />
+            <Icon aria-hidden="true" className="text-primary" icon={Location01Icon} />
             <dt className="sr-only">{t("demo.jobLocation")}</dt>
             <dd>{t("demo.jobLocation")}</dd>
           </div>

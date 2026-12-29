@@ -1,6 +1,7 @@
 import { CircleCheckIcon, Location01Icon, StarIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
+
+import { Icon } from "@/components/ui/icon";
 
 export function ProfessionalProfilePreview() {
   const { t } = useTranslation("marketing");
@@ -16,11 +17,7 @@ export function ProfessionalProfilePreview() {
               AR
             </div>
             <span className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground">
-              <HugeiconsIcon
-                aria-hidden="true"
-                className="size-4 text-primary"
-                icon={CircleCheckIcon}
-              />
+              <Icon aria-hidden="true" className="size-4 text-primary" icon={CircleCheckIcon} />
               {t("profilePreview.profile")}
             </span>
           </div>
@@ -31,11 +28,11 @@ export function ProfessionalProfilePreview() {
           </div>
           <div className="mt-5 flex flex-wrap gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5">
-              <HugeiconsIcon aria-hidden="true" className="size-3.5" icon={Location01Icon} />
+              <Icon aria-hidden="true" className="size-3.5" icon={Location01Icon} />
               {t("profilePreview.location")}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5">
-              <HugeiconsIcon aria-hidden="true" className="size-3.5 text-primary" icon={StarIcon} />
+              <Icon aria-hidden="true" className="size-3.5 text-primary" icon={StarIcon} />
               {t("profilePreview.rating")}
             </span>
           </div>

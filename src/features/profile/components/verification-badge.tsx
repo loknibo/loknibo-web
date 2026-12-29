@@ -1,6 +1,7 @@
 import { Alert02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
+
+import { Icon } from "@/components/ui/icon";
 
 type VerificationBadgeProps = {
   verified: boolean;
@@ -22,7 +23,7 @@ export function VerificationBadge({
         verified ? "text-primary" : "text-muted-foreground",
       )}
     >
-      <HugeiconsIcon
+      <Icon
         aria-hidden="true"
         className="size-4"
         icon={verified ? CheckmarkCircle02Icon : Alert02Icon}
