@@ -42,4 +42,7 @@ export type ProfileService = {
   verifyPhoneCode(code: string): Promise<UserProfile>;
   requestEmailLink(): Promise<EmailVerificationRequest>;
   confirmEmailLink(token: string): Promise<UserProfile>;
+  // Permanently deletes the account. There is no profile left to return; the
+  // caller clears the session and redirects after this resolves.
+  deleteAccount(): Promise<void>;
 };
