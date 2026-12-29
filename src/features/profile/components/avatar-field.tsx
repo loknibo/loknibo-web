@@ -113,12 +113,12 @@ export function AvatarField({ avatarUrl, name }: AvatarFieldProps) {
               <Spinner className="size-5" />
             </span>
           ) : (
-            <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-black/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-              <Icon aria-hidden="true" className="size-5 text-white" icon={PencilEdit02Icon} />
+            <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-black/70 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Icon aria-hidden="true" className="size-4 text-white" icon={PencilEdit02Icon} />
             </span>
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem onClick={() => inputRef.current?.click()}>
             <Icon aria-hidden="true" icon={PencilEdit02Icon} />
             <span>{t("profile:settings.picture.change")}</span>
