@@ -773,7 +773,7 @@ export function ForgotPasswordPage() {
       description={t("auth:forgotPassword.description")}
       footer={
         <LocalizedLink
-          className="inline-flex items-center py-2 font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center py-2 text-primary underline-offset-4 hover:underline"
           to="/auth/login"
         >
           {t("auth:shared.backToLogin")}
