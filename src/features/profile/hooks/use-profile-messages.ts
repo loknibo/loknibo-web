@@ -7,7 +7,9 @@ import { ProfileServiceError } from "../services/mock-profile-service";
 const validationErrorKeys = {
   avatarSize: "avatarSize",
   avatarType: "avatarType",
+  invalidEmail: "invalidEmail",
   invalidOtp: "invalidOtp",
+  invalidPhone: "invalidPhone",
   nameRequired: "nameRequired",
   nameTooShort: "nameTooShort",
 } as const;

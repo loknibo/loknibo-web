@@ -5,7 +5,10 @@
 // types so swapping in the real API only touches that file.
 
 export type ContactVerification = {
-  value: string;
+  // `null` when the account has no value for this contact method yet. A user
+  // may register with only an email or only a phone number, so neither contact
+  // is guaranteed to exist.
+  value: string | null;
   verified: boolean;
 };
 
@@ -31,6 +34,10 @@ export type ProfileService = {
   updateFullName(fullName: string): Promise<UserProfile>;
   updateAvatar(dataUrl: string): Promise<UserProfile>;
   removeAvatar(): Promise<UserProfile>;
+  // Setting a new email or phone number always returns the contact to an
+  // unverified state; the caller then runs the matching verification flow.
+  updateEmail(email: string): Promise<UserProfile>;
+  updatePhone(phone: string): Promise<UserProfile>;
   requestPhoneCode(): Promise<void>;
   verifyPhoneCode(code: string): Promise<UserProfile>;
   requestEmailLink(): Promise<EmailVerificationRequest>;

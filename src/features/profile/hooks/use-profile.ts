@@ -44,6 +44,14 @@ export function useRemoveAvatar() {
   });
 }
 
+export function useUpdateEmail() {
+  return useProfileMutation((email: string) => profileService.updateEmail(email));
+}
+
+export function useUpdatePhone() {
+  return useProfileMutation((phone: string) => profileService.updatePhone(phone));
+}
+
 export function useRequestPhoneCode() {
   return useMutation({
     mutationFn: () => profileService.requestPhoneCode(),
