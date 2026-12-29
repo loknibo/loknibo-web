@@ -115,7 +115,7 @@ test("exposes an account menu with profile, settings, and guarded logout", async
   await expect(page).toHaveURL(loginUrlPattern);
 });
 
-test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
+test("uses a rounded left drawer for mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);
 
@@ -123,15 +123,18 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
 
   const drawer = page.getByRole("dialog", { name: "Application navigation" });
   await expect(drawer).toBeVisible();
-  await expect(drawer).toHaveAttribute("data-swipe-direction", "down");
-  await expect(drawer).toHaveCSS("border-top-left-radius", "16px");
+  // The mobile navigation opens from the left as a rounded, floating panel.
+  await expect(drawer).toHaveAttribute("data-swipe-direction", "left");
+  await expect(drawer).not.toHaveCSS("border-top-left-radius", "0px");
 
   const drawerNavigation = page.getByRole("navigation", { name: "Application navigation" });
   await expect(drawerNavigation).toBeVisible();
   await expect(drawerNavigation.getByRole("link", { name: "Overview" })).toBeVisible();
   await expect(drawerNavigation.getByRole("link", { name: "Client" })).toBeVisible();
   const drawerBox = await drawer.boundingBox();
+  // A left drawer spans the viewport height and anchors to the left edge.
   expect(drawerBox?.height).toBeGreaterThan(500);
+  expect(drawerBox?.x ?? Number.POSITIVE_INFINITY).toBeLessThan(24);
 
   const hasOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
