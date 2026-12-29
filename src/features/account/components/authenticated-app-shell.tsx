@@ -82,7 +82,7 @@ function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: st
         // not cut off by the button's own overflow while it slides.
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 my-auto h-5 w-1 rounded-full bg-brand-primary group-data-[collapsible=icon]:hidden"
+          className="pointer-events-none absolute inset-y-1.5 -left-2 w-1.5 rounded-full bg-brand-primary group-data-[collapsible=icon]:hidden"
           layoutId="workspace-active-indicator"
           transition={
             prefersReducedMotion ? { duration: 0 } : { duration: 0.32, ease: [0.23, 1, 0.32, 1] }
@@ -136,8 +136,10 @@ function ApplicationSidebar() {
       </SidebarHeader>
       <SidebarContent aria-label={t("navigation:app.navigation")} role="navigation">
         <SidebarGroup>
-          <SidebarGroupLabel>{t("navigation:app.workspace")}</SidebarGroupLabel>
-          <SidebarGroupContent>
+          <SidebarGroupLabel className="ps-2 group-data-[collapsible=icon]:ps-0">
+            {t("navigation:app.workspace")}
+          </SidebarGroupLabel>
+          <SidebarGroupContent className="ps-2 group-data-[collapsible=icon]:ps-0">
             <SidebarMenu>
               {workspaceItems.map((item) => (
                 <SidebarMenuItem key={item.label}>
