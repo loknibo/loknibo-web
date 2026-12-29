@@ -127,9 +127,6 @@ export function DeleteAccountSection() {
               }}
               value={confirmation}
             />
-            <p className="text-sm text-muted-foreground" id={hintId}>
-              {t("settings.deleteAccount.confirmHint")}
-            </p>
             {error ? <FieldError id={errorId}>{error}</FieldError> : null}
           </div>
 
