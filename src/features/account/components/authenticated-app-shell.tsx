@@ -146,7 +146,7 @@ export function AuthenticatedAppShell({ children }: { children: React.ReactNode 
           <a className="skip-link" href="#main-content">
             {t("app.skipToContent")}
           </a>
-          <header className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-sm">
+          <header className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-sm md:rounded-t-xl">
             <div className="flex min-h-16 items-center justify-between gap-2 px-3 sm:px-5">
               <div className="flex min-w-0 items-center gap-2">
                 <SidebarTrigger
