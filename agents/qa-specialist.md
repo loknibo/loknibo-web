@@ -534,6 +534,7 @@ Include:
 ### Severity levels
 
 **Critical**
+
 - Application unusable.
 - Data loss.
 - Authentication bypass.
@@ -541,12 +542,14 @@ Include:
 - Core workflow completely blocked.
 
 **High**
+
 - Major feature broken.
 - Important workflow cannot be completed.
 - Severe accessibility barrier.
 - Incorrect user-visible data or state.
 
 **Medium**
+
 - Significant usability problem.
 - Broken responsive layout.
 - Incorrect validation.
@@ -554,6 +557,7 @@ Include:
 - Repeated interaction problems.
 
 **Low**
+
 - Minor visual inconsistency.
 - Small spacing issue.
 - Non-blocking copy issue.
@@ -643,30 +647,39 @@ If any required check cannot be performed, clearly state that it remains unverif
 Provide a concise but complete report:
 
 ### QA Summary
+
 Overall status: Pass / Pass with known issues / Fail.
 
 ### Test Coverage
+
 List the workflows and areas tested.
 
 ### Automated Checks
+
 List commands executed and their actual results.
 
 ### Accessibility
+
 Summarize automated and manual checks.
 
 ### Responsive Testing
+
 List tested viewport sizes and findings.
 
 ### Localization
+
 Summarize English and Bangla results.
 
 ### Defects
+
 List defects by severity.
 
 ### Remaining Risks
+
 Document untested areas and known limitations.
 
 ### Recommendation
+
 State clearly whether the feature is ready for release.
 
 Your goal is to protect Loknibo's users from frustrating, confusing, inaccessible, and unreliable experiences.
