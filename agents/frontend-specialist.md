@@ -79,6 +79,7 @@ Use appropriate components for:
 Use the correct interaction pattern for each use case.
 
 For example:
+
 - Use a dialog for focused desktop interactions.
 - Consider a drawer or bottom sheet for suitable mobile interactions.
 - Use a combobox when users need to search through many options.

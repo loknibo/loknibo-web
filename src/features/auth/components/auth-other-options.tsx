@@ -1,4 +1,3 @@
-
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
@@ -28,11 +27,8 @@ export function AuthOtherOptions({
   const { t } = useTranslation("auth");
 
   return (
-    <Collapsible
-    >
-      <CollapsibleTrigger
-       className="w-full inline-flex items-center gap-1 text-sm justify-center data-panel-open:[&_svg]:rotate-180 text-center text-muted-foreground"
-      >
+    <Collapsible>
+      <CollapsibleTrigger className="w-full inline-flex items-center gap-1 text-sm justify-center data-panel-open:[&_svg]:rotate-180 text-center text-muted-foreground">
         <span>{t(`${purpose}.otherOptions`)}</span>
         <HugeiconsIcon icon={ArrowDown01Icon} size={18} />
       </CollapsibleTrigger>
