@@ -23,3 +23,10 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
   globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 }
+
+// jsdom does not implement elementFromPoint, which input-otp calls on a timer
+// to manage its caret. Returning null keeps the OTP input from throwing in the
+// test environment without affecting behaviour.
+if (typeof document !== "undefined" && typeof document.elementFromPoint !== "function") {
+  document.elementFromPoint = () => null;
+}
