@@ -38,6 +38,9 @@ const authSessionSchema = z.object({
     id: z.string(),
     mode: z.enum(["seeker", "provider"]),
     verified: z.boolean(),
+    // Sessions persisted before onboarding existed lack this flag; treat them
+    // as not yet onboarded rather than discarding the session.
+    onboarded: z.boolean().default(false),
   }),
 });
 
@@ -90,6 +93,7 @@ export function createMockAuthService({
         id: "mock-user-1",
         mode: "seeker",
         verified: true,
+        onboarded: !requiresOnboarding,
       },
     };
     persistSession(storage, session);
@@ -295,6 +299,27 @@ export function createUnavailableAuthService(): AuthService {
     getCurrentIdentity: () => null,
     logout: () => Promise.resolve(),
   };
+}
+
+// Flips the stored session's onboarded flag once onboarding completes, so the
+// route guards see the account as onboarded on the next navigation. The session
+// storage key is owned by this module; keep all writes to it here.
+export function markSessionOnboarded(
+  onboarded: boolean,
+  storage: Storage | null = getBrowserStorage(),
+): AuthSession | null {
+  const session = readSession(storage);
+
+  if (!session) {
+    return null;
+  }
+
+  const updated: AuthSession = {
+    user: { ...session.user, onboarded },
+  };
+  persistSession(storage, updated);
+
+  return updated;
 }
 
 function persistSession(storage: Storage | null, session: AuthSession) {

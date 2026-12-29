@@ -8,5 +8,8 @@
   "invalidResetToken": "এই রিসেট লিংকটি অবৈধ বা মেয়াদোত্তীর্ণ।",
   "invalidPhone": "একটি সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন",
   "passwordMismatch": "পাসওয়ার্ড মিলছে না।",
-  "invalidOtp": "সঠিক OTP লিখুন।"
+  "invalidOtp": "সঠিক OTP লিখুন।",
+  "modeRequired": "আপনি কীভাবে শুরু করবেন তা বেছে নিন।",
+  "areaTooShort": "কমপক্ষে ২টি অক্ষর লিখুন।",
+  "areaTooLong": "১২০টি অক্ষরের মধ্যে লিখুন।"
 }
