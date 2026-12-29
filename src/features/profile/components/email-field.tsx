@@ -11,6 +11,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { formatCooldown, useCooldown, VERIFICATION_RESEND_COOLDOWN_MS } from "@/hooks/use-cooldown";
 
 import { useConfirmEmailLink, useRequestEmailLink, useUpdateEmail } from "../hooks/use-profile";
 import {
@@ -144,6 +145,7 @@ function EmailVerifyPanel({ email, onCancel, onDone }: ContactPanelControls & { 
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const requestedRef = useRef(false);
+  const resendCooldown = useCooldown(VERIFICATION_RESEND_COOLDOWN_MS);
 
   const sendLink = async () => {
     setError(null);
@@ -151,6 +153,7 @@ function EmailVerifyPanel({ email, onCancel, onDone }: ContactPanelControls & { 
     try {
       const { token: issuedToken } = await requestLink.mutateAsync();
       setToken(issuedToken);
+      resendCooldown.start();
     } catch (mutationError) {
       setError(getServiceMessage(mutationError));
     }
@@ -223,14 +226,18 @@ function EmailVerifyPanel({ email, onCancel, onDone }: ContactPanelControls & { 
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button
-          disabled={confirmLink.isPending}
+          disabled={confirmLink.isPending || resendCooldown.isActive}
           isLoading={requestLink.isPending}
           onClick={() => void sendLink()}
           size="sm"
           type="button"
           variant="outline"
         >
-          {t("profile:settings.email.resend")}
+          {resendCooldown.isActive
+            ? t("profile:settings.email.resendIn", {
+                time: formatCooldown(resendCooldown.secondsLeft),
+              })
+            : t("profile:settings.email.resend")}
         </Button>
         <Button onClick={onCancel} size="sm" type="button" variant="ghost">
           {t("common:cancel")}
