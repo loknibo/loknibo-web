@@ -5,6 +5,9 @@ const localePreferenceKey = "loknibo-locale";
 test("persists the selected locale and uses English when none exists", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL("/en");
+  await expect(
+    page.getByRole("heading", { name: "Find trusted help for the things that matter." }),
+  ).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), localePreferenceKey)).toBe("en");
 
   await page.getByRole("combobox", { name: "Switch language" }).click();

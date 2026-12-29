@@ -70,6 +70,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     >
       <head>
         <meta content="light dark" name="color-scheme" />
+        {/* Redirect the unprefixed root to the stored or default locale before the
+            app bundle runs, so the static deployment never paints a blank "/".
+            Scoped to exactly "/" so the SPA fallback cannot loop or touch deep
+            links. Keep the storage key and locales in sync with locale-preference.ts. */}
+        <script>{`(function(){if(window.location.pathname!=="/")return;var l="en";try{var s=localStorage.getItem("loknibo-locale");if(s==="bn"||s==="en")l=s}catch(e){}window.location.replace("/"+l+window.location.search+window.location.hash)})();`}</script>
         <script>{`(function(){try{var t=localStorage.getItem("loknibo-theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.toggle("dark",matchMedia("(prefers-color-scheme: dark)").matches)}})();`}</script>
         <HeadContent />
       </head>
