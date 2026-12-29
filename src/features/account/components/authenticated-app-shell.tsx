@@ -82,7 +82,7 @@ function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: st
         // not cut off by the button's own overflow while it slides.
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-1.5 -left-2 w-1.5 rounded-full bg-brand-primary group-data-[collapsible=icon]:hidden"
+          className="pointer-events-none absolute inset-y-2 -left-2 w-1 rounded-r-full bg-brand-primary group-data-[collapsible=icon]:hidden"
           layoutId="workspace-active-indicator"
           transition={
             prefersReducedMotion ? { duration: 0 } : { duration: 0.32, ease: [0.23, 1, 0.32, 1] }
