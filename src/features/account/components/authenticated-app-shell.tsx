@@ -110,6 +110,7 @@ function ApplicationSidebar() {
 
   return (
     <Sidebar
+      className="ps-0 group-data-[collapsible=icon]:ps-2"
       collapsible="icon"
       mobileDescription={t("navigation:app.navigationDescription")}
       mobileTitle={t("navigation:app.navigationTitle")}
