@@ -63,11 +63,7 @@ export function FullNameField({ fullName }: FullNameFieldProps) {
   const validationError = getValidationMessage(errors.fullName?.message);
 
   return (
-    <ProfileFieldRow
-      description={t("profile:settings.fullName.description")}
-      htmlFor={fullNameInputId}
-      label={t("profile:settings.fullName.label")}
-    >
+    <ProfileFieldRow htmlFor={fullNameInputId} label={t("profile:settings.fullName.label")}>
       <form
         className="flex w-full flex-col gap-2 sm:w-auto sm:items-end"
         noValidate
@@ -76,14 +72,16 @@ export function FullNameField({ fullName }: FullNameFieldProps) {
         <div className="flex w-full items-start gap-2 sm:w-auto">
           <div className="flex w-full flex-col gap-1 sm:w-64">
             <Input
-              aria-describedby={`${fullNameInputId}-description`}
+              aria-describedby={validationError ? `${fullNameInputId}-error` : undefined}
               aria-invalid={Boolean(validationError)}
               autoComplete="name"
               className="bg-card"
               id={fullNameInputId}
               {...register("fullName")}
             />
-            {validationError ? <FieldError>{validationError}</FieldError> : null}
+            {validationError ? (
+              <FieldError id={`${fullNameInputId}-error`}>{validationError}</FieldError>
+            ) : null}
           </div>
           <Button disabled={!isDirty} isLoading={isSubmitting} size="sm" type="submit">
             {t("common:save")}

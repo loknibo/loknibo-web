@@ -50,7 +50,6 @@ export function PhoneField({ phone }: PhoneFieldProps) {
       copy={{
         add: t("profile:settings.phone.add"),
         change: t("profile:settings.phone.change"),
-        missing: t("profile:settings.phone.missing"),
         unverified: t("profile:settings.status.unverified"),
         verify: t("profile:settings.phone.verify"),
         verifiedAnnouncement: t("profile:settings.phone.verifiedAnnouncement"),
