@@ -93,6 +93,7 @@ function ApplicationSidebar() {
     <Sidebar
       mobileDescription={t("navigation:app.navigationDescription")}
       mobileTitle={t("navigation:app.navigationTitle")}
+      variant="inset"
     >
       <SidebarHeader>
         <SidebarMenu>
