@@ -57,4 +57,5 @@ export type AuthService = {
   resetPassword(input: ResetPasswordInput): Promise<void>;
   completeGoogleCallback(input: GoogleCallbackInput): Promise<AuthRedirect>;
   getStoredSession(): AuthSession | null;
+  logout(): Promise<void>;
 };
