@@ -9,7 +9,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { OtpField } from "@/components/common/otp-field";
-import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -1004,8 +1003,4 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
       </div>
     </AuthPageShell>
   );
-}
-
-export function OnboardingPage() {
-  return <PagePlaceholder page="onboarding" />;
 }

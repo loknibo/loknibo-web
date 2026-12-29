@@ -14,6 +14,7 @@ import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as LocaleAuthenticatedRouteImport } from './routes/$locale/_authenticated'
 import { Route as LocalePublicRouteImport } from './routes/$locale/_public'
 import { Route as LocaleAuthRouteImport } from './routes/$locale/auth'
+import { Route as LocaleOnboardingRouteImport } from './routes/$locale/onboarding'
 import { Route as LocaleAuthenticatedAccountRouteImport } from './routes/$locale/_authenticated/account'
 import { Route as LocaleAuthenticatedProfileRouteImport } from './routes/$locale/_authenticated/profile'
 import { Route as LocaleAuthenticatedSettingsRouteImport } from './routes/$locale/_authenticated/settings'
@@ -63,6 +64,11 @@ const LocalePublicRoute = LocalePublicRouteImport.update({
 const LocaleAuthRoute = LocaleAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => LocaleRoute,
+} as any)
+const LocaleOnboardingRoute = LocaleOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => LocaleRoute,
 } as any)
 const LocaleAuthenticatedAccountRoute =
@@ -151,9 +157,9 @@ const LocaleAuthVerifyEmailRoute = LocaleAuthVerifyEmailRouteImport.update({
   getParentRoute: () => LocaleAuthRoute,
 } as any)
 const LocaleOnboardingIndexRoute = LocaleOnboardingIndexRouteImport.update({
-  id: '/onboarding/',
-  path: '/onboarding/',
-  getParentRoute: () => LocaleRoute,
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleOnboardingRoute,
 } as any)
 const LocaleAuthenticatedAppIndexRoute =
   LocaleAuthenticatedAppIndexRouteImport.update({
@@ -217,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/$locale/auth': typeof LocaleAuthRouteWithChildren
+  '/$locale/onboarding': typeof LocaleOnboardingRouteWithChildren
   '/$locale/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
   '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
@@ -282,6 +289,7 @@ export interface FileRoutesById {
   '/$locale/_authenticated': typeof LocaleAuthenticatedRouteWithChildren
   '/$locale/_public': typeof LocalePublicRouteWithChildren
   '/$locale/auth': typeof LocaleAuthRouteWithChildren
+  '/$locale/onboarding': typeof LocaleOnboardingRouteWithChildren
   '/$locale/_authenticated/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/_authenticated/profile': typeof LocaleAuthenticatedProfileRoute
   '/$locale/_authenticated/settings': typeof LocaleAuthenticatedSettingsRoute
@@ -316,6 +324,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/$locale/auth'
+    | '/$locale/onboarding'
     | '/$locale/account'
     | '/$locale/profile'
     | '/$locale/settings'
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/$locale/_authenticated'
     | '/$locale/_public'
     | '/$locale/auth'
+    | '/$locale/onboarding'
     | '/$locale/_authenticated/account'
     | '/$locale/_authenticated/profile'
     | '/$locale/_authenticated/settings'
@@ -449,6 +459,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/$locale/auth'
       preLoaderRoute: typeof LocaleAuthRouteImport
+      parentRoute: typeof LocaleRoute
+    }
+    '/$locale/onboarding': {
+      id: '/$locale/onboarding'
+      path: '/onboarding'
+      fullPath: '/$locale/onboarding'
+      preLoaderRoute: typeof LocaleOnboardingRouteImport
       parentRoute: typeof LocaleRoute
     }
     '/$locale/_authenticated/account': {
@@ -565,10 +582,10 @@ declare module '@tanstack/react-router' {
     }
     '/$locale/onboarding/': {
       id: '/$locale/onboarding/'
-      path: '/onboarding'
+      path: '/'
       fullPath: '/$locale/onboarding/'
       preLoaderRoute: typeof LocaleOnboardingIndexRouteImport
-      parentRoute: typeof LocaleRoute
+      parentRoute: typeof LocaleOnboardingRoute
     }
     '/$locale/_authenticated/app/': {
       id: '/$locale/_authenticated/app/'
@@ -733,18 +750,29 @@ const LocaleAuthRouteWithChildren = LocaleAuthRoute._addFileChildren(
   LocaleAuthRouteChildren,
 )
 
+interface LocaleOnboardingRouteChildren {
+  LocaleOnboardingIndexRoute: typeof LocaleOnboardingIndexRoute
+}
+
+const LocaleOnboardingRouteChildren: LocaleOnboardingRouteChildren = {
+  LocaleOnboardingIndexRoute: LocaleOnboardingIndexRoute,
+}
+
+const LocaleOnboardingRouteWithChildren =
+  LocaleOnboardingRoute._addFileChildren(LocaleOnboardingRouteChildren)
+
 interface LocaleRouteChildren {
   LocaleAuthenticatedRoute: typeof LocaleAuthenticatedRouteWithChildren
   LocalePublicRoute: typeof LocalePublicRouteWithChildren
   LocaleAuthRoute: typeof LocaleAuthRouteWithChildren
-  LocaleOnboardingIndexRoute: typeof LocaleOnboardingIndexRoute
+  LocaleOnboardingRoute: typeof LocaleOnboardingRouteWithChildren
 }
 
 const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleAuthenticatedRoute: LocaleAuthenticatedRouteWithChildren,
   LocalePublicRoute: LocalePublicRouteWithChildren,
   LocaleAuthRoute: LocaleAuthRouteWithChildren,
-  LocaleOnboardingIndexRoute: LocaleOnboardingIndexRoute,
+  LocaleOnboardingRoute: LocaleOnboardingRouteWithChildren,
 }
 
 const LocaleRouteWithChildren =

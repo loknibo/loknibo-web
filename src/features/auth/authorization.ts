@@ -10,6 +10,7 @@ export type AuthSession = Readonly<{
     id: string;
     mode: AccountMode;
     verified: boolean;
+    onboarded: boolean;
   };
 }>;
 

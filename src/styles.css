@@ -42,8 +42,12 @@
   --info-foreground: oklch(0.49 0.22 264);
   --success: oklch(0.7 0.15 162);
   --success-foreground: oklch(0.51 0.1 166);
+  --success-soft: color-mix(in oklch, var(--success) 12%, var(--brand-surface));
+  --success-border: color-mix(in oklch, var(--success) 36%, transparent);
   --warning: oklch(0.77 0.16 70);
   --warning-foreground: oklch(0.56 0.15 49);
+  --warning-soft: color-mix(in oklch, var(--warning) 14%, var(--brand-surface));
+  --warning-border: color-mix(in oklch, var(--warning) 40%, transparent);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -119,8 +123,12 @@
   --info-foreground: oklch(0.71 0.14 255);
   --success: oklch(0.7 0.15 162);
   --success-foreground: oklch(0.77 0.15 163);
+  --success-soft: color-mix(in oklch, var(--success) 10%, transparent);
+  --success-border: color-mix(in oklch, var(--success) 40%, transparent);
   --warning: oklch(0.77 0.16 70);
   --warning-foreground: oklch(0.84 0.16 84);
+  --warning-soft: color-mix(in oklch, var(--warning) 10%, transparent);
+  --warning-border: color-mix(in oklch, var(--warning) 44%, transparent);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -185,8 +193,12 @@
   --color-info-foreground: var(--info-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
   --color-primary-hover: var(--primary-hover);
   --color-secondary-hover: var(--secondary-hover);
   --color-brand-primary: var(--brand-primary);

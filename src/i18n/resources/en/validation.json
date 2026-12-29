@@ -8,5 +8,8 @@
   "invalidResetToken": "This reset link is invalid or expired.",
   "invalidPhone": "Enter a valid Bangladeshi phone number.",
   "passwordMismatch": "Passwords do not match.",
-  "invalidOtp": "Enter a valid OTP."
+  "invalidOtp": "Enter a valid OTP.",
+  "modeRequired": "Choose how you'll start.",
+  "areaTooShort": "Enter at least 2 characters.",
+  "areaTooLong": "Use 120 characters or fewer."
 }
