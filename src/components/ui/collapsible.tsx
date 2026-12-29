@@ -1,10 +1,10 @@
-import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import type React from "react";
+
+import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
+
 import { cn } from "@/lib/utils";
 
-export function Collapsible({
-  ...props
-}: CollapsiblePrimitive.Root.Props): React.ReactElement {
+export function Collapsible({ ...props }: CollapsiblePrimitive.Root.Props): React.ReactElement {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
 }
 
@@ -37,4 +37,4 @@ export function CollapsiblePanel({
   );
 }
 
-export { CollapsiblePrimitive, CollapsiblePanel as CollapsibleContent };
+export { CollapsiblePanel as CollapsibleContent, CollapsiblePrimitive };
