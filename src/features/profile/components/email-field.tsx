@@ -232,6 +232,7 @@ function EmailVerifyPanel({ email, onCancel, onDone }: ContactPanelControls & { 
           size="sm"
           type="button"
           variant="outline"
+          className="tabular-nums"
         >
           {resendCooldown.isActive
             ? t("profile:settings.email.resendIn", {

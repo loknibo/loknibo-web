@@ -57,13 +57,13 @@ export function AuthPageShell({
           )}
 
           {showTerms && (
-            <p className="mt-8 text-xs text-muted-foreground/80 text-center">
+            <p className="mt-8 text-xs text-muted-foreground/60 text-center">
               By proceeding you agree to the{" "}
-              <LocalizedLink className="underline" to="/legal/terms">
+              <LocalizedLink className="underline text-primary" to="/legal/terms">
                 terms
               </LocalizedLink>{" "}
               and{" "}
-              <LocalizedLink className="underline" to="/legal/privacy">
+              <LocalizedLink className="underline text-primary" to="/legal/privacy">
                 privacy policy
               </LocalizedLink>
               .
@@ -124,7 +124,7 @@ export function AuthFooterLink({ children, prompt, to }: AuthFooterLinkProps) {
     <p>
       {prompt}{" "}
       <LocalizedLink
-        className="font-semibold text-primary underline-offset-4 hover:underline"
+        className="font-medium text-primary underline-offset-4 hover:underline"
         to={to}
       >
         {children}
