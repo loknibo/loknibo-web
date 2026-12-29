@@ -34,7 +34,7 @@ export function ProfileAvatar({ alt, avatarUrl, className, name }: ProfileAvatar
   return (
     <span
       className={cn(
-        "grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-base font-medium text-muted-foreground ring-1 ring-foreground/10 select-none",
+        "grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-base font-medium text-muted-foreground ring-1 ring-foreground/10 select-none",
         className,
       )}
     >
