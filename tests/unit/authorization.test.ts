@@ -18,6 +18,7 @@ describe("authentication authorization", () => {
         id: "user-1",
         mode: "seeker",
         verified: true,
+        onboarded: true,
       },
     };
 

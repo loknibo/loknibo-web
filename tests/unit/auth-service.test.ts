@@ -139,7 +139,7 @@ describe("mock auth service", () => {
     await service.verifyCode({ ...challenge, code: validCode });
 
     expect(service.getStoredSession()).toMatchObject({
-      user: { id: "mock-user-1", mode: "seeker", verified: true },
+      user: { id: "mock-user-1", mode: "seeker", verified: true, onboarded: true },
     });
   });
 

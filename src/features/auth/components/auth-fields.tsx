@@ -62,10 +62,13 @@ export function AuthField({
 }
 
 const validationErrorKeys = {
+  areaTooLong: "areaTooLong",
+  areaTooShort: "areaTooShort",
   invalidEmail: "invalidEmail",
   invalidOtp: "invalidOtp",
   invalidPhone: "invalidPhone",
   invalidResetToken: "invalidResetToken",
+  modeRequired: "modeRequired",
   nameTooShort: "nameTooShort",
   passwordLetterRequired: "passwordLetterRequired",
   passwordMismatch: "passwordMismatch",
