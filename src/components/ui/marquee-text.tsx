@@ -73,7 +73,12 @@ export function MarqueeText({ text, className }: MarqueeTextProps) {
       <motion.span
         animate={shouldAnimate ? { x: [0, -overflow, -overflow, 0] } : { x: 0 }}
         className={cn(
-          "inline-block whitespace-nowrap",
+          // `align-top` is applied unconditionally: an inline-block's baseline
+          // alignment (and thus the parent line box's height) depends on
+          // whether it has `overflow-hidden`, so toggling that class between
+          // hover states without a fixed vertical-align caused the container
+          // to change height on hover.
+          "inline-block whitespace-nowrap align-top",
           !shouldAnimate && "max-w-full overflow-hidden text-ellipsis",
         )}
         data-slot="marquee-text"
