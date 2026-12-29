@@ -7,10 +7,10 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { OtpField } from "@/components/common/otp-field";
+import { PhoneNumberInput } from "@/components/common/phone-number-input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { formatCooldown, useCooldown, VERIFICATION_RESEND_COOLDOWN_MS } from "@/hooks/use-cooldown";
 
@@ -109,15 +109,13 @@ function PhoneEditForm({
     >
       <Field data-invalid={Boolean(validationError)}>
         <FieldLabel htmlFor={phoneInputId}>{t("profile:settings.phone.inputLabel")}</FieldLabel>
-        <Input
+        <PhoneNumberInput
           aria-describedby={`${phoneInputId}-hint`}
           aria-invalid={Boolean(validationError)}
           autoComplete="tel"
-          className="bg-card sm:max-w-sm"
+          className="sm:max-w-sm"
           id={phoneInputId}
-          inputMode="tel"
           placeholder={t("profile:settings.phone.placeholder")}
-          type="tel"
           {...register("phone")}
         />
         {validationError ? <FieldError>{validationError}</FieldError> : null}
