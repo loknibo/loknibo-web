@@ -48,11 +48,12 @@ export function OnboardingPage() {
   const directionRef = useRef(0);
 
   // Keep the URL from pointing past the furthest step the user may reach.
+  // Skipped once completed, when the draft is cleared and the URL no longer matters.
   useEffect(() => {
-    if (step !== requestedStep) {
+    if (!completed && step !== requestedStep) {
       void navigate({ search: { step }, replace: true });
     }
-  }, [navigate, requestedStep, step]);
+  }, [completed, navigate, requestedStep, step]);
 
   // After completion, move the user into the app; the link below does the same
   // so nobody depends on this timer.
