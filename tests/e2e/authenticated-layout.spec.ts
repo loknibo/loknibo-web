@@ -3,7 +3,12 @@ import { expect, type Page, test } from "@playwright/test";
 const appUrlPattern = /\/en\/app$/;
 const clientUrlPattern = /\/en\/app\/client$/;
 const findWorkUrlPattern = /\/en\/app\/find-work$/;
+const profileUrlPattern = /\/en\/profile$/;
+const settingsUrlPattern = /\/en\/settings$/;
+const loginUrlPattern = /\/en\/auth\/login/;
 const verifyEmailLoginPattern = /\/en\/auth\/verify\?method=email&purpose=login$/;
+const mockSessionStorageKey = "loknibo:mock-auth-session";
+
 async function signIn(page: Page) {
   await page.goto("/en/auth/login?method=email");
   await page.getByLabel("Email address").fill("demo@loknibo.test");
@@ -19,40 +24,95 @@ async function selectLanguage(page: Page, currentName: string, targetName: strin
   await page.getByRole("option", { name: targetName, exact: true }).click();
 }
 
-test("keeps the desktop sidebar compact and supports mode switching", async ({ page }) => {
+test("keeps the desktop sidebar expanded and highlights the active page", async ({ page }) => {
   await signIn(page);
 
-  const sidebar = page.locator('[data-slot="sidebar-container"]');
-  const trigger = page.getByRole("button", { name: "Toggle navigation sidebar" });
+  const sidebar = page.locator('[data-slot="sidebar"]');
+  const sidebarContainer = page.locator('[data-slot="sidebar-container"]');
 
-  await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "collapsed");
-  await expect(sidebar).toHaveCSS("width", "48px");
-  await expect(page.getByRole("navigation", { name: "Switch workspace mode" })).toBeVisible();
+  await expect(sidebar).toHaveAttribute("data-state", "expanded");
+  await expect(sidebarContainer).toHaveCSS("width", "256px");
 
-  await page
-    .getByRole("navigation", { name: "Switch workspace mode" })
-    .getByRole("link", { name: "Client" })
-    .click();
+  // No desktop collapse toggle is exposed.
+  await expect(page.getByRole("button", { name: "Toggle navigation sidebar" })).toBeHidden();
+
+  const navigation = page.getByRole("navigation", { name: "Application navigation" });
+  const overview = navigation.getByRole("link", { name: "Overview" });
+  const client = navigation.getByRole("link", { name: "Client" });
+  const findWork = navigation.getByRole("link", { name: "Find work" });
+
+  await expect(overview).toBeVisible();
+  await expect(client).toBeVisible();
+  await expect(findWork).toBeVisible();
+
+  // The sidebar is workspace-only: no account entry remains.
+  await expect(navigation.getByRole("link", { name: "Profile" })).toHaveCount(0);
+
+  // Overview matches exactly and does not stay active on nested routes.
+  await expect(overview).toHaveAttribute("aria-current", "page");
+
+  await client.click();
   await expect(page).toHaveURL(clientUrlPattern);
   await expect(page.getByRole("heading", { name: "Service seeker workspace" })).toBeVisible();
+  await expect(client).toHaveAttribute("aria-current", "page");
+  await expect(overview).not.toHaveAttribute("aria-current", "page");
 
-  await page
-    .getByRole("navigation", { name: "Switch workspace mode" })
-    .getByRole("link", { name: "Find work" })
-    .click();
+  await findWork.click();
   await expect(page).toHaveURL(findWorkUrlPattern);
   await expect(page.getByRole("heading", { name: "Service provider workspace" })).toBeVisible();
+  await expect(findWork).toHaveAttribute("aria-current", "page");
+});
 
-  await trigger.click();
-  await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "expanded");
-  await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
-  const accountMenu = page.getByRole("button", { name: "Account", exact: true });
-  await expect(accountMenu).toBeVisible();
-  await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
-  await accountMenu.click();
-  await expect(page.getByRole("link", { name: "Profile", exact: true })).toHaveCount(0);
-  await accountMenu.click();
-  await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+test("exposes an account menu with profile, settings, and guarded logout", async ({ page }) => {
+  await signIn(page);
+
+  const accountTrigger = page.getByRole("button", { name: "Open account menu" });
+  await expect(accountTrigger).toBeVisible();
+
+  // Keyboard opens the menu and moves focus into it.
+  await accountTrigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Log out" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toHaveCount(0);
+
+  await accountTrigger.click();
+  await page.getByRole("menuitem", { name: "Profile" }).click();
+  await expect(page).toHaveURL(profileUrlPattern);
+
+  await accountTrigger.click();
+  await page.getByRole("menuitem", { name: "Settings" }).click();
+  await expect(page).toHaveURL(settingsUrlPattern);
+
+  // Logout requires explicit confirmation and can be cancelled.
+  await accountTrigger.click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Log out of Loknibo?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(settingsUrlPattern);
+
+  // Confirming logout clears the mock session and returns to the login route.
+  await accountTrigger.click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await page
+    .getByRole("alertdialog", { name: "Log out of Loknibo?" })
+    .getByRole("button", { name: "Log out" })
+    .click();
+  await expect(page).toHaveURL(loginUrlPattern);
+
+  const storedSession = await page.evaluate(
+    (key) => window.localStorage.getItem(key),
+    mockSessionStorageKey,
+  );
+  expect(storedSession).toBeNull();
+
+  // Protected routes are no longer reachable after logout.
+  await page.goto("/en/app");
+  await expect(page).toHaveURL(loginUrlPattern);
 });
 
 test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
@@ -65,8 +125,11 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
   await expect(drawer).toBeVisible();
   await expect(drawer).toHaveAttribute("data-swipe-direction", "down");
   await expect(drawer).toHaveCSS("border-top-left-radius", "16px");
-  await expect(page.getByRole("navigation", { name: "Application navigation" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Profile", exact: true })).toBeVisible();
+
+  const drawerNavigation = page.getByRole("navigation", { name: "Application navigation" });
+  await expect(drawerNavigation).toBeVisible();
+  await expect(drawerNavigation.getByRole("link", { name: "Overview" })).toBeVisible();
+  await expect(drawerNavigation.getByRole("link", { name: "Client" })).toBeVisible();
   const drawerBox = await drawer.boundingBox();
   expect(drawerBox?.height).toBeGreaterThan(500);
 
@@ -77,37 +140,18 @@ test("uses a rounded bottom drawer for mobile navigation", async ({ page }) => {
 
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
+
+  // Header controls remain usable and fit without horizontal overflow at 320px.
   await page.setViewportSize({ width: 320, height: 720 });
-  const modeSwitchBox = await page
-    .getByRole("navigation", { name: "Switch workspace mode" })
-    .boundingBox();
-  const languageBox = await page.getByRole("combobox", { name: "Switch language" }).boundingBox();
-
-  if (!modeSwitchBox || !languageBox) {
-    throw new Error("Expected mobile header controls to have layout boxes.");
-  }
-
-  expect(modeSwitchBox.x + modeSwitchBox.width).toBeLessThanOrEqual(languageBox.x);
+  await expect(page.getByRole("button", { name: "Open account menu" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Switch language" })).toBeVisible();
+  const narrowOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(narrowOverflow).toBe(false);
 
   await selectLanguage(page, "Switch language", "বাংলা");
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-  const banglaModeSwitch = page.getByRole("navigation", { name: "ওয়ার্কস্পেস মোড বদলান" });
-  const banglaLanguage = page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" });
-  await expect(banglaModeSwitch).toBeVisible();
-  await expect(banglaLanguage).toBeVisible();
-  await expect
-    .poll(async () =>
-      Boolean((await banglaModeSwitch.boundingBox()) && (await banglaLanguage.boundingBox())),
-    )
-    .toBe(true);
-  const banglaModeSwitchBox = await banglaModeSwitch.boundingBox();
-  const banglaLanguageBox = await banglaLanguage.boundingBox();
-
-  if (!banglaModeSwitchBox || !banglaLanguageBox) {
-    throw new Error("Expected localized mobile header controls to have layout boxes.");
-  }
-
-  expect(banglaModeSwitchBox.x + banglaModeSwitchBox.width).toBeLessThanOrEqual(
-    banglaLanguageBox.x,
-  );
+  await expect(page.getByRole("button", { name: "অ্যাকাউন্ট মেনু খুলুন" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "ভাষা পরিবর্তন করুন" })).toBeVisible();
 });

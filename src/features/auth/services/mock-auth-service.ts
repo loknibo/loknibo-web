@@ -234,6 +234,11 @@ export function createMockAuthService({
     getStoredSession() {
       return readSession(storage);
     },
+
+    async logout() {
+      await wait();
+      clearSession(storage);
+    },
   };
 }
 
@@ -259,11 +264,16 @@ export function createUnavailableAuthService(): AuthService {
     resetPassword: unavailable,
     completeGoogleCallback: unavailable,
     getStoredSession: () => null,
+    logout: () => Promise.resolve(),
   };
 }
 
 function persistSession(storage: Storage | null, session: AuthSession) {
   storage?.setItem(mockSessionStorageKey, JSON.stringify(session));
+}
+
+function clearSession(storage: Storage | null) {
+  storage?.removeItem(mockSessionStorageKey);
 }
 
 function readSession(storage: Storage | null): AuthSession | null {
