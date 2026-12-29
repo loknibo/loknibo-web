@@ -99,7 +99,7 @@ function AuthAccountSummary() {
           <li className="flex gap-3" key={key}>
             <HugeiconsIcon
               aria-hidden="true"
-              className="mt-0.5 size-5 shrink-0 text-primary"
+              className="mt-0.5 size-5 shrink-0 text-brand-primary"
               icon={icon}
               strokeWidth={1.8}
             />
