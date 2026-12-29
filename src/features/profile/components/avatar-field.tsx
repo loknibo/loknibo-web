@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
@@ -11,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 
 import { useRemoveAvatar, useUpdateAvatar } from "../hooks/use-profile";
@@ -117,12 +117,12 @@ export function AvatarField({ avatarUrl, name }: AvatarFieldProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           <DropdownMenuItem onClick={() => inputRef.current?.click()}>
-            <HugeiconsIcon aria-hidden="true" icon={PencilEdit02Icon} />
+            <Icon aria-hidden="true" icon={PencilEdit02Icon} />
             <span>{t("profile:settings.picture.change")}</span>
           </DropdownMenuItem>
           {avatarUrl ? (
             <DropdownMenuItem onClick={() => void handleRemove()} variant="destructive">
-              <HugeiconsIcon aria-hidden="true" icon={Delete02Icon} />
+              <Icon aria-hidden="true" icon={Delete02Icon} />
               <span>{t("profile:settings.picture.remove")}</span>
             </DropdownMenuItem>
           ) : null}

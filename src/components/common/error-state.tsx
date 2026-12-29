@@ -1,9 +1,9 @@
 import { Alert02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 type ErrorStateAction = {
   disabled?: boolean;
@@ -37,7 +37,7 @@ export function ErrorState({
       )}
       variant="destructive"
     >
-      <HugeiconsIcon aria-hidden="true" icon={Alert02Icon} strokeWidth={1.8} />
+      <Icon aria-hidden="true" icon={Alert02Icon} strokeWidth={1.8} />
       {title && <AlertTitle>{title}</AlertTitle>}
       <AlertDescription className="text-destructive/90">{message}</AlertDescription>
       {action && (
@@ -60,7 +60,7 @@ export function ErrorState({
         onClick={onDismiss}
         type="button"
       >
-        <HugeiconsIcon aria-hidden="true" icon={Cancel01Icon} size={18} strokeWidth={1.8} />
+        <Icon aria-hidden="true" icon={Cancel01Icon} size={18} strokeWidth={1.8} />
       </button>
     </Alert>
   );

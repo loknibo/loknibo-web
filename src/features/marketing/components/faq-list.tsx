@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+
+import { Icon } from "@/components/ui/icon";
 
 type FaqItem = {
   answer: string;
@@ -27,7 +28,7 @@ export function FaqList({ items }: { items: FaqItem[] }) {
                 type="button"
               >
                 {item.question}
-                <HugeiconsIcon
+                <Icon
                   aria-hidden="true"
                   className={`size-5 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
                   icon={ArrowDown01Icon}

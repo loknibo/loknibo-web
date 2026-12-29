@@ -1,6 +1,7 @@
 import { Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
+
+import { Icon } from "@/components/ui/icon";
 
 export function LocationPreview() {
   const { t } = useTranslation("marketing");
@@ -30,11 +31,7 @@ export function LocationPreview() {
           />
         </svg>
         <div className="absolute top-5 left-5 right-5 flex items-center gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 shadow-sm backdrop-blur sm:right-auto sm:w-72">
-          <HugeiconsIcon
-            aria-hidden="true"
-            className="size-4 text-muted-foreground"
-            icon={Search01Icon}
-          />
+          <Icon aria-hidden="true" className="size-4 text-muted-foreground" icon={Search01Icon} />
           <span className="text-sm text-muted-foreground">{t("locationPreview.search")}</span>
         </div>
         {[
@@ -47,7 +44,7 @@ export function LocationPreview() {
             key={`${left}-${top}`}
             style={{ left, top }}
           >
-            <HugeiconsIcon aria-hidden="true" className="size-4" icon={Location01Icon} />
+            <Icon aria-hidden="true" className="size-4" icon={Location01Icon} />
           </div>
         ))}
         <div className="absolute right-4 bottom-4 left-4 rounded-xl border border-border bg-card p-4 shadow-md sm:right-auto sm:w-64">

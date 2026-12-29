@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { Moon01Icon, Sun01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 export const themeStorageKey = "loknibo-theme";
 const themeChangeEvent = "loknibo-theme-change";
@@ -60,8 +60,8 @@ export function ThemeToggle() {
       type="button"
       variant="outline"
     >
-      <HugeiconsIcon aria-hidden="true" className="dark:hidden" icon={Sun01Icon} />
-      <HugeiconsIcon aria-hidden="true" className="hidden dark:block" icon={Moon01Icon} />
+      <Icon aria-hidden="true" className="dark:hidden" icon={Sun01Icon} />
+      <Icon aria-hidden="true" className="hidden dark:block" icon={Moon01Icon} />
     </Button>
   );
 }

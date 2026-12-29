@@ -1,7 +1,7 @@
 import { BriefcaseBusinessIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
+import { Icon } from "@/components/ui/icon";
 import type { PageTranslationKey } from "@/i18n/page-translations";
 
 type PagePlaceholderProps = {
@@ -84,7 +84,7 @@ export function PagePlaceholderContent({ page, values = {} }: PagePlaceholderPro
   return (
     <section className="site-container flex min-h-[65svh] flex-col justify-center gap-5 py-16">
       <div className="grid size-12 place-items-center rounded-xl border border-border bg-muted">
-        <HugeiconsIcon aria-hidden="true" icon={BriefcaseBusinessIcon} />
+        <Icon aria-hidden="true" icon={BriefcaseBusinessIcon} />
       </div>
       <div className="max-w-2xl">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h1>

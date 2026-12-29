@@ -9,11 +9,11 @@ import {
   UserSwitchIcon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
 import { buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 import { ProductDemo } from "./components/product-demo";
 import { ServiceScene } from "./components/service-scene";
@@ -67,7 +67,7 @@ function HeroSection() {
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <LocalizedLink className={buttonVariants({ size: "lg" })} to="/workers">
               {t("hero.findService")}
-              <HugeiconsIcon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
+              <Icon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
             </LocalizedLink>
             <LocalizedLink
               className={buttonVariants({ size: "lg", variant: "outline" })}
@@ -109,7 +109,7 @@ function ServicesSection() {
               >
                 <div className="flex min-h-40 items-start py-6 sm:min-h-44">
                   <span>
-                    <HugeiconsIcon aria-hidden="true" className="size-6 text-primary" icon={icon} />
+                    <Icon aria-hidden="true" className="size-6 text-primary" icon={icon} />
                     <span className="mt-6 block text-lg font-medium">
                       {t(`services.categories.${key}.title`)}
                     </span>
@@ -128,7 +128,7 @@ function ServicesSection() {
             to="/workers"
           >
             {t("services.browse")}
-            <HugeiconsIcon aria-hidden="true" icon={ArrowRight01Icon} />
+            <Icon aria-hidden="true" icon={ArrowRight01Icon} />
           </LocalizedLink>
         </div>
       </div>
@@ -194,7 +194,7 @@ function AudiencesSection() {
               to="/workers"
             >
               {t("audiences.seeker.action")}
-              <HugeiconsIcon aria-hidden="true" icon={ArrowRight01Icon} />
+              <Icon aria-hidden="true" icon={ArrowRight01Icon} />
             </LocalizedLink>
           </div>
           <div
@@ -216,7 +216,7 @@ function AudiencesSection() {
               to="/auth/register"
             >
               {t("audiences.provider.action")}
-              <HugeiconsIcon aria-hidden="true" icon={ArrowRight01Icon} />
+              <Icon aria-hidden="true" icon={ArrowRight01Icon} />
             </LocalizedLink>
           </div>
         </div>
@@ -238,7 +238,7 @@ function BenefitsSection() {
         <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
           {benefits.map(({ icon, key }) => (
             <li className="border-t border-border pt-5" key={key}>
-              <HugeiconsIcon aria-hidden="true" className="size-5 text-primary" icon={icon} />
+              <Icon aria-hidden="true" className="size-5 text-primary" icon={icon} />
               <h3 className="mt-6 text-lg font-medium">{t(`why.items.${key}.title`)}</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {t(`why.items.${key}.description`)}
@@ -295,7 +295,7 @@ function ClosingSection() {
               to="/workers"
             >
               {t("cta.findService")}
-              <HugeiconsIcon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
+              <Icon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
             </LocalizedLink>
             <LocalizedLink
               // className={buttonVariants({ variant: "default", size: "lg" })}
@@ -322,7 +322,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 function Home01IconBlock() {
   return (
     <span className="grid size-10 place-items-center rounded-lg border border-border bg-background">
-      <HugeiconsIcon aria-hidden="true" icon={Home01Icon} />
+      <Icon aria-hidden="true" icon={Home01Icon} />
     </span>
   );
 }
@@ -330,7 +330,7 @@ function Home01IconBlock() {
 function BriefcaseIconBlock() {
   return (
     <span className="grid size-10 place-items-center rounded-lg border border-border bg-card">
-      <HugeiconsIcon aria-hidden="true" icon={BriefcaseBusinessIcon} />
+      <Icon aria-hidden="true" icon={BriefcaseBusinessIcon} />
     </span>
   );
 }

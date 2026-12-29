@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 
 import { LocalizedLink, type LocalizedLinkPath } from "@/components/common/localized-link";
 import { buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 export function MarketingHeading({
   align = "left",
@@ -76,7 +76,7 @@ export function FinalCta({
             to={primaryTo}
           >
             {primaryLabel}
-            <HugeiconsIcon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
+            <Icon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
           </LocalizedLink>
           {secondaryLabel && secondaryTo && (
             <LocalizedLink

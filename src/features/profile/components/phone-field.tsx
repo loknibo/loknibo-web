@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SmartPhone01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -10,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/common/error-state";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 import { useRequestPhoneCode, useVerifyPhoneCode } from "../hooks/use-profile";
@@ -106,7 +106,7 @@ export function PhoneField({ phone }: PhoneFieldProps) {
         !phone.verified && open ? (
           <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/40 p-4">
             <div className="flex gap-2.5">
-              <HugeiconsIcon
+              <Icon
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0 text-foreground"
                 icon={SmartPhone01Icon}

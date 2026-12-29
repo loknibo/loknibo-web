@@ -1,6 +1,7 @@
 import { Location01Icon, Search01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
+
+import { Icon } from "@/components/ui/icon";
 
 import { FinalCta, MarketingHeading, SectionHeading } from "./components/page-primitives";
 import { Reveal } from "./components/reveal";
@@ -44,7 +45,7 @@ export function AboutPage() {
         <ul className="grid border-t border-l border-border md:grid-cols-3">
           {principles.map(([key, icon]) => (
             <li className="min-h-64 border-r border-b border-border p-7" key={key}>
-              <HugeiconsIcon aria-hidden="true" className="size-7 text-primary" icon={icon} />
+              <Icon aria-hidden="true" className="size-7 text-primary" icon={icon} />
               <h2 className="mt-12 text-xl font-medium">{t(`about.principles.${key}.title`)}</h2>
               <p className="mt-3 leading-7 text-muted-foreground">
                 {t(`about.principles.${key}.description`)}

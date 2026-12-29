@@ -2,10 +2,10 @@ import { useRouter } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 
 import { Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
@@ -49,7 +49,7 @@ export function MarketingSearch({ compact = false }: MarketingSearchProps) {
     >
       <label className="relative block" htmlFor="marketing-service-search">
         <span className="sr-only">{t("search.serviceLabel")}</span>
-        <HugeiconsIcon
+        <Icon
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
           icon={Search01Icon}
@@ -68,7 +68,7 @@ export function MarketingSearch({ compact = false }: MarketingSearchProps) {
         htmlFor="marketing-location-search"
       >
         <span className="sr-only">{t("search.locationLabel")}</span>
-        <HugeiconsIcon
+        <Icon
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
           icon={Location01Icon}

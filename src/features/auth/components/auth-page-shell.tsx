@@ -1,12 +1,12 @@
 import { useCallback, useId } from "react";
 
 import { CallLocked02Icon, Location01Icon, UserSwitchIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import type { LocalizedLinkPath } from "@/components/common/localized-link";
 import { LocalizedLink } from "@/components/common/localized-link";
+import { Icon } from "@/components/ui/icon";
 
 import type { AuthServiceError } from "../services/mock-auth-service";
 import type { AuthMethod } from "../types";
@@ -97,11 +97,11 @@ function AuthAccountSummary() {
       <ul className="mt-8 max-w-sm space-y-5">
         {accountHighlights.map(({ icon, key }) => (
           <li className="flex gap-3" key={key}>
-            <HugeiconsIcon
+            <Icon
               aria-hidden="true"
               className="mt-0.5 size-5 shrink-0 text-brand-primary"
               icon={icon}
-              strokeWidth={1.8}
+              // strokeWidth={1.8}
             />
             <p className="text-sm leading-6 text-muted-foreground">
               {t(`shared.highlights.${key}`)}

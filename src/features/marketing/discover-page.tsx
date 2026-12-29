@@ -5,10 +5,10 @@ import {
   Home01Icon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
+import { Icon } from "@/components/ui/icon";
 
 import { FaqList } from "./components/faq-list";
 import { LocationPreview } from "./components/location-preview";
@@ -66,7 +66,7 @@ export function DiscoverPage() {
                 key={key}
                 to={`/workers?service=${encodeURIComponent(query)}`}
               >
-                <HugeiconsIcon
+                <Icon
                   aria-hidden="true"
                   className="size-7 text-primary transition-transform duration-200 group-hover:-translate-y-0.5"
                   icon={icon}

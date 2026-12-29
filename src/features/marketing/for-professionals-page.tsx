@@ -4,11 +4,11 @@ import {
   CircleCheckIcon,
   Location01Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
 import { buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 import { FaqList } from "./components/faq-list";
 import { FinalCta, MarketingHeading, SectionHeading } from "./components/page-primitives";
@@ -38,7 +38,7 @@ export function ForProfessionalsPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <LocalizedLink className={buttonVariants({ size: "lg" })} to="/auth/register">
                 {t("common.joinAsProfessional")}
-                <HugeiconsIcon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
+                <Icon aria-hidden="true" data-icon="inline-end" icon={ArrowRight01Icon} />
               </LocalizedLink>
               <LocalizedLink
                 className={buttonVariants({ size: "lg", variant: "outline" })}
@@ -60,7 +60,7 @@ export function ForProfessionalsPage() {
           <ul className="mt-12 grid border-t border-l border-border md:grid-cols-3">
             {benefits.map(([key, icon]) => (
               <li className="min-h-64 border-r border-b border-border p-7" key={key}>
-                <HugeiconsIcon aria-hidden="true" className="size-7 text-primary" icon={icon} />
+                <Icon aria-hidden="true" className="size-7 text-primary" icon={icon} />
                 <h3 className="mt-12 text-xl font-medium">
                   {t(`professionals.benefits.${key}.title`)}
                 </h3>

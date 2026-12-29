@@ -1,13 +1,13 @@
 import { useRouter } from "@tanstack/react-router";
 
 import { ArrowLeft01Icon, ArrowRight01Icon, Location01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { LocalizedLink } from "@/components/common/localized-link";
 import { LokniboBrand } from "@/components/layout/loknibo-brand";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
@@ -49,7 +49,7 @@ export function NotFoundPage() {
             to="/"
           >
             <span className="hidden sm:inline">{t("common:notFoundHomeLink")}</span>
-            <HugeiconsIcon aria-hidden="true" icon={ArrowRight01Icon} />
+            <Icon aria-hidden="true" icon={ArrowRight01Icon} />
           </LocalizedLink>
         </div>
       </header>
@@ -92,7 +92,7 @@ export function NotFoundPage() {
                   : { duration: 3.6, ease: "easeInOut", repeat: Number.POSITIVE_INFINITY }
               }
             >
-              <HugeiconsIcon icon={Location01Icon} size={22} strokeWidth={1.8} />
+              <Icon icon={Location01Icon} size={22} strokeWidth={1.8} />
             </motion.div>
           </div>
 
@@ -115,7 +115,7 @@ export function NotFoundPage() {
               to="/"
             >
               {t("common:notFoundHomeAction")}
-              <HugeiconsIcon aria-hidden="true" icon={ArrowRight01Icon} />
+              <Icon aria-hidden="true" icon={ArrowRight01Icon} />
             </LocalizedLink>
             <Button
               className="h-11 w-full sm:w-auto"
@@ -124,7 +124,7 @@ export function NotFoundPage() {
               type="button"
               variant="outline"
             >
-              <HugeiconsIcon aria-hidden="true" icon={ArrowLeft01Icon} />
+              <Icon aria-hidden="true" icon={ArrowLeft01Icon} />
               {t("common:notFoundHistoryAction")}
             </Button>
           </div>
