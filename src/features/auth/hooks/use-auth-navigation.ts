@@ -35,3 +35,20 @@ export function useCompleteAuthentication() {
     [navigateAfterAuth],
   );
 }
+
+export function useLogout() {
+  const locale = useLocale();
+  const router = useRouter();
+
+  return useCallback(async () => {
+    await authService.logout();
+    router.options.context = {
+      ...router.options.context,
+      authSession: authService.getStoredSession(),
+    };
+    await router.navigate({
+      href: getLocalizedPath("/auth/login", locale),
+      replace: true,
+    });
+  }, [locale, router]);
+}

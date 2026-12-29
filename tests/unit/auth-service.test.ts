@@ -143,6 +143,29 @@ describe("mock auth service", () => {
     });
   });
 
+  it("clears the stored session on logout", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+    const challenge = await service.startPasswordLogin({
+      method: "email",
+      identifier: "demo@loknibo.test",
+      password: validPassword,
+    });
+    await service.verifyCode({ ...challenge, code: validCode });
+
+    expect(service.getStoredSession()).not.toBeNull();
+
+    await service.logout();
+
+    expect(service.getStoredSession()).toBeNull();
+  });
+
+  it("logs out safely when no session exists", async () => {
+    const service = createMockAuthService({ delay: 0, storage: createStorage() });
+
+    await expect(service.logout()).resolves.toBeUndefined();
+    expect(service.getStoredSession()).toBeNull();
+  });
+
   it("does not create a session after a wrong verification code", async () => {
     const service = createMockAuthService({ delay: 0, storage: createStorage() });
     const challenge = await service.startPasswordLogin({
@@ -311,6 +334,7 @@ describe("mock auth service", () => {
         expect(operation).rejects.toMatchObject({ code: "MOCK_AUTH_UNAVAILABLE" }),
       ),
     );
+    await expect(service.logout()).resolves.toBeUndefined();
     expect(service.getStoredSession()).toBeNull();
   });
 });
