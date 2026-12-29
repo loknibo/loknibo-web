@@ -7,7 +7,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 
 const codeSlotIndexes = [0, 1, 2, 3, 4, 5] as const;
 
-type AuthOtpFieldProps = {
+type OtpFieldProps = {
   autoFocus?: boolean;
   disabled?: boolean;
   error?: string;
@@ -21,7 +21,10 @@ type AuthOtpFieldProps = {
   value: string;
 };
 
-export function AuthOtpField({
+// Shared six-digit code input used by both the authentication verification
+// screens and the profile phone verification panel so the two stay visually
+// consistent.
+export function OtpField({
   autoFocus = false,
   disabled = false,
   error,
@@ -33,7 +36,7 @@ export function AuthOtpField({
   onChange,
   value,
   onComplete,
-}: AuthOtpFieldProps) {
+}: OtpFieldProps) {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
 

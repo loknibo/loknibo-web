@@ -12,6 +12,7 @@ const phoneLoginReasonPattern = /\/en\/auth\/login\?method=phone&reason=authenti
 const banglaVerifyPhonePattern = /\/bn\/auth\/verify\?method=phone&purpose=login$/;
 const emailLoginPattern = /\/en\/auth\/login\?method=email$/;
 const otherOptionsPattern = /Other sign-(in|up) options/;
+const resendCountdownPattern = /Resend code in/;
 const piiUrlPattern = /nadia|loknibo\.test/;
 const invalidPhonePattern =
   /(?:Enter 11 digits starting with 013, 014, 015, 016, 017, 018, or 019\.|Enter a valid Bangladeshi phone number\.)/;
@@ -359,7 +360,9 @@ test("shows recovery for direct, new-tab, and legacy verification access", async
   await newTab.close();
 });
 
-test("resends codes and changes method without putting PII in the URL", async ({ page }) => {
+test("rate-limits code resends and changes method without putting PII in the URL", async ({
+  page,
+}) => {
   await page.goto("/en/auth/login?method=email");
   await page.getByLabel("Email address").fill("demo@loknibo.test");
   await page.getByLabel("Password", { exact: true }).fill("Password1");
@@ -368,16 +371,12 @@ test("resends codes and changes method without putting PII in the URL", async ({
   expect(page.url()).not.toContain("demo@");
   expect(page.url()).not.toContain("Password1");
 
-  await page.getByRole("button", { name: "Send a new code" }).click();
-  const resendStatus = page.locator('p[role="status"]');
-  await expect(resendStatus).toHaveText("A new verification code is ready.");
-  await expect(page.getByLabel("Verification code")).toHaveValue("");
-  await expect(page.getByLabel("Verification code")).toBeFocused();
+  // Resending is rate-limited: a 2-minute cooldown starts as soon as the code
+  // is sent, so the control is disabled and shows a countdown instead.
+  const resendButton = page.getByRole("button", { name: resendCountdownPattern });
+  await expect(resendButton).toBeVisible();
+  await expect(resendButton).toBeDisabled();
 
-  await page.getByRole("button", { name: "Send a new code" }).click();
-  await expect(resendStatus).toHaveText("");
-  await expect(resendStatus).toHaveText("A new verification code is ready.");
-  await expect(page.getByLabel("Verification code")).toBeFocused();
   await page.getByRole("link", { name: "Use another email" }).click();
   await expect(page).toHaveURL(emailLoginPattern);
 });
@@ -480,7 +479,10 @@ test("keeps the real verification form usable at 320px", async ({ page }) => {
   await expect(page.getByLabel("Verification code")).toBeVisible();
   await expect(page.getByLabel("Verification code")).toBeFocused();
   await expect(page.getByRole("button", { name: "Verify and sign in" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Send a new code" })).toHaveCSS("height", "36px");
+  await expect(page.getByRole("button", { name: resendCountdownPattern })).toHaveCSS(
+    "height",
+    "36px",
+  );
   const hasOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );

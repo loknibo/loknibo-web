@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SmartPhone01Icon } from "@hugeicons/core-free-icons";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
+import { OtpField } from "@/components/common/otp-field";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
+import { formatCooldown, useCooldown, VERIFICATION_RESEND_COOLDOWN_MS } from "@/hooks/use-cooldown";
 
 import { useRequestPhoneCode, useUpdatePhone, useVerifyPhoneCode } from "../hooks/use-profile";
 import {
@@ -31,7 +31,6 @@ import { ContactField, type ContactPanelControls } from "./contact-field";
 
 const phoneInputId = "profile-phone";
 const otpInputId = "profile-phone-otp";
-const otpSlotIndexes = [0, 1, 2, 3, 4, 5] as const;
 
 function formatPhone(value: string): string {
   return value.startsWith("0") ? `+880 ${value.slice(1)}` : value;
@@ -159,6 +158,7 @@ function PhoneVerifyPanel({ onCancel, onDone, phone }: ContactPanelControls & { 
   const verifyCode = useVerifyPhoneCode();
   const [error, setError] = useState<string | null>(null);
   const requestedRef = useRef(false);
+  const resendCooldown = useCooldown(VERIFICATION_RESEND_COOLDOWN_MS);
   const formattedPhone = formatPhone(phone);
 
   const {
@@ -177,6 +177,7 @@ function PhoneVerifyPanel({ onCancel, onDone, phone }: ContactPanelControls & { 
 
     try {
       await requestCode.mutateAsync();
+      resendCooldown.start();
     } catch (mutationError) {
       setError(getServiceMessage(mutationError));
     }
@@ -235,38 +236,20 @@ function PhoneVerifyPanel({ onCancel, onDone, phone }: ContactPanelControls & { 
           control={control}
           name="code"
           render={({ field }) => (
-            <Field data-invalid={Boolean(codeError)}>
-              <FieldLabel htmlFor={otpInputId}>{t("profile:settings.phone.otpLabel")}</FieldLabel>
-              <InputOTP
-                aria-invalid={Boolean(codeError)}
-                autoComplete="one-time-code"
-                containerClassName="justify-start"
-                id={otpInputId}
-                inputMode="numeric"
-                maxLength={6}
-                name={field.name}
-                onBlur={field.onBlur}
-                onChange={(value) => {
-                  field.onChange(value);
-                  setError(null);
-                  clearErrors("code");
-                }}
-                onComplete={() => void onSubmit()}
-                pattern={REGEXP_ONLY_DIGITS}
-                value={field.value}
-              >
-                <InputOTPGroup className="bg-card">
-                  {otpSlotIndexes.map((slotIndex) => (
-                    <InputOTPSlot
-                      aria-invalid={Boolean(codeError)}
-                      index={slotIndex}
-                      key={slotIndex}
-                    />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
-              {codeError ? <FieldError>{codeError}</FieldError> : null}
-            </Field>
+            <OtpField
+              error={codeError}
+              id={otpInputId}
+              label={t("profile:settings.phone.otpLabel")}
+              name={field.name}
+              onBlur={field.onBlur}
+              onChange={(value) => {
+                field.onChange(value);
+                setError(null);
+                clearErrors("code");
+              }}
+              onComplete={() => void onSubmit()}
+              value={field.value}
+            />
           )}
         />
         {error ? (
@@ -281,14 +264,18 @@ function PhoneVerifyPanel({ onCancel, onDone, phone }: ContactPanelControls & { 
             {t("profile:settings.phone.submit")}
           </Button>
           <Button
-            disabled={verifyCode.isPending}
+            disabled={verifyCode.isPending || resendCooldown.isActive}
             isLoading={requestCode.isPending}
             onClick={() => void resend()}
             size="sm"
             type="button"
             variant="outline"
           >
-            {t("profile:settings.phone.resend")}
+            {resendCooldown.isActive
+              ? t("profile:settings.phone.resendIn", {
+                  time: formatCooldown(resendCooldown.secondsLeft),
+                })
+              : t("profile:settings.phone.resend")}
           </Button>
           <Button onClick={onCancel} size="sm" type="button" variant="ghost">
             {t("common:cancel")}

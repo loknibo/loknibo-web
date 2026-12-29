@@ -11,6 +11,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
 import { I18nextProvider } from "react-i18next";
 
+import { ToastProvider } from "@/components/ui/toast";
 import { AuthFormDraftProvider } from "@/features/auth/auth-form-draft";
 import { NotFoundPage } from "@/features/not-found/not-found-page";
 import { readLocalePreference, writeLocalePreference } from "@/i18n/locale-preference";
@@ -47,9 +48,11 @@ function RootComponent() {
   return (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
-        <AuthFormDraftProvider>
-          <Outlet />
-        </AuthFormDraftProvider>
+        <ToastProvider>
+          <AuthFormDraftProvider>
+            <Outlet />
+          </AuthFormDraftProvider>
+        </ToastProvider>
       </QueryClientProvider>
     </I18nextProvider>
   );

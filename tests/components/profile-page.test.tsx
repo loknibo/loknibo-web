@@ -69,8 +69,7 @@ describe("ProfilePage", () => {
   it("renders the profile fields once loaded", async () => {
     renderProfilePage();
 
-    const nameInput = await screen.findByLabelText("Full name");
-    expect(nameInput).toHaveValue("Mohammad Rafiqul Islam Chowdhury");
+    expect(await screen.findByText("Mohammad Rafiqul Islam Chowdhury")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Profile" })).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
     expect(screen.getByText("Phone number")).toBeInTheDocument();
@@ -183,28 +182,32 @@ describe("ProfilePage", () => {
     expect(screen.getByRole("button", { name: "Verify email" })).toBeInTheDocument();
   });
 
-  it("saves an edited full name", async () => {
+  it("saves an edited full name on blur via the inline editor", async () => {
     const user = userEvent.setup();
     renderProfilePage();
 
+    await user.click(await screen.findByRole("button", { name: "Edit full name" }));
     const nameInput = await screen.findByLabelText("Full name");
     await user.clear(nameInput);
     await user.type(nameInput, "Nadia Rahman");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    // Blur commits the change and returns to the resting view.
+    await user.tab();
 
-    expect(await screen.findByText("Full name updated")).toBeInTheDocument();
-    expect(nameInput).toHaveValue("Nadia Rahman");
+    expect(await screen.findByText("Nadia Rahman")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit full name" })).toBeInTheDocument();
   });
 
-  it("validates an empty full name", async () => {
+  it("validates an empty full name and keeps the editor open", async () => {
     const user = userEvent.setup();
     renderProfilePage();
 
+    await user.click(await screen.findByRole("button", { name: "Edit full name" }));
     const nameInput = await screen.findByLabelText("Full name");
     await user.clear(nameInput);
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.keyboard("{Enter}");
 
     expect(await screen.findByText("Enter your full name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Full name")).toBeInTheDocument();
   });
 
   it("offers change and remove avatar actions", async () => {
