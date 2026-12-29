@@ -1,9 +1,10 @@
 import { type ComponentProps, useContext } from "react";
 
 import { MinusSignIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { OTPInput, OTPInputContext } from "input-otp";
+
+import { Icon } from "./icon";
 
 function InputOTP({
   className,
@@ -78,7 +79,7 @@ function InputOTPSeparator({ ...props }: ComponentProps<"div">) {
       role="separator"
       {...props}
     >
-      <HugeiconsIcon icon={MinusSignIcon} strokeWidth={2} />
+      <Icon icon={MinusSignIcon} strokeWidth={2} />
     </div>
   );
 }

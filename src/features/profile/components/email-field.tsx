@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 import { Mail01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 import { useConfirmEmailLink, useRequestEmailLink } from "../hooks/use-profile";
 import { useProfileServiceMessage } from "../hooks/use-profile-messages";
@@ -67,7 +67,7 @@ export function EmailField({ email }: EmailFieldProps) {
         !email.verified && open ? (
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/40 p-4">
             <div className="flex gap-2.5">
-              <HugeiconsIcon
+              <Icon
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0 text-foreground"
                 icon={Mail01Icon}

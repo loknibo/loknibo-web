@@ -1,7 +1,8 @@
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { IconSvgElement } from "@hugeicons/react";
 import { cn } from "cn";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Icon } from "@/components/ui/icon";
 
 type AuthNoticeProps = {
   announce?: boolean;
@@ -31,7 +32,7 @@ export function AuthNotice({
       )}
       role={announce ? "status" : undefined}
     >
-      <HugeiconsIcon aria-hidden="true" icon={icon} strokeWidth={1.8} />
+      <Icon aria-hidden="true" icon={icon} strokeWidth={1.8} />
       {title && (
         <AlertTitle className="text-foreground">
           <h2 className="text-sm font-semibold">{title}</h2>
