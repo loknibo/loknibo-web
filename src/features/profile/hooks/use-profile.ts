@@ -71,3 +71,9 @@ export function useRequestEmailLink() {
 export function useConfirmEmailLink() {
   return useProfileMutation((token: string) => profileService.confirmEmailLink(token));
 }
+
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: () => profileService.deleteAccount(),
+  });
+}

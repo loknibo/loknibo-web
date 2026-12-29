@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { AvatarField } from "./components/avatar-field";
+import { DeleteAccountSection } from "./components/delete-account-section";
 import { EmailField } from "./components/email-field";
 import { FullNameField } from "./components/full-name-field";
 import { PhoneField } from "./components/phone-field";
@@ -36,14 +37,17 @@ export function ProfilePage() {
           title={t("profile:settings.errors.loadTitle")}
         />
       ) : (
-        <Card className="gap-0 py-0">
-          <div className="divide-y divide-border">
-            <AvatarField avatarUrl={profile.avatarUrl} name={profile.fullName} />
-            <FullNameField fullName={profile.fullName} />
-            <EmailField email={profile.email} />
-            <PhoneField phone={profile.phone} />
-          </div>
-        </Card>
+        <>
+          <Card className="gap-0 py-0">
+            <div className="divide-y divide-border">
+              <AvatarField avatarUrl={profile.avatarUrl} name={profile.fullName} />
+              <FullNameField fullName={profile.fullName} />
+              <EmailField email={profile.email} />
+              <PhoneField phone={profile.phone} />
+            </div>
+          </Card>
+          <DeleteAccountSection />
+        </>
       )}
     </section>
   );
