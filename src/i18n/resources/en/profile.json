@@ -31,7 +31,7 @@
     },
     "fullName": {
       "label": "Full name",
-      "saved": "Full name updated"
+      "edit": "Edit full name"
     },
     "email": {
       "label": "Email",
@@ -46,6 +46,7 @@
       "linkSentTitle": "Verification link sent",
       "linkSent": "We sent a verification link to {{email}}. Open it to confirm this address.",
       "resend": "Resend link",
+      "resendIn": "Resend link in {{time}}",
       "devHint": "In development the link is not emailed. Use the button below to finish verifying.",
       "devOpenLink": "Open verification link",
       "verifiedAnnouncement": "Email verified"
@@ -63,11 +64,15 @@
       "otpLabel": "Enter the 6-digit code",
       "submit": "Verify",
       "resend": "Resend code",
+      "resendIn": "Resend code in {{time}}",
       "devHint": "In development, use the code 123456.",
       "verifiedAnnouncement": "Phone number verified"
     },
     "status": {
       "unverified": "Not verified"
+    },
+    "toast": {
+      "updated": "Profile updated"
     },
     "errors": {
       "nameRequired": "Enter your full name",

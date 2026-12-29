@@ -8,11 +8,13 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
+import { OtpField } from "@/components/common/otp-field";
 import { PagePlaceholder } from "@/components/common/page-placeholder";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { formatCooldown, useCooldown, VERIFICATION_RESEND_COOLDOWN_MS } from "@/hooks/use-cooldown";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
@@ -30,7 +32,6 @@ import {
 } from "./components/auth-fields";
 import { AuthDevNote, AuthNotice } from "./components/auth-notice";
 import { AuthOtherOptions } from "./components/auth-other-options";
-import { AuthOtpField } from "./components/auth-otp-field";
 import { AuthFooterLink, AuthPageShell, useAuthErrorMessage } from "./components/auth-page-shell";
 import { GoogleAuthButton } from "./components/google-auth-button";
 import { useAuthNavigation, useCompleteAuthentication } from "./hooks/use-auth-navigation";
@@ -521,6 +522,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<"resend" | "verify" | null>(null);
   const [resent, setResent] = useState(false);
+  const resendCooldown = useCooldown(VERIFICATION_RESEND_COOLDOWN_MS);
   const {
     clearErrors,
     control,
@@ -552,6 +554,12 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
     return () => cancelAnimationFrame(animationFrame);
   }, [pending]);
 
+  // The code is dispatched on the previous step, so the resend action begins
+  // its cooldown as soon as this screen mounts.
+  useEffect(() => {
+    resendCooldown.start();
+  }, [resendCooldown.start]);
+
   const verify = handleSubmit(async ({ code }) => {
     setError(null);
     setPending("verify");
@@ -576,6 +584,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
       setValue("code", "");
       clearErrors("code");
       setResent(true);
+      resendCooldown.start();
     } catch (serviceError) {
       setError(getAuthErrorMessage(serviceError, { method: challenge.method }));
     } finally {
@@ -635,7 +644,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
               control={control}
               name="code"
               render={({ field }) => (
-                <AuthOtpField
+                <OtpField
                   autoFocus
                   disabled={pending !== null}
                   error={getValidationErrorMessage(errors.code?.message)}
@@ -672,13 +681,17 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
               </Button>
               <Button
                 className="w-full"
-                disabled={pending === "verify"}
+                disabled={pending === "verify" || resendCooldown.isActive}
                 isLoading={pending === "resend"}
                 onClick={() => void resend()}
                 type="button"
                 variant="outline"
               >
-                {t("auth:verify.resend")}
+                {resendCooldown.isActive
+                  ? t("auth:verify.resendIn", {
+                      time: formatCooldown(resendCooldown.secondsLeft),
+                    })
+                  : t("auth:verify.resend")}
               </Button>
             </div>
           </FieldGroup>

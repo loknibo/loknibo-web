@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
-import { ErrorState } from "@/components/common/error-state";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 
 import { useUpdateFullName } from "../hooks/use-profile";
 import {
   useProfileServiceMessage,
   useProfileValidationMessage,
 } from "../hooks/use-profile-messages";
-import { type FullNameFormValues, fullNameSchema } from "../schemas";
+import { fullNameSchema } from "../schemas";
 
 import { ProfileFieldRow } from "./profile-field-row";
 
@@ -29,76 +29,118 @@ export function FullNameField({ fullName }: FullNameFieldProps) {
   const getValidationMessage = useProfileValidationMessage();
   const getServiceMessage = useProfileServiceMessage();
   const updateFullName = useUpdateFullName();
-  const [serviceError, setServiceError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const savedTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [isEditing, setIsEditing] = useState(false);
+  const [value, setValue] = useState(fullName);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const {
-    formState: { errors, isDirty, isSubmitting },
-    handleSubmit,
-    register,
-    reset,
-  } = useForm<FullNameFormValues>({
-    values: { fullName },
-    resolver: zodResolver(fullNameSchema),
-  });
+  // Keep the local draft in step with server state while the field rests.
+  useEffect(() => {
+    if (!isEditing) {
+      setValue(fullName);
+    }
+  }, [fullName, isEditing]);
 
-  useEffect(() => () => clearTimeout(savedTimeout.current), []);
+  // Focus and select the value when the editor opens.
+  useEffect(() => {
+    if (isEditing) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+  }, [isEditing]);
 
-  const onSubmit = handleSubmit(async (values) => {
-    setServiceError(null);
-    setSaved(false);
+  const startEditing = () => {
+    setError(null);
+    setValue(fullName);
+    setIsEditing(true);
+  };
+
+  const cancelEditing = () => {
+    setError(null);
+    setValue(fullName);
+    setIsEditing(false);
+  };
+
+  // Persist on blur (or Enter). Invalid input keeps the editor open with an
+  // error; an unchanged value just closes it without a request.
+  const commit = async () => {
+    if (updateFullName.isPending) {
+      return;
+    }
+
+    const parsed = fullNameSchema.safeParse({ fullName: value });
+
+    if (!parsed.success) {
+      const message = parsed.error.issues[0]?.message;
+      setError(getValidationMessage(message) ?? t("profile:settings.errors.generic"));
+      inputRef.current?.focus();
+      return;
+    }
+
+    if (parsed.data.fullName === fullName) {
+      setIsEditing(false);
+      setError(null);
+      return;
+    }
 
     try {
-      const updated = await updateFullName.mutateAsync(values.fullName);
-      reset({ fullName: updated.fullName });
-      setSaved(true);
-      clearTimeout(savedTimeout.current);
-      savedTimeout.current = setTimeout(() => setSaved(false), 4000);
+      await updateFullName.mutateAsync(parsed.data.fullName);
+      setIsEditing(false);
+      setError(null);
+      toastManager.add({ title: t("profile:settings.toast.updated"), type: "success" });
     } catch (mutationError) {
-      setServiceError(getServiceMessage(mutationError));
+      setError(getServiceMessage(mutationError));
+      inputRef.current?.focus();
     }
-  });
-
-  const validationError = getValidationMessage(errors.fullName?.message);
+  };
 
   return (
-    <ProfileFieldRow htmlFor={fullNameInputId} label={t("profile:settings.fullName.label")}>
-      <form
-        className="flex w-full flex-col gap-2 sm:w-auto sm:items-end"
-        noValidate
-        onSubmit={onSubmit}
-      >
-        <div className="flex w-full items-start gap-2 sm:w-auto">
-          <div className="flex w-full flex-col gap-1 sm:w-64">
-            <Input
-              aria-describedby={validationError ? `${fullNameInputId}-error` : undefined}
-              aria-invalid={Boolean(validationError)}
-              autoComplete="name"
-              className="bg-card"
-              id={fullNameInputId}
-              {...register("fullName")}
-            />
-            {validationError ? (
-              <FieldError id={`${fullNameInputId}-error`}>{validationError}</FieldError>
-            ) : null}
-          </div>
-          <Button disabled={!isDirty} isLoading={isSubmitting} size="sm" type="submit">
-            {t("common:save")}
+    <ProfileFieldRow
+      htmlFor={isEditing ? fullNameInputId : undefined}
+      label={t("profile:settings.fullName.label")}
+    >
+      {isEditing ? (
+        <div className="flex w-full flex-col gap-1 sm:w-72">
+          <Input
+            aria-describedby={error ? `${fullNameInputId}-error` : undefined}
+            aria-invalid={Boolean(error)}
+            autoComplete="name"
+            className="bg-card"
+            id={fullNameInputId}
+            onBlur={() => void commit()}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setError(null);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void commit();
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                cancelEditing();
+              }
+            }}
+            ref={inputRef}
+            value={value}
+          />
+          {error ? <FieldError id={`${fullNameInputId}-error`}>{error}</FieldError> : null}
+        </div>
+      ) : (
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="min-w-0 text-sm break-words text-foreground">{fullName}</span>
+          <Button
+            aria-label={t("profile:settings.fullName.edit")}
+            className="text-muted-foreground"
+            onClick={startEditing}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <Icon aria-hidden="true" icon={PencilEdit02Icon} />
           </Button>
         </div>
-        <p aria-live="polite" className="text-xs font-medium text-primary empty:hidden">
-          {saved ? t("profile:settings.fullName.saved") : ""}
-        </p>
-        {serviceError ? (
-          <ErrorState
-            className="w-full"
-            dismissLabel={t("common:dismiss")}
-            message={serviceError}
-            onDismiss={() => setServiceError(null)}
-          />
-        ) : null}
-      </form>
+      )}
     </ProfileFieldRow>
   );
 }
