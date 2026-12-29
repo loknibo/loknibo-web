@@ -36,7 +36,6 @@ export function EmailField({ email }: EmailFieldProps) {
       copy={{
         add: t("profile:settings.email.add"),
         change: t("profile:settings.email.change"),
-        missing: t("profile:settings.email.missing"),
         unverified: t("profile:settings.status.unverified"),
         verify: t("profile:settings.email.verify"),
         verifiedAnnouncement: t("profile:settings.email.verifiedAnnouncement"),
@@ -209,7 +208,7 @@ function EmailVerifyPanel({ email, onCancel, onDone }: ContactPanelControls & { 
               {t("common:loading")}
             </p>
           ) : (
-            <p className="text-sm break-words text-muted-foreground">
+            <p className="text-sm wrap-break-word text-muted-foreground">
               {t("profile:settings.email.linkSent", { email })}
             </p>
           )}

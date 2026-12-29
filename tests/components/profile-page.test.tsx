@@ -76,15 +76,15 @@ describe("ProfilePage", () => {
     expect(screen.getByText("Phone number")).toBeInTheDocument();
   });
 
-  it("shows an intentional empty state and add action for the missing phone", async () => {
+  it("offers only an add action for the missing phone", async () => {
     renderProfilePage();
 
     // The default seed has an email but no phone number.
     expect(await screen.findByText("demo.account@gmail.com")).toBeInTheDocument();
-    expect(screen.getByText("No phone number added")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add phone number" })).toBeInTheDocument();
-    // A missing contact offers neither "Verify" nor "Change".
+    // A missing contact offers neither verification nor an edit affordance.
     expect(screen.queryByRole("button", { name: "Verify phone" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change phone number" })).toBeNull();
   });
 
   it("does not show a visible Verified label for a verified contact", async () => {
@@ -94,9 +94,10 @@ describe("ProfilePage", () => {
     await user.click(await screen.findByRole("button", { name: "Verify email" }));
     await user.click(await screen.findByRole("button", { name: "Open verification link" }));
 
-    // Live announcement + re-render into the verified resting state.
-    expect(await screen.findByRole("button", { name: "Change" })).toBeInTheDocument();
+    // Verified contacts drop to a clean value + edit affordance with no badge.
+    expect(await screen.findByRole("button", { name: "Change email" })).toBeInTheDocument();
     expect(screen.queryByText("Verified")).toBeNull();
+    expect(screen.queryByText("Not verified")).toBeNull();
     expect(screen.queryByRole("button", { name: "Verify email" })).toBeNull();
   });
 
@@ -139,7 +140,7 @@ describe("ProfilePage", () => {
     await user.click(await screen.findByRole("button", { name: "Verify email" }));
     await user.click(await screen.findByRole("button", { name: "Open verification link" }));
 
-    expect(await screen.findByRole("button", { name: "Change" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Change email" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Verify email" })).toBeNull();
   });
 
@@ -166,10 +167,10 @@ describe("ProfilePage", () => {
     // Verify the seeded email first.
     await user.click(await screen.findByRole("button", { name: "Verify email" }));
     await user.click(await screen.findByRole("button", { name: "Open verification link" }));
-    expect(await screen.findByRole("button", { name: "Change" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Change email" })).toBeInTheDocument();
 
     // Changing it clears the verified state and reopens verification.
-    await user.click(screen.getByRole("button", { name: "Change" }));
+    await user.click(screen.getByRole("button", { name: "Change email" }));
     const emailInput = await screen.findByLabelText("Email address", { selector: "input" });
     await user.clear(emailInput);
     await user.type(emailInput, "updated@example.com");

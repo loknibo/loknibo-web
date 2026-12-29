@@ -24,7 +24,6 @@
     "subheading": "Manage the details other people see and how we reach you.",
     "picture": {
       "label": "Profile picture",
-      "description": "Shown on your profile and in chats with other people.",
       "menu": "Avatar options",
       "change": "Change avatar",
       "remove": "Remove avatar",
@@ -32,14 +31,12 @@
     },
     "fullName": {
       "label": "Full name",
-      "description": "Your real name, as it appears to other people.",
       "saved": "Full name updated"
     },
     "email": {
       "label": "Email",
-      "missing": "No email added",
       "add": "Add email",
-      "change": "Change",
+      "change": "Change email",
       "inputLabel": "Email address",
       "placeholder": "you@example.com",
       "editHint": "We'll send a verification link to confirm this address",
@@ -55,9 +52,8 @@
     },
     "phone": {
       "label": "Phone number",
-      "missing": "No phone number added",
       "add": "Add phone number",
-      "change": "Change",
+      "change": "Change phone number",
       "inputLabel": "Phone number",
       "placeholder": "01XXXXXXXXX",
       "editHint": "We'll send a 6-digit code to confirm this number",
@@ -71,7 +67,6 @@
       "verifiedAnnouncement": "Phone number verified"
     },
     "status": {
-      "verified": "Verified",
       "unverified": "Not verified"
     },
     "errors": {

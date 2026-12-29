@@ -1,9 +1,11 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
+
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 
 import { ProfileFieldRow } from "./profile-field-row";
-import { VerificationBadge } from "./verification-badge";
 
 // Callbacks handed to the edit and verification panels so they can return
 // control to the row without owning the mode themselves.
@@ -16,18 +18,16 @@ export type ContactPanelControls = {
 };
 
 type ContactFieldCopy = {
-  // Shown in place of a value when the contact is absent.
-  missing: string;
   // Action that opens the editor when no value exists yet.
   add: string;
-  // Action that opens the editor when a value already exists.
+  // Accessible name for the edit icon shown beside an existing value.
   change: string;
   // Action that opens verification for an existing, unverified value.
   verify: string;
-  // Screen-reader-only name/announcement for the verified state.
-  verifiedAnnouncement: string;
-  // Visible label for the unverified state.
+  // Visible label shown beside an unverified value.
   unverified: string;
+  // Screen-reader announcement made once the contact becomes verified.
+  verifiedAnnouncement: string;
 };
 
 type ContactFieldProps = {
@@ -64,6 +64,7 @@ export function ContactField({
 
   const hasValue = value !== null && value.trim().length > 0;
   const shownValue = displayValue ?? value ?? "";
+  const isView = mode === "view";
 
   const editControls: ContactPanelControls = {
     onCancel: () => setMode("view"),
@@ -90,40 +91,34 @@ export function ContactField({
 
   return (
     <ProfileFieldRow footer={footer} label={label}>
-      <div className="flex flex-col items-start gap-1.5 sm:items-end">
+      <div className="flex flex-col items-start gap-2 sm:items-end">
         {hasValue ? (
-          <span className="text-sm break-all text-foreground">{shownValue}</span>
-        ) : (
-          <span className="text-sm text-muted-foreground">{copy.missing}</span>
-        )}
-        {mode === "view" ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end">
-            {hasValue ? (
-              <>
-                <VerificationBadge
-                  unverifiedLabel={copy.unverified}
-                  verified={verified}
-                  verifiedLabel={copy.verifiedAnnouncement}
-                />
-                {!verified ? (
-                  <Button
-                    onClick={() => setMode("verify")}
-                    size="sm"
-                    type="button"
-                    variant="outline"
-                  >
-                    {copy.verify}
-                  </Button>
-                ) : null}
-                <Button onClick={() => setMode("edit")} size="sm" type="button" variant="ghost">
-                  {copy.change}
-                </Button>
-              </>
-            ) : (
-              <Button onClick={() => setMode("edit")} size="sm" type="button" variant="outline">
-                {copy.add}
+          <div className="flex min-w-0 items-center gap-1">
+            <span className="min-w-0 text-sm break-all text-foreground">{shownValue}</span>
+            {isView ? (
+              <Button
+                aria-label={copy.change}
+                className="text-muted-foreground"
+                onClick={() => setMode("edit")}
+                size="icon-sm"
+                type="button"
+                variant="ghost"
+              >
+                <Icon aria-hidden="true" icon={PencilEdit02Icon} />
               </Button>
-            )}
+            ) : null}
+          </div>
+        ) : isView ? (
+          <Button onClick={() => setMode("edit")} size="sm" type="button" variant="outline">
+            {copy.add}
+          </Button>
+        ) : null}
+        {isView && hasValue && !verified ? (
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">{copy.unverified}</span>
+            <Button onClick={() => setMode("verify")} size="xs" type="button" variant="outline">
+              {copy.verify}
+            </Button>
           </div>
         ) : null}
       </div>
