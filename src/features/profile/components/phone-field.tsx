@@ -237,6 +237,7 @@ function PhoneVerifyPanel({ onCancel, onDone, phone }: ContactPanelControls & { 
           name="code"
           render={({ field }) => (
             <OtpField
+              align="start"
               error={codeError}
               id={otpInputId}
               label={t("profile:settings.phone.otpLabel")}
@@ -270,6 +271,7 @@ function PhoneVerifyPanel({ onCancel, onDone, phone }: ContactPanelControls & { 
             size="sm"
             type="button"
             variant="outline"
+            className="tabular-nums"
           >
             {resendCooldown.isActive
               ? t("profile:settings.phone.resendIn", {
