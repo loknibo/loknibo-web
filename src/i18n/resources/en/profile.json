@@ -18,5 +18,61 @@
   "provider": {
     "title": "Service provider workspace",
     "description": "Manage availability, service areas, proposals, jobs, and reviews from here."
+  },
+  "settings": {
+    "heading": "Profile",
+    "subheading": "Manage the details other people see and how we reach you.",
+    "picture": {
+      "label": "Profile picture",
+      "description": "Shown on your profile and in chats with other people.",
+      "menu": "Avatar options",
+      "change": "Change avatar",
+      "remove": "Remove avatar",
+      "alt": "Your profile picture"
+    },
+    "fullName": {
+      "label": "Full name",
+      "description": "Your real name, as it appears to other people.",
+      "saved": "Full name updated"
+    },
+    "email": {
+      "label": "Email",
+      "verify": "Verify email",
+      "linkSentTitle": "Verification link sent",
+      "linkSent": "We sent a verification link to {{email}}. Open it to confirm this address.",
+      "resend": "Resend link",
+      "devHint": "In development the link is not emailed. Use the button below to finish verifying.",
+      "devOpenLink": "Open verification link",
+      "verifiedAnnouncement": "Email verified"
+    },
+    "phone": {
+      "label": "Phone number",
+      "verify": "Verify phone",
+      "codeSent": "We sent a 6-digit code to {{phone}}.",
+      "otpLabel": "Enter the 6-digit code",
+      "submit": "Verify",
+      "resend": "Resend code",
+      "devHint": "In development, use the code 123456.",
+      "verifiedAnnouncement": "Phone number verified"
+    },
+    "status": {
+      "verified": "Verified",
+      "unverified": "Not verified"
+    },
+    "errors": {
+      "nameRequired": "Enter your full name",
+      "nameTooShort": "Enter at least 2 characters",
+      "invalidOtp": "Enter the 6-digit code",
+      "avatarType": "Choose a JPG, PNG, or WebP image",
+      "avatarSize": "Choose an image smaller than 2 MB",
+      "codeExpired": "That code is invalid or expired",
+      "linkExpired": "That verification link is invalid or expired",
+      "network": "Something went wrong, check your connection and try again",
+      "unavailable": "Profile is not available in this environment",
+      "generic": "Something went wrong, try again",
+      "retry": "Try again",
+      "loadTitle": "Couldn't load your profile",
+      "load": "Something went wrong while loading your profile, try again"
+    }
   }
 }
