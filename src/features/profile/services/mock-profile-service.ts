@@ -15,7 +15,6 @@ import type {
 const mockVerificationCode = "123456";
 const mockEmailToken = "loknibo-mock-email-verification";
 const mockDefaultEmail = "demo.account@gmail.com";
-const mockDefaultPhone = "01712345678";
 const mockDefaultName = "Mohammad Rafiqul Islam Chowdhury";
 
 export class ProfileServiceError extends Error {
@@ -34,24 +33,29 @@ type MockProfileServiceOptions = {
 
 function seedProfile(): UserProfile {
   // Reflect how the current session signed in when that identity is still in
-  // memory, falling back to representative demo values otherwise.
+  // memory. A session carries a single identifier, so only the matching
+  // contact method is populated; the other starts absent, mirroring an account
+  // registered with just one of the two. Without an in-memory identity, fall
+  // back to a representative demo that has an email but no phone number, so the
+  // empty-contact state is exercised out of the box.
   const identity = authService.getCurrentIdentity();
-  const signedInWithEmail = identity?.identifier.includes("@") ?? false;
+
+  if (!identity) {
+    return {
+      avatarUrl: null,
+      fullName: mockDefaultName,
+      email: { value: mockDefaultEmail, verified: false },
+      phone: { value: null, verified: false },
+    };
+  }
+
+  const signedInWithEmail = identity.identifier.includes("@");
 
   return {
     avatarUrl: null,
-    fullName: identity?.name ?? mockDefaultName,
-    email: {
-      value: signedInWithEmail ? (identity?.identifier ?? mockDefaultEmail) : mockDefaultEmail,
-      verified: false,
-    },
-    phone: {
-      value:
-        identity && !signedInWithEmail
-          ? (identity.identifier ?? mockDefaultPhone)
-          : mockDefaultPhone,
-      verified: false,
-    },
+    fullName: identity.name ?? mockDefaultName,
+    email: { value: signedInWithEmail ? identity.identifier : null, verified: false },
+    phone: { value: signedInWithEmail ? null : identity.identifier, verified: false },
   };
 }
 
@@ -104,6 +108,21 @@ export function createMockProfileService({
       await wait();
       const current = ensureProfile();
       current.avatarUrl = null;
+      return snapshot();
+    },
+
+    async updateEmail(email) {
+      await wait();
+      const current = ensureProfile();
+      // A changed address is never carried over as verified.
+      current.email = { value: email.trim(), verified: false };
+      return snapshot();
+    },
+
+    async updatePhone(phone) {
+      await wait();
+      const current = ensureProfile();
+      current.phone = { value: phone.trim(), verified: false };
       return snapshot();
     },
 
@@ -164,6 +183,8 @@ export function createUnavailableProfileService(): ProfileService {
     updateFullName: unavailable,
     updateAvatar: unavailable,
     removeAvatar: unavailable,
+    updateEmail: unavailable,
+    updatePhone: unavailable,
     requestPhoneCode: unavailable,
     verifyPhoneCode: unavailable,
     requestEmailLink: unavailable,
