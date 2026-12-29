@@ -85,7 +85,6 @@ export function AvatarField({ avatarUrl, name }: AvatarFieldProps) {
 
   return (
     <ProfileFieldRow
-      description={t("profile:settings.picture.description")}
       footer={
         error ? (
           <ErrorState
@@ -100,7 +99,7 @@ export function AvatarField({ avatarUrl, name }: AvatarFieldProps) {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t("profile:settings.picture.menu")}
-          className="relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-70"
+          className="group relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-70"
           disabled={isBusy}
           type="button"
         >
@@ -113,7 +112,11 @@ export function AvatarField({ avatarUrl, name }: AvatarFieldProps) {
             <span className="absolute inset-0 grid place-items-center rounded-full bg-background/70">
               <Spinner className="size-5" />
             </span>
-          ) : null}
+          ) : (
+            <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-black/50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Icon aria-hidden="true" className="size-5 text-white" icon={PencilEdit02Icon} />
+            </span>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-52">
           <DropdownMenuItem onClick={() => inputRef.current?.click()}>
