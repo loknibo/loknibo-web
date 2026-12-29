@@ -12,6 +12,7 @@ import {
   verificationCodeSchema,
 } from "../schemas";
 import type {
+  AuthIdentity,
   AuthRedirect,
   AuthService,
   GoogleCallbackInput,
@@ -26,6 +27,12 @@ const mockSessionStorageKey = "loknibo:mock-auth-session";
 const registeredEmail = "existing@loknibo.test";
 const verificationCode = "123456";
 const resetToken = "loknibo-mock-reset";
+// Stand-in identity for sessions this mock boundary cannot otherwise name:
+// a login challenge never collects a display name, and the mock Google
+// callback never collects any profile data at all. The real backend
+// contract will supply these from the authenticated account instead.
+const mockDefaultDisplayName = "Mohammad Rafiqul Islam Chowdhury";
+const mockGoogleIdentifier = "demo.account@gmail.com";
 const authSessionSchema = z.object({
   user: z.object({
     id: z.string(),
@@ -67,8 +74,17 @@ export function createMockAuthService({
   storage = getBrowserStorage(),
 }: MockAuthServiceOptions = {}): AuthService {
   const wait = () => new Promise((resolve) => setTimeout(resolve, delay));
+  // Names collected at registration, held only long enough to attach them to
+  // the session once the matching verification code succeeds.
+  const pendingRegistrationNames = new Map<string, string>();
+  // The current account's display identity (name + the email/phone it signed
+  // in with). Held only in this instance's memory, never persisted: it must
+  // never reach local storage, so it cannot leak into logs, analytics, or a
+  // shared device's storage. It is lost on a full page reload, same as the
+  // rest of this mock boundary's in-memory router context.
+  let currentIdentity: AuthIdentity | null = null;
 
-  const completeAuth = (requiresOnboarding: boolean): AuthRedirect => {
+  const completeAuth = (requiresOnboarding: boolean, identity: AuthIdentity): AuthRedirect => {
     const session: AuthSession = {
       user: {
         id: "mock-user-1",
@@ -77,6 +93,7 @@ export function createMockAuthService({
       },
     };
     persistSession(storage, session);
+    currentIdentity = identity;
 
     return {
       requiresOnboarding,
@@ -156,6 +173,8 @@ export function createMockAuthService({
         throw new AuthServiceError("NETWORK_ERROR", "Mock network request failed.");
       }
 
+      pendingRegistrationNames.set(normalizedIdentifier, input.name);
+
       return {
         method: input.method,
         purpose: "register",
@@ -178,12 +197,13 @@ export function createMockAuthService({
         );
       }
 
+      const { identifier, purpose } = parsedChallenge.data;
       const requiresOnboarding =
-        parsedChallenge.data.purpose === "register" ||
-        parsedChallenge.data.identifier === "new@loknibo.test" ||
-        parsedChallenge.data.identifier === "01812345678";
+        purpose === "register" || identifier === "new@loknibo.test" || identifier === "01812345678";
+      const name = pendingRegistrationNames.get(identifier) ?? mockDefaultDisplayName;
+      pendingRegistrationNames.delete(identifier);
 
-      return completeAuth(requiresOnboarding);
+      return completeAuth(requiresOnboarding, { identifier, name });
     },
 
     async resendCode(challenge: VerificationChallenge) {
@@ -228,16 +248,24 @@ export function createMockAuthService({
         throw new AuthServiceError("NETWORK_ERROR", "Google sign-in could not be completed.");
       }
 
-      return completeAuth(input.scenario === "incomplete");
+      return completeAuth(input.scenario === "incomplete", {
+        identifier: mockGoogleIdentifier,
+        name: mockDefaultDisplayName,
+      });
     },
 
     getStoredSession() {
       return readSession(storage);
     },
 
+    getCurrentIdentity() {
+      return currentIdentity;
+    },
+
     async logout() {
       await wait();
       clearSession(storage);
+      currentIdentity = null;
     },
   };
 }
@@ -264,6 +292,7 @@ export function createUnavailableAuthService(): AuthService {
     resetPassword: unavailable,
     completeGoogleCallback: unavailable,
     getStoredSession: () => null,
+    getCurrentIdentity: () => null,
     logout: () => Promise.resolve(),
   };
 }
