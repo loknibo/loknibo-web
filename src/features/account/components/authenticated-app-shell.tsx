@@ -6,6 +6,7 @@ import {
   User02Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitcher } from "@/components/common/language-switcher";
@@ -69,19 +70,35 @@ function isCurrentPath(pathname: string, href: string, exact = false) {
 
 function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: string }) {
   const { t } = useTranslation("navigation");
+  const prefersReducedMotion = useReducedMotion();
   const label = t(`app.${item.label}`);
   const active = isCurrentPath(pathname, item.href, item.exact);
 
   return (
-    <SidebarMenuButton
-      aria-current={active ? "page" : undefined}
-      isActive={active}
-      render={<LocalizedLink to={item.href} />}
-      tooltip={label}
-    >
-      <Icon aria-hidden="true" icon={item.icon} />
-      <span className="text-[13.5px]">{label}</span>
-    </SidebarMenuButton>
+    <>
+      {active ? (
+        // A single shared indicator that glides between items via Motion's
+        // layout animation; rendered on the non-clipping list item so it is
+        // not cut off by the button's own overflow while it slides.
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 my-auto h-5 w-1 rounded-full bg-brand-primary group-data-[collapsible=icon]:hidden"
+          layoutId="workspace-active-indicator"
+          transition={
+            prefersReducedMotion ? { duration: 0 } : { duration: 0.32, ease: [0.23, 1, 0.32, 1] }
+          }
+        />
+      ) : null}
+      <SidebarMenuButton
+        aria-current={active ? "page" : undefined}
+        isActive={active}
+        render={<LocalizedLink to={item.href} />}
+        tooltip={label}
+      >
+        <Icon aria-hidden="true" icon={item.icon} />
+        <span className="text-[13.5px]">{label}</span>
+      </SidebarMenuButton>
+    </>
   );
 }
 
