@@ -110,9 +110,9 @@
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(65.312% 0.17426 22.402);
   --destructive-foreground: var(--brand-background);
-  --destructive-soft: color-mix(in oklch, var(--destructive) 15%, transparent);
+  --destructive-soft: color-mix(in oklch, var(--destructive) 8%, transparent);
   --destructive-border: color-mix(in oklch, var(--destructive) 48%, transparent);
   --destructive-ring: color-mix(in oklch, var(--destructive) 30%, transparent);
   --info: oklch(0.62 0.19 260);
