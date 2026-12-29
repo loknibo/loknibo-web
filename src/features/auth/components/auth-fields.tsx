@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
+import { PhoneNumberInput } from "@/components/common/phone-number-input";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Password } from "@/components/ui/password";
@@ -33,18 +34,14 @@ export function AuthField({
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {prefix ? (
-        <div className="relative">
-          <Input
-            {...props}
-            aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
-            aria-invalid={Boolean(error)}
-            className={cn("bg-card ps-18 pr-3", className)}
-            id={id}
-          />
-          <span className="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center border-e border-border px-3 text-sm font-medium text-muted-foreground">
-            {prefix}
-          </span>
-        </div>
+        <PhoneNumberInput
+          {...props}
+          aria-describedby={[descriptionId, errorId].filter(Boolean).join(" ") || undefined}
+          aria-invalid={Boolean(error)}
+          className={className}
+          id={id}
+          prefix={prefix}
+        />
       ) : (
         <Input
           {...props}
