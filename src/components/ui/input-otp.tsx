@@ -1,5 +1,3 @@
-"use client";
-
 import { type ComponentProps, useContext } from "react";
 
 import { MinusSignIcon } from "@hugeicons/core-free-icons";

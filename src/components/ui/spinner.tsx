@@ -35,7 +35,7 @@ function Spinner({ className, ...props }: ClassicProps) {
             <span
               data-loading-ui-classic-segment
               key={angle}
-              className="absolute top-[-3.9%] left-[-10%] block h-[8%] w-[24%] rounded-(--radius) bg-current"
+              className="absolute top-[-3.9%] left-[-10%] block h-[8%] w-[24%] rounded-lg bg-current"
               style={{
                 transform: `rotate(${angle}deg) translate(146%)`,
                 animation: "loading-ui-classic-fade var(--duration, 1.2s) linear infinite",
