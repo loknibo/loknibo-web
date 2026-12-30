@@ -122,6 +122,47 @@ describe("mock seeker service — providers and offerings", () => {
   });
 });
 
+describe("mock seeker service — provider portfolio (gallery)", () => {
+  it("returns only published items, ordered by display order", async () => {
+    const provider = await service().getProvider("prov-ac-01");
+    const portfolio = provider?.portfolio ?? [];
+    // The seed includes a draft item that must never reach a seeker.
+    expect(portfolio.map((item) => item.id)).toEqual(["pf-ac-01-1", "pf-ac-01-2", "pf-ac-01-3"]);
+    expect(portfolio.every((item) => item.displayOrder > 0)).toBe(true);
+  });
+
+  it("excludes hidden items", async () => {
+    const provider = await service().getProvider("prov-multi-01");
+    const ids = provider?.portfolio.map((item) => item.id) ?? [];
+    expect(ids).not.toContain("pf-multi-01-hidden");
+    expect(ids).toEqual(["pf-multi-01-1", "pf-multi-01-2"]);
+  });
+
+  it("resolves the associated offering's service and category, and leaves general items unlinked", async () => {
+    const provider = await service().getProvider("prov-ac-01");
+    const byId = new Map(provider?.portfolio.map((item) => [item.id, item]));
+    // Linked to the AC servicing offering.
+    expect(byId.get("pf-ac-01-1")).toMatchObject({
+      offeringId: "off-ac-01-servicing",
+      serviceSlug: "ac-servicing",
+      categorySlug: "ac-cooling",
+      mediaType: "image",
+    });
+    // A general-portfolio video with no offering association.
+    expect(byId.get("pf-ac-01-3")).toMatchObject({
+      offeringId: null,
+      serviceSlug: null,
+      categorySlug: null,
+      mediaType: "video",
+    });
+  });
+
+  it("returns an empty portfolio for a provider with no seeded media", async () => {
+    const provider = await service().getProvider("prov-plumb-01");
+    expect(provider?.portfolio).toEqual([]);
+  });
+});
+
 describe("mock seeker service — open-request matching", () => {
   it("prioritizes a provider who offers all selected services", async () => {
     // Rahim (prov-multi-01) offers both wiring (electrical) and ac-servicing

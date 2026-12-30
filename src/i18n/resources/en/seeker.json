@@ -99,7 +99,24 @@
     "notFound": "This provider isn't available.",
     "backToSearch": "Back to search",
     "moreActions": "More actions",
-    "ratingOutOf": "out of 5"
+    "ratingOutOf": "out of 5",
+    "galleryTitle": "Work gallery",
+    "gallery": {
+      "filterLabel": "Filter gallery",
+      "filterAll": "All",
+      "filterPhotos": "Photos",
+      "filterVideos": "Videos",
+      "photoLabel": "Photo",
+      "videoLabel": "Video",
+      "viewItem": "View {{title}}",
+      "viewerTitle": "Gallery viewer",
+      "counter": "{{current}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "close": "Close"
+    }
   },
   "category": {
     "providersTitle": "{{category}} providers near you",
