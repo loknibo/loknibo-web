@@ -6,11 +6,6 @@ import { SeekerSectionPlaceholder } from "./components/seeker-section-placeholde
 // out in later milestones. Each is replaced with its real implementation as the
 // corresponding milestone lands; none fabricate marketplace data.
 
-export function SeekerProviderPage() {
-  const { t } = useTranslation("seeker");
-  return <SeekerSectionPlaceholder title={t("meta.provider.title")} />;
-}
-
 export function SeekerRequestsPage() {
   const { t } = useTranslation("seeker");
   return <SeekerSectionPlaceholder title={t("meta.requests.title")} />;
