@@ -29,6 +29,7 @@ vi.mock("@/features/seeker/services/mock-seeker-service", async (importOriginal)
     listCategories: (signal) => inner.listCategories(signal),
     getCategory: (slug, signal) => inner.getCategory(slug, signal),
     listNearbyProviders: (input, signal) => inner.listNearbyProviders(input, signal),
+    getProvider: (id, signal) => inner.getProvider(id, signal),
     search: (filters, signal) => inner.search(filters, signal),
     listSavedProviderIds: (signal) => inner.listSavedProviderIds(signal),
     listSavedProviders: (signal) => inner.listSavedProviders(signal),
