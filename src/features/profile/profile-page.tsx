@@ -45,9 +45,9 @@ export function ProfilePage() {
               <FullNameField fullName={profile.fullName} />
               <EmailField email={profile.email} />
               <PhoneField phone={profile.phone} />
-              <AddressSection address={profile.address} />
             </div>
           </Card>
+          <AddressSection address={profile.address} />
           <DeleteAccountSection />
         </>
       )}

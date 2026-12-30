@@ -56,17 +56,6 @@ export function useUpdateAddress() {
   return useProfileMutation((address: ProfileAddress) => profileService.updateAddress(address));
 }
 
-export function useRemoveAddress() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => profileService.removeAddress(),
-    onSuccess: (profile) => {
-      queryClient.setQueryData(profileQueryKey, profile);
-    },
-  });
-}
-
 export function useRequestPhoneCode() {
   return useMutation({
     mutationFn: () => profileService.requestPhoneCode(),

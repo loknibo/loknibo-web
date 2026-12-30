@@ -23,7 +23,6 @@ vi.mock("@/features/profile/services/mock-profile-service", async (importOrigina
     updateEmail: (email) => inner.updateEmail(email),
     updatePhone: (phone) => inner.updatePhone(phone),
     updateAddress: (address) => inner.updateAddress(address),
-    removeAddress: () => inner.removeAddress(),
     requestPhoneCode: () => inner.requestPhoneCode(),
     verifyPhoneCode: (code) => inner.verifyPhoneCode(code),
     requestEmailLink: () => inner.requestEmailLink(),
@@ -48,6 +47,7 @@ import * as profileServiceModule from "@/features/profile/services/mock-profile-
 const MAP_UNAVAILABLE_PATTERN = /Map location selection is unavailable/i;
 const AREA_LABEL_PATTERN = /Area \/ thana/i;
 const CITY_LABEL_PATTERN = /^City/i;
+const REMOVE_PATTERN = /remove/i;
 
 beforeEach(() => {
   (
@@ -77,8 +77,15 @@ function renderSection() {
   );
 }
 
-describe("AddressSection (text fallback)", () => {
-  it("adds an address through the structured form and shows it in the summary", async () => {
+describe("AddressSection (inline, text fallback)", () => {
+  it("renders as its own labelled section with no remove action", async () => {
+    renderSection();
+
+    expect(await screen.findByRole("region", { name: "Address" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: REMOVE_PATTERN })).not.toBeInTheDocument();
+  });
+
+  it("adds an address through the inline form and shows it in the summary", async () => {
     const user = userEvent.setup();
     renderSection();
 
@@ -92,7 +99,9 @@ describe("AddressSection (text fallback)", () => {
     await user.type(screen.getByLabelText(CITY_LABEL_PATTERN), "Dhaka");
     await user.click(screen.getByRole("button", { name: "Save address" }));
 
+    // The inline form closes back to the read-only summary with an edit control.
     expect(await screen.findByRole("button", { name: "Edit address" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save address" })).not.toBeInTheDocument();
     expect(screen.getByText("Banani")).toBeInTheDocument();
     expect(screen.getByText("Dhaka")).toBeInTheDocument();
   });
@@ -106,8 +115,26 @@ describe("AddressSection (text fallback)", () => {
 
     expect(await screen.findByText("Enter an area or thana.")).toBeInTheDocument();
     expect(screen.getByText("Enter a city.")).toBeInTheDocument();
-    // The dialog stays open on invalid input.
+    // The inline form stays open on invalid input and marks the fields invalid.
     expect(screen.getByRole("button", { name: "Save address" })).toBeInTheDocument();
+    expect(screen.getByLabelText(AREA_LABEL_PATTERN)).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(CITY_LABEL_PATTERN)).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("discards the draft and returns to the empty state on cancel", async () => {
+    const user = userEvent.setup();
+    renderSection();
+
+    await user.click(await screen.findByRole("button", { name: "Add address" }));
+    await user.type(screen.getByLabelText(AREA_LABEL_PATTERN), "Gulshan");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(await screen.findByText("No address added yet.")).toBeInTheDocument();
+    expect(screen.queryByLabelText(AREA_LABEL_PATTERN)).not.toBeInTheDocument();
+
+    // Reopening starts from a clean draft, not the discarded value.
+    await user.click(screen.getByRole("button", { name: "Add address" }));
+    expect(screen.getByLabelText(AREA_LABEL_PATTERN)).toHaveValue("");
   });
 
   it("preserves an existing geo point when saved without a Maps key", async () => {

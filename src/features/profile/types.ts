@@ -64,9 +64,8 @@ export type ProfileService = {
   updateEmail(email: string): Promise<UserProfile>;
   updatePhone(phone: string): Promise<UserProfile>;
   // Adds or replaces the account's structured address (with an optional map
-  // location); `removeAddress` clears it entirely.
+  // location). An address cannot be removed once set, only updated.
   updateAddress(address: ProfileAddress): Promise<UserProfile>;
-  removeAddress(): Promise<UserProfile>;
   requestPhoneCode(): Promise<void>;
   verifyPhoneCode(code: string): Promise<UserProfile>;
   requestEmailLink(): Promise<EmailVerificationRequest>;

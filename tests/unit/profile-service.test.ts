@@ -105,23 +105,6 @@ describe("mock profile service", () => {
     });
   });
 
-  it("removes a stored address", async () => {
-    const service = createMockProfileService({ delay: 0 });
-    await service.updateAddress({
-      housePlotNumber: null,
-      roadNumber: null,
-      area: "Mirpur",
-      city: "Dhaka",
-      postalCode: null,
-      geoPoint: null,
-    });
-    expect((await service.getProfile()).address).not.toBeNull();
-
-    const removed = await service.removeAddress();
-    expect(removed.address).toBeNull();
-    expect((await service.getProfile()).address).toBeNull();
-  });
-
   it("verifies the phone only with the expected code", async () => {
     const service = createMockProfileService({ delay: 0 });
     await service.requestPhoneCode();
@@ -166,7 +149,6 @@ describe("mock profile service", () => {
         postalCode: null,
         geoPoint: null,
       }),
-      service.removeAddress(),
       service.requestPhoneCode(),
       service.verifyPhoneCode(validCode),
       service.requestEmailLink(),
