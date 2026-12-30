@@ -33,6 +33,7 @@ import { useCreateRequest } from "../hooks/use-seeker-requests";
 import { useSeekerLocation } from "../location/seeker-location-context";
 import type { ProviderProfile, ProviderServiceOffering, ServiceCatalogEntry } from "../types";
 
+import { OpenRequestMatches } from "./open-request-matches";
 import {
   createEmptyDraft,
   draftToInput,
@@ -399,7 +400,9 @@ function RequestForm({
 
         {stepName === "review" ? (
           <ReviewStep
+            area={location?.label ?? null}
             draft={draft}
+            isOpen={!isDirect}
             locale={locale}
             onEditServices={() => goToStep("service")}
             providerName={provider?.name ?? null}
@@ -627,7 +630,7 @@ function OpenServiceStep({
       <div className="relative mt-4">
         <Icon
           aria-hidden="true"
-          className="-translate-y-1/2 absolute start-3 top-1/2 size-4 text-muted-foreground"
+          className="-translate-y-1/2 absolute inset-s-3 top-1/2 size-4 text-muted-foreground"
           icon={Search01Icon}
         />
         <Input
@@ -971,11 +974,15 @@ function ScheduleOption({
 function ReviewStep({
   draft,
   providerName,
+  isOpen,
+  area,
   locale,
   onEditServices,
 }: {
   draft: RequestDraft;
   providerName: string | null;
+  isOpen: boolean;
+  area: string | null;
   locale: Locale;
   onEditServices: () => void;
 }) {
@@ -1033,6 +1040,13 @@ function ReviewStep({
         </ul>
         <PricingSummary draft={draft} locale={locale} />
       </div>
+
+      {isOpen ? (
+        <OpenRequestMatches
+          area={area}
+          serviceSlugs={draft.items.map((item) => item.serviceSlug)}
+        />
+      ) : null}
 
       <dl className="divide-y divide-border text-sm">
         {providerName ? (

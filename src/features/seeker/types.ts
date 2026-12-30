@@ -162,6 +162,29 @@ export type SearchResults = {
   providers: ProviderSummary[];
 };
 
+// A provider matched to an open request's selected services. `offerings` is
+// limited to the requested services the provider actually offers, and
+// `matchedServiceSlugs` lists those services in the order they were requested.
+// `coversAll` is true only when the provider offers every requested service.
+export type ProviderMatch = {
+  provider: ProviderSummary;
+  matchedServiceSlugs: string[];
+  coversAll: boolean;
+};
+
+// The result of matching providers to an open request's selected services.
+// Full matches (a single provider offering everything) are prioritized for the
+// MVP's one-request-one-provider model; partial matches back the "split into
+// separate requests" suggestion when no single provider covers the combination.
+// `unmatchedServiceSlugs` are requested services no eligible provider offers at
+// all — surfaced, never silently dropped.
+export type ProviderMatchResult = {
+  requestedServiceSlugs: string[];
+  fullMatches: ProviderMatch[];
+  partialMatches: ProviderMatch[];
+  unmatchedServiceSlugs: string[];
+};
+
 export type SeekerService = {
   listCategories(signal?: AbortSignal): Promise<ServiceCategory[]>;
   getCategory(slug: string, signal?: AbortSignal): Promise<ServiceCategory | null>;
@@ -178,6 +201,14 @@ export type SeekerService = {
   ): Promise<ProviderSummary[]>;
   getProvider(providerId: string, signal?: AbortSignal): Promise<ProviderProfile | null>;
   search(filters: SearchFilters, signal?: AbortSignal): Promise<SearchResults>;
+  // Matches providers to an open request's selected services (and optional
+  // public area), prioritizing providers that offer the whole combination.
+  // Location-aware only over public area labels; never over private
+  // coordinates.
+  matchProviders(
+    input: { serviceSlugs: string[]; area?: string },
+    signal?: AbortSignal,
+  ): Promise<ProviderMatchResult>;
   // Persisted saved-provider state. Ids are the source of truth for the saved
   // toggle; the full summaries back the saved-providers page. `setProviderSaved`
   // is idempotent and returns the updated id set, so repeated save/unsave taps
