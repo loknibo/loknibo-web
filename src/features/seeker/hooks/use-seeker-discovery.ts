@@ -17,6 +17,17 @@ export function seekerSearchQueryKey(filters: SearchFilters) {
   return ["seeker", "search", filters] as const;
 }
 
+export function seekerProviderQueryKey(providerId: string) {
+  return ["seeker", "provider", providerId] as const;
+}
+
+export function useProviderQuery(providerId: string) {
+  return useQuery({
+    queryKey: seekerProviderQueryKey(providerId),
+    queryFn: ({ signal }) => seekerService.getProvider(providerId, signal),
+  });
+}
+
 export function useCategoriesQuery() {
   return useQuery({
     queryKey: seekerCategoriesQueryKey,

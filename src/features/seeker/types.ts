@@ -45,6 +45,41 @@ export type ProviderSummary = {
   verified: boolean;
 };
 
+// A service a provider offers. `price` is null when the provider quotes per
+// request rather than advertising a rate.
+export type ProviderServiceOffering = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number | null;
+  priceUnit: PriceUnit | null;
+};
+
+// A genuine stored review. Never fabricated: providers without reviews have an
+// empty list and a null rating on their summary.
+export type ProviderReview = {
+  id: string;
+  reviewerName: string;
+  rating: number;
+  comment: string;
+  // ISO-8601 date.
+  createdAt: string;
+};
+
+// The public-facing provider profile customers see. Extends the summary with
+// only publicly shareable detail; it never exposes private residential
+// coordinates — coverage is a list of public service-area labels.
+export type ProviderProfile = ProviderSummary & {
+  about: string;
+  experienceYears: number | null;
+  serviceAreas: string[];
+  services: ProviderServiceOffering[];
+  reviews: ProviderReview[];
+  // Present only when the backend exposes availability; never inferred from
+  // account status.
+  availabilityNote: string | null;
+};
+
 export type SearchSort = "relevance" | "rating" | "nearest";
 
 // Discovery filters. All optional; omitted fields do not constrain results.
@@ -71,6 +106,7 @@ export type SeekerService = {
     input: { location: SeekerLocation | null },
     signal?: AbortSignal,
   ): Promise<ProviderSummary[]>;
+  getProvider(providerId: string, signal?: AbortSignal): Promise<ProviderProfile | null>;
   search(filters: SearchFilters, signal?: AbortSignal): Promise<SearchResults>;
   // Persisted saved-provider state. Ids are the source of truth for the saved
   // toggle; the full summaries back the saved-providers page. `setProviderSaved`
