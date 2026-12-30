@@ -28,35 +28,76 @@ export type ServiceCategory = {
 
 export type PriceUnit = "visit" | "hour" | "job";
 
+// How a provider prices one offering. Explicit, rather than inferring intent
+// from a nullable price: "fixed" and "starting" carry an exact integer-taka
+// `price`; "quote" has no advertised price and `price` is always null.
+export type PricingType = "fixed" | "starting" | "quote";
+
+// A shared catalog service. One catalog entry can be offered by many providers;
+// one category contains many services. Like categories, the display name is
+// localized via i18n (`seeker:services.items.<slug>`) rather than stored in one
+// language, so no single-language production catalog is fabricated here.
+export type ServiceCatalogEntry = {
+  id: string;
+  slug: string;
+  categorySlug: string;
+};
+
+// A provider's offering of a catalog service. Pricing is defined per offering,
+// never once for the whole provider. `price` is an exact integer taka amount
+// for "fixed"/"starting" and null for "quote". An inactive offering is not
+// discoverable and must not be accepted into a new request (enforced at the
+// backend boundary). The catalog `serviceSlug` is the normalized link; the
+// denormalized `categorySlug` is the catalog entry's category, carried for
+// grouping and filtering — it is catalog-derived, not provider-authored.
+export type ProviderServiceOffering = {
+  id: string;
+  providerId: string;
+  serviceSlug: string;
+  categorySlug: string;
+  pricingType: PricingType;
+  price: number | null;
+  priceUnit: PriceUnit | null;
+  description: string | null;
+  active: boolean;
+  // ISO-8601 timestamps.
+  createdAt: string;
+  updatedAt: string;
+};
+
+// The slice of an offering a discovery card needs to render pricing. The
+// service name resolves from `serviceSlug` via i18n; nothing here is derived
+// from ratings or reviews.
+export type ProviderCardOffering = {
+  id: string;
+  serviceSlug: string;
+  categorySlug: string;
+  pricingType: PricingType;
+  price: number | null;
+  priceUnit: PriceUnit | null;
+};
+
 // A provider as shown on discovery cards. Only publicly shareable fields:
 // service-area label, never a private home coordinate. `rating` is null until a
-// provider has reviews, and `startingPrice` is null when the provider quotes
-// per request rather than advertising a starting price.
+// provider has reviews. A provider offers services across one or more
+// categories: `categorySlugs` is derived from the provider's active offerings,
+// and `primaryCategorySlug` drives visual theming only (cover art, accent,
+// icon) — it is not the provider's sole category. `offerings` are the active
+// offerings relevant to the current result context (only the matching category
+// on a category result, a representative few otherwise), so a card never shows
+// unrelated services and the provider appears once regardless of how many
+// services matched.
 export type ProviderSummary = {
   id: string;
   name: string;
   avatarUrl: string | null;
-  categorySlug: string;
+  primaryCategorySlug: string;
+  categorySlugs: string[];
   rating: number | null;
   reviewCount: number;
   serviceAreaLabel: string;
-  startingPrice: number | null;
-  priceUnit: PriceUnit | null;
   verified: boolean;
-  // Provider-supplied names of the services shown on the discovery card. These
-  // are representative service names, not category translations and not derived
-  // from ratings or prices; a provider with no listed services has an empty list.
-  servicePreview: string[];
-};
-
-// A service a provider offers. `price` is null when the provider quotes per
-// request rather than advertising a rate.
-export type ProviderServiceOffering = {
-  id: string;
-  name: string;
-  description: string | null;
-  price: number | null;
-  priceUnit: PriceUnit | null;
+  offerings: ProviderCardOffering[];
 };
 
 // A genuine stored review. Never fabricated: providers without reviews have an
@@ -72,12 +113,14 @@ export type ProviderReview = {
 
 // The public-facing provider profile customers see. Extends the summary with
 // only publicly shareable detail; it never exposes private residential
-// coordinates — coverage is a list of public service-area labels.
-export type ProviderProfile = ProviderSummary & {
+// coordinates — coverage is a list of public service-area labels. The profile
+// carries the provider's full active offerings (replacing the summary's
+// context-limited card offerings) so the page can group them by category.
+export type ProviderProfile = Omit<ProviderSummary, "offerings"> & {
   about: string;
   experienceYears: number | null;
   serviceAreas: string[];
-  services: ProviderServiceOffering[];
+  offerings: ProviderServiceOffering[];
   reviews: ProviderReview[];
   // Present only when the backend exposes availability; never inferred from
   // account status.

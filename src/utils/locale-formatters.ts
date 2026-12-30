@@ -41,6 +41,18 @@ export function formatCurrency(
   }).format(value);
 }
 
+// Loknibo stores prices as whole BDT taka in integer fields — never floats, so
+// no rounding error can creep into a displayed amount. This is the single
+// formatter for taka across cards, profiles and requests: the ৳ narrow symbol
+// and digit grouping stay consistent, and fractional digits are dropped because
+// amounts are always whole taka.
+export function formatTaka(locale: Locale, value: number) {
+  return formatCurrency(locale, value, {
+    currencyDisplay: "narrowSymbol",
+    maximumFractionDigits: 0,
+  });
+}
+
 export function formatPercentage(
   locale: Locale,
   value: number,

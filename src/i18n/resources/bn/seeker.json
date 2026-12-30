@@ -159,12 +159,31 @@
       "cleaning": "পরিষ্কার-পরিচ্ছন্নতা"
     }
   },
+  "services": {
+    "items": {
+      "wiring": "ওয়্যারিং মেরামত",
+      "switch-repair": "সুইচ ও সকেট মেরামত",
+      "light-installation": "লাইট স্থাপন",
+      "leak-repair": "লিক মেরামত",
+      "tap-installation": "কল স্থাপন",
+      "ac-servicing": "এসি সার্ভিসিং ও পরিষ্কার",
+      "ac-installation": "এসি স্থাপন",
+      "ac-repair": "এসি মেরামত",
+      "refrigerator-repair": "ফ্রিজ মেরামত",
+      "washing-machine-repair": "ওয়াশিং মেশিন মেরামত",
+      "furniture-repair": "আসবাব মেরামত",
+      "custom-shelving": "কাস্টম তাক",
+      "interior-painting": "অভ্যন্তরীণ রং",
+      "home-cleaning": "বাসা গভীর পরিষ্কার",
+      "kitchen-cleaning": "রান্নাঘর পরিষ্কার"
+    }
+  },
   "providers": {
     "sectionTitle": "আপনার কাছের সেবা প্রদানকারী",
     "seeAll": "সব দেখুন",
     "reviews": "{{count}}টি রিভিউ",
     "noReviews": "এখনও কোনো রিভিউ নেই",
-    "from": "৳{{price}} থেকে",
+    "from": "{{price}} থেকে",
     "quote": "দর জানতে চান",
     "verified": "যাচাইকৃত",
     "moreServices": "আরও {{count}}টি",

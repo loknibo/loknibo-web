@@ -12,16 +12,16 @@ describe("mock seeker service — search", () => {
     expect(results.providers.map((provider) => provider.id)).toEqual(["prov-ac-01"]);
   });
 
-  it("filters by category", async () => {
+  it("filters by category through active offerings", async () => {
     const results = await service().search({ category: ["plumbing"] });
-    expect(results.providers).toHaveLength(1);
-    expect(results.providers[0]?.categorySlug).toBe("plumbing");
+    expect(results.providers.map((provider) => provider.id)).toEqual(["prov-plumb-01"]);
+    expect(results.providers[0]?.categorySlugs).toContain("plumbing");
   });
 
   it("matches any of several selected categories", async () => {
     const results = await service().search({ category: ["plumbing", "cleaning"] });
-    const slugs = results.providers.map((provider) => provider.categorySlug);
-    expect([...slugs].sort()).toEqual(["cleaning", "plumbing"]);
+    const ids = results.providers.map((provider) => provider.id);
+    expect([...ids].sort()).toEqual(["prov-clean-01", "prov-plumb-01"]);
   });
 
   it("excludes unverified providers when verifiedOnly is set", async () => {
@@ -70,6 +70,55 @@ describe("mock seeker service — search", () => {
   it("combines area with other filters without widening results", async () => {
     const results = await service().search({ area: "Dhanmondi, Dhaka", category: ["ac-cooling"] });
     expect(results.providers.map((provider) => provider.id)).toEqual(["prov-ac-01"]);
+  });
+});
+
+describe("mock seeker service — providers and offerings", () => {
+  it("returns a multi-category provider once per category, with only that category's services", async () => {
+    const electrical = await service().search({ category: ["electrical"] });
+    const rahim = electrical.providers.filter((provider) => provider.id === "prov-multi-01");
+    // Deduplicated: two electrical offerings, one card.
+    expect(rahim).toHaveLength(1);
+    expect(rahim[0]?.offerings.every((offering) => offering.categorySlug === "electrical")).toBe(
+      true,
+    );
+
+    const appliance = await service().search({ category: ["appliance-repair"] });
+    expect(appliance.providers.some((provider) => provider.id === "prov-multi-01")).toBe(true);
+  });
+
+  it("derives category membership across multiple categories from active offerings", async () => {
+    const provider = await service().getProvider("prov-multi-01");
+    expect(provider?.categorySlugs).toEqual(["electrical", "ac-cooling", "appliance-repair"]);
+  });
+
+  it("prices each offering independently with an explicit pricing type", async () => {
+    const provider = await service().getProvider("prov-ac-01");
+    const byService = new Map(
+      provider?.offerings.map((offering) => [offering.serviceSlug, offering]),
+    );
+    expect(byService.get("ac-servicing")).toMatchObject({ pricingType: "fixed", price: 600 });
+    expect(byService.get("ac-installation")).toMatchObject({
+      pricingType: "starting",
+      price: 1500,
+    });
+    expect(byService.get("ac-repair")).toMatchObject({ pricingType: "quote", price: null });
+  });
+
+  it("excludes inactive offerings from the public profile", async () => {
+    const provider = await service().getProvider("prov-elec-01");
+    // switch-repair is seeded inactive for this provider.
+    expect(provider?.offerings.some((offering) => offering.serviceSlug === "switch-repair")).toBe(
+      false,
+    );
+    expect(provider?.offerings.every((offering) => offering.active)).toBe(true);
+  });
+
+  it("searches services as well as providers, by catalog slug", async () => {
+    const results = await service().search({ query: "wiring" });
+    const ids = results.providers.map((provider) => provider.id);
+    expect(ids).toContain("prov-elec-01");
+    expect(ids).toContain("prov-multi-01");
   });
 });
 

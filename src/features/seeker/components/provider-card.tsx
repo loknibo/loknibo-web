@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
+import { useLocale } from "@/i18n/use-locale";
+import { formatTaka } from "@/utils/locale-formatters";
 
 import { useSavedProviderIds, useToggleSavedProvider } from "../hooks/use-saved-providers";
-import type { ProviderSummary } from "../types";
+import type { ProviderCardOffering, ProviderSummary } from "../types";
 
 import { ProviderCover } from "./provider-cover";
 import { SeekerLink } from "./seeker-link";
@@ -30,25 +32,44 @@ function formatRating(rating: number, locale: string): string {
   }).format(rating);
 }
 
+// The cheapest advertised offering, so the card shows an honest "From ৳X"
+// across a provider's matching services. Quote-only offerings carry no price
+// and are skipped; a provider with no priced offering shows "Request a quote".
+function cheapestPriced(offerings: ProviderCardOffering[]): ProviderCardOffering | null {
+  return offerings.reduce<ProviderCardOffering | null>((cheapest, offering) => {
+    if (offering.price === null) {
+      return cheapest;
+    }
+    if (cheapest === null || cheapest.price === null || offering.price < cheapest.price) {
+      return offering;
+    }
+    return cheapest;
+  }, null);
+}
+
 export function ProviderCard({ provider }: { provider: ProviderSummary }) {
   const { t, i18n } = useTranslation("seeker");
+  const locale = useLocale();
   const { data: savedIds } = useSavedProviderIds();
   const toggleSaved = useToggleSavedProvider();
 
   const isSaved = savedIds?.includes(provider.id) ?? false;
-  const categoryName = t(`categories.items.${provider.categorySlug}`, {
-    defaultValue: provider.categorySlug,
+  const categoryName = t(`categories.items.${provider.primaryCategorySlug}`, {
+    defaultValue: provider.primaryCategorySlug,
   });
   const providerHref = `/seeker/providers/${provider.id}`;
-  const visibleServices = provider.servicePreview.slice(0, 2);
-  const extraServices = provider.servicePreview.length - visibleServices.length;
+  const serviceName = (slug: string) =>
+    t(`services.items.${slug}` as "services.items.wiring", { defaultValue: slug });
+  const visibleServices = provider.offerings.slice(0, 2);
+  const extraServices = provider.offerings.length - visibleServices.length;
+  const fromOffering = cheapestPriced(provider.offerings);
 
   return (
     <Card
       className="group/card relative h-full gap-0 p-0 ring-foreground/10 transition-shadow duration-150 hover:shadow-md hover:ring-brand-primary/40 has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2 has-[[data-card-link]:focus-visible]:outline-ring"
       size="sm"
     >
-      <ProviderCover categorySlug={provider.categorySlug} className="h-20" />
+      <ProviderCover categorySlug={provider.primaryCategorySlug} className="h-20" />
 
       <Button
         aria-label={isSaved ? t("providers.unsave") : t("providers.save")}
@@ -101,12 +122,12 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
 
         {visibleServices.length > 0 ? (
           <ul className="mt-3 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
-            {visibleServices.map((name) => (
+            {visibleServices.map((offering) => (
               <li
                 className="max-w-38 truncate rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/80"
-                key={name}
+                key={offering.id}
               >
-                {name}
+                {serviceName(offering.serviceSlug)}
               </li>
             ))}
             {extraServices > 0 ? (
@@ -134,18 +155,16 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
             )}
           </span>
           <span className="shrink-0 text-sm">
-            {provider.startingPrice === null ? (
+            {fromOffering === null || fromOffering.price === null ? (
               <span className="text-muted-foreground">{t("providers.quote")}</span>
             ) : (
               <>
                 <span className="font-semibold tabular-nums">
-                  {t("providers.from", {
-                    price: provider.startingPrice.toLocaleString(i18n.language),
-                  })}
+                  {t("providers.from", { price: formatTaka(locale, fromOffering.price) })}
                 </span>
-                {provider.priceUnit ? (
+                {fromOffering.priceUnit ? (
                   <span className="ms-1 text-xs font-normal text-muted-foreground">
-                    {t(`providers.priceUnit.${provider.priceUnit}`)}
+                    {t(`providers.priceUnit.${fromOffering.priceUnit}`)}
                   </span>
                 ) : null}
               </>

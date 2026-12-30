@@ -1,37 +1,43 @@
 import type {
+  PriceUnit,
+  PricingType,
+  ProviderCardOffering,
   ProviderProfile,
+  ProviderReview,
+  ProviderServiceOffering,
   ProviderSummary,
   SearchFilters,
   SearchResults,
   SeekerService,
   ServiceArea,
+  ServiceCatalogEntry,
   ServiceCategory,
 } from "../types";
-
-// Extra public profile detail keyed by provider id, merged with the summary by
-// getProvider. Providers omitted here fall back to an empty profile (no about,
-// no services, no reviews) so the page's empty states are exercised and nothing
-// is fabricated for them.
-type ProviderDetailSeed = Pick<
-  ProviderProfile,
-  "about" | "experienceYears" | "serviceAreas" | "services" | "reviews" | "availabilityNote"
->;
 
 // Development-only stand-in for the seeker discovery endpoints. Like the auth
 // and profile mocks, it keeps everything in memory and is the only place that
 // fabricates data. The values below are representative development seed data,
 // not a production catalog: the real backend contract will replace this file
-// wholesale, and category display names are localized through i18n rather than
-// stored here in a single language.
+// wholesale, and category and service display names are localized through i18n
+// rather than stored here in a single language.
+//
+// The data model is normalized: one provider has many offerings, one catalog
+// service can be offered by many providers, one category contains many
+// services, and a provider can offer services across multiple categories. A
+// provider's category membership is derived from its active offerings, never
+// stored on the provider. The only category kept on a provider is
+// `primaryCategorySlug`, used for visual theming.
 //
 // Documented backend gaps (to wire when the contract lands):
-// - Real category and provider listings from the service.
+// - Real category, catalog and provider listings from the service.
 // - Location-aware "nearby" discovery via a backend spatial query over public
 //   service-area coordinates. This mock returns a representative set and does
 //   not compute proximity; it must never use private residential coordinates.
+// - Server-side filtering and pagination of provider discovery.
 
 // Stable category slugs. Display names resolve from
 // `seeker:categories.items.<slug>` so the catalog is not pinned to one language.
+// `serviceCount` is a representative figure; the real backend supplies actuals.
 const categorySeed: ServiceCategory[] = [
   { id: "cat-electrical", slug: "electrical", serviceCount: 48 },
   { id: "cat-plumbing", slug: "plumbing", serviceCount: 42 },
@@ -42,86 +48,330 @@ const categorySeed: ServiceCategory[] = [
   { id: "cat-cleaning", slug: "cleaning", serviceCount: 56 },
 ];
 
-const providerSeed: ProviderSummary[] = [
+const categoryOrder = new Map(categorySeed.map((category, index) => [category.slug, index]));
+
+// The shared service catalog. Names resolve from `seeker:services.items.<slug>`.
+// One category contains many services; providers reference these by slug.
+const serviceCatalogSeed: ServiceCatalogEntry[] = [
+  { id: "svc-wiring", slug: "wiring", categorySlug: "electrical" },
+  { id: "svc-switch-repair", slug: "switch-repair", categorySlug: "electrical" },
+  { id: "svc-light-installation", slug: "light-installation", categorySlug: "electrical" },
+  { id: "svc-leak-repair", slug: "leak-repair", categorySlug: "plumbing" },
+  { id: "svc-tap-installation", slug: "tap-installation", categorySlug: "plumbing" },
+  { id: "svc-ac-servicing", slug: "ac-servicing", categorySlug: "ac-cooling" },
+  { id: "svc-ac-installation", slug: "ac-installation", categorySlug: "ac-cooling" },
+  { id: "svc-ac-repair", slug: "ac-repair", categorySlug: "ac-cooling" },
+  { id: "svc-refrigerator-repair", slug: "refrigerator-repair", categorySlug: "appliance-repair" },
+  {
+    id: "svc-washing-machine-repair",
+    slug: "washing-machine-repair",
+    categorySlug: "appliance-repair",
+  },
+  { id: "svc-furniture-repair", slug: "furniture-repair", categorySlug: "carpentry" },
+  { id: "svc-custom-shelving", slug: "custom-shelving", categorySlug: "carpentry" },
+  { id: "svc-interior-painting", slug: "interior-painting", categorySlug: "painting" },
+  { id: "svc-home-cleaning", slug: "home-cleaning", categorySlug: "cleaning" },
+  { id: "svc-kitchen-cleaning", slug: "kitchen-cleaning", categorySlug: "cleaning" },
+];
+
+const catalogBySlug = new Map(serviceCatalogSeed.map((entry) => [entry.slug, entry]));
+
+// The stored provider record. Discovery shapes (`ProviderSummary`,
+// `ProviderProfile`) are derived from this plus the offerings; category
+// membership is never stored here.
+type ProviderSeed = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  primaryCategorySlug: string;
+  rating: number | null;
+  reviewCount: number;
+  serviceAreaLabel: string;
+  verified: boolean;
+};
+
+const providerSeed: ProviderSeed[] = [
   {
     id: "prov-ac-01",
     name: "Rafiqul Islam",
     avatarUrl: null,
-    categorySlug: "ac-cooling",
+    primaryCategorySlug: "ac-cooling",
     rating: 4.8,
     reviewCount: 126,
     serviceAreaLabel: "Dhanmondi, Dhaka",
-    startingPrice: 600,
-    priceUnit: "visit",
     verified: true,
-    servicePreview: ["AC servicing & cleaning", "AC repair"],
   },
   {
     id: "prov-elec-01",
     name: "Shahidul Haque",
     avatarUrl: null,
-    categorySlug: "electrical",
+    primaryCategorySlug: "electrical",
     rating: 4.6,
     reviewCount: 83,
     serviceAreaLabel: "Mohammadpur, Dhaka",
-    startingPrice: 400,
-    priceUnit: "visit",
     verified: true,
-    servicePreview: ["Wiring repair", "Light installation"],
   },
   {
     id: "prov-plumb-01",
     name: "Abdul Karim",
     avatarUrl: null,
-    categorySlug: "plumbing",
+    primaryCategorySlug: "plumbing",
     rating: 4.9,
     reviewCount: 211,
     serviceAreaLabel: "Lalmatia, Dhaka",
-    startingPrice: 500,
-    priceUnit: "visit",
     verified: true,
-    servicePreview: ["Leak repair", "Tap installation"],
   },
   {
     id: "prov-clean-01",
     name: "Nasima Begum",
     avatarUrl: null,
-    categorySlug: "cleaning",
+    primaryCategorySlug: "cleaning",
     rating: 4.7,
     reviewCount: 64,
     serviceAreaLabel: "Dhanmondi, Dhaka",
-    startingPrice: 1200,
-    priceUnit: "job",
     verified: false,
-    servicePreview: ["Home cleaning", "Kitchen cleaning"],
   },
   {
     id: "prov-appliance-01",
     name: "Jahangir Alam",
     avatarUrl: null,
-    categorySlug: "appliance-repair",
+    primaryCategorySlug: "appliance-repair",
     rating: null,
     reviewCount: 0,
     serviceAreaLabel: "Shyamoli, Dhaka",
-    startingPrice: null,
-    priceUnit: null,
     verified: false,
-    servicePreview: ["Refrigerator repair", "Washing machine repair"],
   },
   {
     id: "prov-carpentry-01",
     name: "Mizanur Rahman",
     avatarUrl: null,
-    categorySlug: "carpentry",
+    primaryCategorySlug: "carpentry",
     rating: 4.5,
     reviewCount: 37,
     serviceAreaLabel: "Kalabagan, Dhaka",
-    startingPrice: 350,
-    priceUnit: "hour",
     verified: true,
-    servicePreview: ["Furniture repair", "Custom shelving"],
+  },
+  {
+    // A provider offering services across several categories, so discovery
+    // dedup and multi-category membership are demonstrable from the seed.
+    id: "prov-multi-01",
+    name: "Rahim Ahmed",
+    avatarUrl: null,
+    primaryCategorySlug: "electrical",
+    rating: 4.8,
+    reviewCount: 95,
+    serviceAreaLabel: "Uttara, Dhaka",
+    verified: true,
   },
 ];
+
+const OFFERING_TIMESTAMP = "2026-01-15T00:00:00.000Z";
+
+function offering(input: {
+  id: string;
+  providerId: string;
+  serviceSlug: string;
+  pricingType: PricingType;
+  price?: number;
+  priceUnit?: PriceUnit;
+  description?: string;
+  active?: boolean;
+}): ProviderServiceOffering {
+  const catalog = catalogBySlug.get(input.serviceSlug);
+  if (!catalog) {
+    throw new Error(`Unknown catalog service: ${input.serviceSlug}`);
+  }
+  return {
+    id: input.id,
+    providerId: input.providerId,
+    serviceSlug: input.serviceSlug,
+    categorySlug: catalog.categorySlug,
+    pricingType: input.pricingType,
+    // A "quote" offering never carries an advertised price; "fixed"/"starting"
+    // carry an exact integer-taka amount.
+    price: input.pricingType === "quote" ? null : (input.price ?? null),
+    priceUnit: input.pricingType === "quote" ? null : (input.priceUnit ?? null),
+    description: input.description ?? null,
+    active: input.active ?? true,
+    createdAt: OFFERING_TIMESTAMP,
+    updatedAt: OFFERING_TIMESTAMP,
+  };
+}
+
+// The normalized offerings store: the single source of truth for which
+// provider offers which catalog service, at what price. Provider category
+// membership and discovery cards are derived from this.
+const offeringSeed: ProviderServiceOffering[] = [
+  offering({
+    id: "off-ac-01-servicing",
+    providerId: "prov-ac-01",
+    serviceSlug: "ac-servicing",
+    pricingType: "fixed",
+    price: 600,
+    priceUnit: "visit",
+    description: "Full cleaning, gas check and performance tune-up for split or window units.",
+  }),
+  offering({
+    id: "off-ac-01-repair",
+    providerId: "prov-ac-01",
+    serviceSlug: "ac-repair",
+    pricingType: "quote",
+    description: "Diagnosis and repair of cooling, compressor and electrical faults.",
+  }),
+  offering({
+    id: "off-ac-01-install",
+    providerId: "prov-ac-01",
+    serviceSlug: "ac-installation",
+    pricingType: "starting",
+    price: 1500,
+    priceUnit: "job",
+  }),
+  offering({
+    id: "off-elec-01-wiring",
+    providerId: "prov-elec-01",
+    serviceSlug: "wiring",
+    pricingType: "starting",
+    price: 400,
+    priceUnit: "visit",
+    description: "Fault-finding and rewiring for outlets, boards and circuits.",
+  }),
+  offering({
+    id: "off-elec-01-light",
+    providerId: "prov-elec-01",
+    serviceSlug: "light-installation",
+    pricingType: "fixed",
+    price: 500,
+    priceUnit: "visit",
+  }),
+  offering({
+    // Inactive: excluded from discovery and the public profile, and must not be
+    // accepted into a new request.
+    id: "off-elec-01-switch",
+    providerId: "prov-elec-01",
+    serviceSlug: "switch-repair",
+    pricingType: "fixed",
+    price: 300,
+    priceUnit: "visit",
+    active: false,
+  }),
+  offering({
+    id: "off-plumb-01-leak",
+    providerId: "prov-plumb-01",
+    serviceSlug: "leak-repair",
+    pricingType: "fixed",
+    price: 500,
+    priceUnit: "visit",
+    description: "Locate and repair pipe and tap leaks.",
+  }),
+  offering({
+    id: "off-plumb-01-tap",
+    providerId: "prov-plumb-01",
+    serviceSlug: "tap-installation",
+    pricingType: "starting",
+    price: 350,
+    priceUnit: "visit",
+  }),
+  offering({
+    id: "off-clean-01-home",
+    providerId: "prov-clean-01",
+    serviceSlug: "home-cleaning",
+    pricingType: "starting",
+    price: 1200,
+    priceUnit: "job",
+  }),
+  offering({
+    id: "off-clean-01-kitchen",
+    providerId: "prov-clean-01",
+    serviceSlug: "kitchen-cleaning",
+    pricingType: "fixed",
+    price: 800,
+    priceUnit: "job",
+  }),
+  offering({
+    id: "off-appliance-01-fridge",
+    providerId: "prov-appliance-01",
+    serviceSlug: "refrigerator-repair",
+    pricingType: "quote",
+  }),
+  offering({
+    id: "off-appliance-01-washer",
+    providerId: "prov-appliance-01",
+    serviceSlug: "washing-machine-repair",
+    pricingType: "quote",
+  }),
+  offering({
+    id: "off-carp-01-furniture",
+    providerId: "prov-carpentry-01",
+    serviceSlug: "furniture-repair",
+    pricingType: "starting",
+    price: 350,
+    priceUnit: "hour",
+    description: "Repair and restoration of wooden furniture and fittings.",
+  }),
+  offering({
+    id: "off-carp-01-shelving",
+    providerId: "prov-carpentry-01",
+    serviceSlug: "custom-shelving",
+    pricingType: "quote",
+  }),
+  offering({
+    id: "off-multi-01-wiring",
+    providerId: "prov-multi-01",
+    serviceSlug: "wiring",
+    pricingType: "starting",
+    price: 450,
+    priceUnit: "visit",
+  }),
+  offering({
+    id: "off-multi-01-switch",
+    providerId: "prov-multi-01",
+    serviceSlug: "switch-repair",
+    pricingType: "fixed",
+    price: 300,
+    priceUnit: "visit",
+  }),
+  offering({
+    id: "off-multi-01-ac-servicing",
+    providerId: "prov-multi-01",
+    serviceSlug: "ac-servicing",
+    pricingType: "fixed",
+    price: 700,
+    priceUnit: "visit",
+  }),
+  offering({
+    id: "off-multi-01-ac-install",
+    providerId: "prov-multi-01",
+    serviceSlug: "ac-installation",
+    pricingType: "starting",
+    price: 1600,
+    priceUnit: "job",
+  }),
+  offering({
+    id: "off-multi-01-fridge",
+    providerId: "prov-multi-01",
+    serviceSlug: "refrigerator-repair",
+    pricingType: "quote",
+  }),
+  offering({
+    id: "off-multi-01-washer",
+    providerId: "prov-multi-01",
+    serviceSlug: "washing-machine-repair",
+    pricingType: "quote",
+  }),
+];
+
+// Extra public profile detail keyed by provider id, merged with the derived
+// summary by getProvider. Providers omitted here fall back to empty profile
+// detail (no about, no reviews) so the page's empty states are exercised and
+// nothing is fabricated for them. Offerings are not seeded here — they come
+// from the normalized offerings store.
+type ProviderDetailSeed = {
+  about: string;
+  experienceYears: number | null;
+  serviceAreas: string[];
+  reviews: ProviderReview[];
+  availabilityNote: string | null;
+};
 
 const providerDetailSeed: Record<string, ProviderDetailSeed> = {
   "prov-ac-01": {
@@ -129,22 +379,6 @@ const providerDetailSeed: Record<string, ProviderDetailSeed> = {
       "Air conditioning specialist with over a decade of servicing split and window units across Dhaka. Fast diagnostics, genuine parts, and a workmanship guarantee.",
     experienceYears: 11,
     serviceAreas: ["Dhanmondi, Dhaka", "Lalmatia, Dhaka", "Mohammadpur, Dhaka"],
-    services: [
-      {
-        id: "svc-ac-service",
-        name: "AC servicing & cleaning",
-        description: "Full cleaning, gas check and performance tune-up for split or window units.",
-        price: 600,
-        priceUnit: "visit",
-      },
-      {
-        id: "svc-ac-repair",
-        name: "AC repair",
-        description: "Diagnosis and repair of cooling, compressor and electrical faults.",
-        price: null,
-        priceUnit: null,
-      },
-    ],
     reviews: [
       {
         id: "rev-ac-1",
@@ -168,15 +402,6 @@ const providerDetailSeed: Record<string, ProviderDetailSeed> = {
       "Trusted plumber handling leaks, fittings and bathroom installations with clean, reliable work.",
     experienceYears: 8,
     serviceAreas: ["Lalmatia, Dhaka", "Dhanmondi, Dhaka"],
-    services: [
-      {
-        id: "svc-plumb-leak",
-        name: "Leak repair",
-        description: "Locate and repair pipe and tap leaks.",
-        price: 500,
-        priceUnit: "visit",
-      },
-    ],
     reviews: [
       {
         id: "rev-plumb-1",
@@ -188,6 +413,22 @@ const providerDetailSeed: Record<string, ProviderDetailSeed> = {
     ],
     availabilityNote: null,
   },
+  "prov-multi-01": {
+    about:
+      "Multi-skilled technician offering electrical, air conditioning and appliance work across north Dhaka. One call for wiring, AC and fridge or washing-machine repairs.",
+    experienceYears: 9,
+    serviceAreas: ["Uttara, Dhaka", "Airport, Dhaka"],
+    reviews: [
+      {
+        id: "rev-multi-1",
+        reviewerName: "Farhana K.",
+        rating: 5,
+        comment: "Rewired two rooms and serviced the AC in one visit. Very capable.",
+        createdAt: "2026-12-10",
+      },
+    ],
+    availabilityNote: "Usually available within 48 hours",
+  },
 };
 
 type MockSeekerServiceOptions = {
@@ -198,19 +439,84 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-// Representative client-side filtering. A real backend would run this as an
-// indexed query (including proximity for "nearest"); the mock approximates it
-// over the seed and never computes distance from private coordinates.
-function applyFilters(providers: ProviderSummary[], filters: SearchFilters): ProviderSummary[] {
+// A provider's active (discoverable, requestable) offerings. Inactive offerings
+// never reach discovery, the public profile, or a new request.
+function activeOfferingsFor(providerId: string): ProviderServiceOffering[] {
+  return offeringSeed.filter((item) => item.providerId === providerId && item.active);
+}
+
+// Category membership derived from active offerings, ordered by the category
+// seed so a provider's categories render in a stable, predictable order.
+function categorySlugsFrom(offerings: ProviderServiceOffering[]): string[] {
+  const slugs = new Set(offerings.map((item) => item.categorySlug));
+  return Array.from(slugs).sort(
+    (a, b) =>
+      (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
+      (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER),
+  );
+}
+
+function toCardOffering(item: ProviderServiceOffering): ProviderCardOffering {
+  return {
+    id: item.id,
+    serviceSlug: item.serviceSlug,
+    categorySlug: item.categorySlug,
+    pricingType: item.pricingType,
+    price: item.price,
+    priceUnit: item.priceUnit,
+  };
+}
+
+function summaryBase(provider: ProviderSeed): Omit<ProviderSummary, "offerings"> {
+  return {
+    id: provider.id,
+    name: provider.name,
+    avatarUrl: provider.avatarUrl,
+    primaryCategorySlug: provider.primaryCategorySlug,
+    categorySlugs: categorySlugsFrom(activeOfferingsFor(provider.id)),
+    rating: provider.rating,
+    reviewCount: provider.reviewCount,
+    serviceAreaLabel: provider.serviceAreaLabel,
+    verified: provider.verified,
+  };
+}
+
+// Builds a discovery summary for a provider. `contextCategories` limits the
+// card's offerings to the matching category on a category result, so a card
+// never shows unrelated services; without it, all active offerings are shown.
+function toSummary(provider: ProviderSeed, contextCategories?: string[]): ProviderSummary {
+  const active = activeOfferingsFor(provider.id);
+  const context =
+    contextCategories && contextCategories.length > 0
+      ? active.filter((item) => contextCategories.includes(item.categorySlug))
+      : active;
+  return { ...summaryBase(provider), offerings: context.map(toCardOffering) };
+}
+
+// Representative client-side discovery. A real backend would run this as an
+// indexed, paginated query (including proximity for "nearest"); the mock
+// approximates it over the seed and never computes distance from private
+// coordinates. Providers are the unit of iteration, so a provider matching
+// through several offerings still appears exactly once.
+function searchProviders(filters: SearchFilters): ProviderSummary[] {
   const query = filters.query?.trim().toLowerCase();
   // Case-insensitive match against the provider's public service-area label.
   // Chips pass a full label (e.g. "Dhanmondi, Dhaka") for a precise match; a
   // broader fragment (e.g. "Dhaka") intentionally matches every provider in
   // that city. This is representative area matching only — never proximity.
   const area = filters.area?.trim().toLowerCase();
+  const categories = filters.category?.length ? filters.category : undefined;
 
-  const matched = providers.filter((provider) => {
-    if (filters.category?.length && !filters.category.includes(provider.categorySlug)) {
+  const matched = providerSeed.filter((provider) => {
+    const active = activeOfferingsFor(provider.id);
+    // A provider with nothing active to offer is not discoverable.
+    if (active.length === 0) {
+      return false;
+    }
+
+    // Category membership is derived: match providers with an active offering
+    // in any selected category.
+    if (categories && !active.some((item) => categories.includes(item.categorySlug))) {
       return false;
     }
 
@@ -229,7 +535,15 @@ function applyFilters(providers: ProviderSummary[], filters: SearchFilters): Pro
     }
 
     if (query) {
-      const haystack = `${provider.name} ${provider.categorySlug}`.toLowerCase();
+      // Search both the provider and their services: name, derived category
+      // slugs, and the catalog slugs of their active offerings.
+      const haystack = [
+        provider.name,
+        ...categorySlugsFrom(active),
+        ...active.map((item) => item.serviceSlug),
+      ]
+        .join(" ")
+        .toLowerCase();
       if (!haystack.includes(query)) {
         return false;
       }
@@ -238,13 +552,15 @@ function applyFilters(providers: ProviderSummary[], filters: SearchFilters): Pro
     return true;
   });
 
+  const summaries = matched.map((provider) => toSummary(provider, categories));
+
   if (filters.sort === "rating") {
-    return [...matched].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+    return [...summaries].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
   }
 
   // "nearest" would rank by backend proximity; without coordinates the mock
   // preserves the representative order. "relevance" also keeps seed order.
-  return matched;
+  return summaries;
 }
 
 export function createMockSeekerService({
@@ -286,12 +602,16 @@ export function createMockSeekerService({
     async listServiceAreas(signal) {
       await wait(signal);
       // Derive distinct public areas with real provider counts from the seed,
-      // deduplicated by a normalized key while keeping one display label. A real
-      // backend would return the actual coverage catalog from a spatial index
-      // over public service areas, never from private residential coordinates.
+      // deduplicated by a normalized key while keeping one display label. Only
+      // providers with active offerings count toward coverage. A real backend
+      // would return the actual coverage catalog from a spatial index over
+      // public service areas, never from private residential coordinates.
       const byArea = new Map<string, ServiceArea>();
 
       for (const provider of providerSeed) {
+        if (activeOfferingsFor(provider.id).length === 0) {
+          continue;
+        }
         const key = provider.serviceAreaLabel.trim().toLowerCase();
         const existing = byArea.get(key);
 
@@ -309,25 +629,27 @@ export function createMockSeekerService({
       await wait(signal);
       // A real backend would rank by proximity to the selected location using a
       // spatial query over public service-area coordinates. The mock returns a
-      // representative set unchanged.
-      return clone(providerSeed);
+      // representative set unchanged, one card per provider.
+      return providerSeed
+        .filter((provider) => activeOfferingsFor(provider.id).length > 0)
+        .map((provider) => toSummary(provider));
     },
 
     async getProvider(providerId, signal) {
       await wait(signal);
-      const summary = providerSeed.find((provider) => provider.id === providerId);
+      const provider = providerSeed.find((item) => item.id === providerId);
 
-      if (!summary) {
+      if (!provider) {
         return null;
       }
 
       const detail = providerDetailSeed[providerId];
       const profile: ProviderProfile = {
-        ...summary,
+        ...summaryBase(provider),
         about: detail?.about ?? "",
         experienceYears: detail?.experienceYears ?? null,
-        serviceAreas: detail?.serviceAreas ?? [summary.serviceAreaLabel],
-        services: detail?.services ?? [],
+        serviceAreas: detail?.serviceAreas ?? [provider.serviceAreaLabel],
+        offerings: activeOfferingsFor(providerId),
         reviews: detail?.reviews ?? [],
         availabilityNote: detail?.availabilityNote ?? null,
       };
@@ -342,7 +664,7 @@ export function createMockSeekerService({
         categories: query
           ? clone(categorySeed.filter((category) => category.slug.includes(query)))
           : [],
-        providers: clone(applyFilters(providerSeed, filters)),
+        providers: searchProviders(filters),
       };
       return results;
     },
@@ -354,7 +676,9 @@ export function createMockSeekerService({
 
     async listSavedProviders(signal) {
       await wait(signal);
-      return clone(providerSeed.filter((provider) => savedIds.has(provider.id)));
+      return providerSeed
+        .filter((provider) => savedIds.has(provider.id))
+        .map((provider) => toSummary(provider));
     },
 
     async setProviderSaved(providerId, saved, signal) {

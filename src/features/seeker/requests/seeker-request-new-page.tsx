@@ -81,7 +81,7 @@ export function SeekerRequestNewPage() {
 
   return (
     <RequestForm
-      categorySlug={category ?? provider?.categorySlug ?? ""}
+      categorySlug={category ?? provider?.primaryCategorySlug ?? ""}
       providerId={providerId ?? null}
       providerName={provider?.name ?? null}
     />

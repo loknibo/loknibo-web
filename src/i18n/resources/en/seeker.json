@@ -159,12 +159,31 @@
       "cleaning": "Cleaning"
     }
   },
+  "services": {
+    "items": {
+      "wiring": "Wiring repair",
+      "switch-repair": "Switch & socket repair",
+      "light-installation": "Light installation",
+      "leak-repair": "Leak repair",
+      "tap-installation": "Tap installation",
+      "ac-servicing": "AC servicing & cleaning",
+      "ac-installation": "AC installation",
+      "ac-repair": "AC repair",
+      "refrigerator-repair": "Refrigerator repair",
+      "washing-machine-repair": "Washing machine repair",
+      "furniture-repair": "Furniture repair",
+      "custom-shelving": "Custom shelving",
+      "interior-painting": "Interior painting",
+      "home-cleaning": "Home deep cleaning",
+      "kitchen-cleaning": "Kitchen cleaning"
+    }
+  },
   "providers": {
     "sectionTitle": "Service providers near you",
     "seeAll": "See all",
     "reviews": "{{count}} reviews",
     "noReviews": "No reviews yet",
-    "from": "From ৳{{price}}",
+    "from": "From {{price}}",
     "quote": "Request a quote",
     "verified": "Verified",
     "moreServices": "+{{count}} more",
