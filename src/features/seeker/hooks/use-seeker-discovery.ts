@@ -25,6 +25,23 @@ export function seekerProviderQueryKey(providerId: string) {
   return ["seeker", "provider", providerId] as const;
 }
 
+export function seekerProviderMatchesQueryKey(serviceSlugs: string[], area: string | null) {
+  return ["seeker", "matches", [...serviceSlugs].sort(), area ?? "any"] as const;
+}
+
+export function useProviderMatchesQuery(
+  serviceSlugs: string[],
+  area: string | null,
+  options?: { enabled?: boolean },
+) {
+  return useQuery({
+    queryKey: seekerProviderMatchesQueryKey(serviceSlugs, area),
+    queryFn: ({ signal }) =>
+      seekerService.matchProviders({ serviceSlugs, area: area ?? undefined }, signal),
+    enabled: (options?.enabled ?? true) && serviceSlugs.length > 0,
+  });
+}
+
 export function useProviderQuery(providerId: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: seekerProviderQueryKey(providerId),

@@ -326,6 +326,18 @@
       "provider": "Provider",
       "disclaimer": "Sending this creates a pending request. It is not a confirmed booking until a provider responds and you agree."
     },
+    "matches": {
+      "title": "Providers for your request",
+      "error": "We couldn't check provider availability right now.",
+      "allCount_one": "{{count}} provider can do everything you need",
+      "allCount_other": "{{count}} providers can do everything you need",
+      "allHint": "They can respond once you send your request.",
+      "noneTitle": "No single provider offers all these services",
+      "noneBody": "You can still send this request, or split it so each service goes to a provider who offers it.",
+      "splitTitle": "Who can help",
+      "none": "No providers offer these services in your area yet. Try changing your selection or location.",
+      "unmatched": "No provider currently offers: {{services}}."
+    },
     "errors": {
       "category": "Choose a service category.",
       "items": "Choose at least one service.",

@@ -122,6 +122,50 @@ describe("mock seeker service — providers and offerings", () => {
   });
 });
 
+describe("mock seeker service — open-request matching", () => {
+  it("prioritizes a provider who offers all selected services", async () => {
+    // Rahim (prov-multi-01) offers both wiring (electrical) and ac-servicing
+    // (ac-cooling); no other seeded provider offers both.
+    const result = await service().matchProviders({
+      serviceSlugs: ["wiring", "ac-servicing"],
+    });
+    expect(result.fullMatches.map((match) => match.provider.id)).toContain("prov-multi-01");
+    expect(result.fullMatches.every((match) => match.coversAll)).toBe(true);
+    expect(result.unmatchedServiceSlugs).toEqual([]);
+  });
+
+  it("reports no complete match and offers partial providers to split across", async () => {
+    // Leak repair (plumbing) and AC servicing (ac-cooling) are not offered
+    // together by any single provider.
+    const result = await service().matchProviders({
+      serviceSlugs: ["leak-repair", "ac-servicing"],
+    });
+    expect(result.fullMatches).toEqual([]);
+    expect(result.partialMatches.length).toBeGreaterThan(0);
+    // Every requested service is covered by some provider, just not one.
+    expect(result.unmatchedServiceSlugs).toEqual([]);
+    const plumber = result.partialMatches.find((match) => match.provider.id === "prov-plumb-01");
+    expect(plumber?.matchedServiceSlugs).toEqual(["leak-repair"]);
+  });
+
+  it("surfaces services no provider offers rather than dropping them", async () => {
+    // interior-painting exists in the catalog but no seeded provider offers it.
+    const result = await service().matchProviders({
+      serviceSlugs: ["ac-servicing", "interior-painting"],
+    });
+    expect(result.unmatchedServiceSlugs).toEqual(["interior-painting"]);
+    expect(result.fullMatches).toEqual([]);
+  });
+
+  it("does not match an inactive offering", async () => {
+    // switch-repair is active only for Rahim; Shahidul's is inactive.
+    const result = await service().matchProviders({ serviceSlugs: ["switch-repair"] });
+    const ids = result.fullMatches.map((match) => match.provider.id);
+    expect(ids).toContain("prov-multi-01");
+    expect(ids).not.toContain("prov-elec-01");
+  });
+});
+
 describe("mock seeker service — service areas", () => {
   it("lists distinct public areas with real provider counts", async () => {
     const areas = await service().listServiceAreas();

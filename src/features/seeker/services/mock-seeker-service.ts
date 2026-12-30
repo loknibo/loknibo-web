@@ -2,6 +2,7 @@ import type {
   PriceUnit,
   PricingType,
   ProviderCardOffering,
+  ProviderMatch,
   ProviderProfile,
   ProviderReview,
   ProviderServiceOffering,
@@ -686,6 +687,64 @@ export function createMockSeekerService({
       return results;
     },
 
+    async matchProviders({ serviceSlugs, area }, signal) {
+      await wait(signal);
+      // Deduplicate requested services, preserving the order they were
+      // selected so matched services render predictably.
+      const requested = Array.from(new Set(serviceSlugs));
+      const requestedSet = new Set(requested);
+      const areaQuery = area?.trim().toLowerCase();
+
+      const fullMatches: ProviderMatch[] = [];
+      const partialMatches: ProviderMatch[] = [];
+      // Requested services offered by at least one eligible provider; the
+      // remainder are genuinely unmatched and must be surfaced, not dropped.
+      const covered = new Set<string>();
+
+      for (const provider of providerSeed) {
+        if (areaQuery && !provider.serviceAreaLabel.toLowerCase().includes(areaQuery)) {
+          continue;
+        }
+
+        const matchedOfferings = activeOfferingsFor(provider.id).filter((item) =>
+          requestedSet.has(item.serviceSlug),
+        );
+        if (matchedOfferings.length === 0) {
+          continue;
+        }
+
+        const matchedSlugs = requested.filter((slug) =>
+          matchedOfferings.some((item) => item.serviceSlug === slug),
+        );
+        for (const slug of matchedSlugs) {
+          covered.add(slug);
+        }
+
+        const match: ProviderMatch = {
+          provider: { ...summaryBase(provider), offerings: matchedOfferings.map(toCardOffering) },
+          matchedServiceSlugs: matchedSlugs,
+          coversAll: matchedSlugs.length === requested.length,
+        };
+        (match.coversAll ? fullMatches : partialMatches).push(match);
+      }
+
+      const byRating = (a: ProviderMatch, b: ProviderMatch) =>
+        (b.provider.rating ?? -1) - (a.provider.rating ?? -1);
+      // Prioritize providers that offer everything; among partial matches,
+      // prefer those covering the most of the request.
+      fullMatches.sort(byRating);
+      partialMatches.sort(
+        (a, b) => b.matchedServiceSlugs.length - a.matchedServiceSlugs.length || byRating(a, b),
+      );
+
+      return {
+        requestedServiceSlugs: requested,
+        fullMatches,
+        partialMatches,
+        unmatchedServiceSlugs: requested.filter((slug) => !covered.has(slug)),
+      };
+    },
+
     async listSavedProviderIds(signal) {
       await wait(signal);
       return Array.from(savedIds);
@@ -724,6 +783,7 @@ export function createUnavailableSeekerService(): SeekerService {
     listNearbyProviders: unavailable,
     getProvider: unavailable,
     search: unavailable,
+    matchProviders: unavailable,
     listSavedProviderIds: unavailable,
     listSavedProviders: unavailable,
     setProviderSaved: unavailable,
