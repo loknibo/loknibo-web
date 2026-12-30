@@ -1,5 +1,8 @@
+import { findCatalogServiceBySlug, findOfferingById } from "../services/mock-seeker-service";
+
 import {
   type CreateServiceRequestInput,
+  type RequestItem,
   type RequestService,
   RequestServiceError,
   type RequestStatus,
@@ -8,7 +11,9 @@ import {
 
 // Development-only stand-in for the request endpoints. In-memory for the life of
 // the page, the single place that fabricates data. A submitted request is
-// always "pending" — never a confirmed booking. Documented backend gaps:
+// always "pending" — never a confirmed booking. A request carries one or more
+// service items (parent request + child items); item pricing is snapshotted
+// from the authoritative offering at submission. Documented backend gaps:
 // real persistence, open-request matching to eligible providers, provider-side
 // status changes, and image upload (attachments are held as data URLs here, not
 // sent to an upload endpoint).
@@ -23,9 +28,89 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
+// Validates an incoming request's items and builds the stored items with
+// server-authoritative snapshots. This is the backend-boundary check: for a
+// direct request every offering must exist, belong to the selected provider,
+// and be active; for an open request every service must exist in the catalog.
+// Pricing is read from the offering, never from the client, and snapshotted so
+// a later price change does not rewrite the request.
+function buildItems(input: CreateServiceRequestInput, requestId: string): RequestItem[] {
+  if (input.items.length === 0) {
+    throw new RequestServiceError(
+      "INVALID_REQUEST",
+      "A request must include at least one service.",
+    );
+  }
+
+  if (input.type === "direct") {
+    if (!input.providerId) {
+      throw new RequestServiceError("INVALID_REQUEST", "A direct request must name a provider.");
+    }
+
+    return input.items.map((item, index) => {
+      if (!item.offeringId) {
+        throw new RequestServiceError(
+          "INVALID_REQUEST",
+          "A direct request item must reference a provider offering.",
+        );
+      }
+
+      const offering = findOfferingById(item.offeringId);
+      if (!offering) {
+        throw new RequestServiceError("INVALID_REQUEST", "A selected service no longer exists.");
+      }
+      if (offering.providerId !== input.providerId) {
+        throw new RequestServiceError(
+          "INVALID_REQUEST",
+          "A selected offering is not provided by this provider.",
+        );
+      }
+      if (!offering.active) {
+        throw new RequestServiceError(
+          "INVALID_REQUEST",
+          "A selected offering is no longer available.",
+        );
+      }
+
+      return {
+        id: `${requestId}-item-${index + 1}`,
+        offeringId: offering.id,
+        serviceSlug: offering.serviceSlug,
+        categorySlug: offering.categorySlug,
+        pricingType: offering.pricingType,
+        price: offering.price,
+        priceUnit: offering.priceUnit,
+        note: item.note,
+        quote: null,
+      };
+    });
+  }
+
+  // Open request: no provider yet, so pricing is not applicable until one is
+  // matched. Items reference catalog services only.
+  return input.items.map((item, index) => {
+    const catalog = findCatalogServiceBySlug(item.serviceSlug);
+    if (!catalog) {
+      throw new RequestServiceError("INVALID_REQUEST", "A selected service no longer exists.");
+    }
+    return {
+      id: `${requestId}-item-${index + 1}`,
+      offeringId: null,
+      serviceSlug: catalog.slug,
+      categorySlug: catalog.categorySlug,
+      pricingType: null,
+      price: null,
+      priceUnit: null,
+      note: item.note,
+      quote: null,
+    };
+  });
+}
+
 // Representative existing requests so the management views and status flows are
 // demonstrable out of the box, mirroring the demo profile seed. Not a booking
-// record: these stand in for data the backend would own.
+// record: these stand in for data the backend would own. Item pricing mirrors
+// the discovery seed's offerings.
 function seedRequests(): ServiceRequest[] {
   return [
     {
@@ -33,7 +118,30 @@ function seedRequests(): ServiceRequest[] {
       type: "direct",
       providerId: "prov-ac-01",
       providerName: "Rafiqul Islam",
-      categorySlug: "ac-cooling",
+      items: [
+        {
+          id: "req-1001-item-1",
+          offeringId: "off-ac-01-servicing",
+          serviceSlug: "ac-servicing",
+          categorySlug: "ac-cooling",
+          pricingType: "fixed",
+          price: 600,
+          priceUnit: "visit",
+          note: null,
+          quote: null,
+        },
+        {
+          id: "req-1001-item-2",
+          offeringId: "off-ac-01-repair",
+          serviceSlug: "ac-repair",
+          categorySlug: "ac-cooling",
+          pricingType: "quote",
+          price: null,
+          priceUnit: null,
+          note: "Also makes a rattling sound when running.",
+          quote: { amount: 1200, note: "Compressor relay replacement." },
+        },
+      ],
       description: "Split AC in the bedroom is not cooling and makes a rattling sound.",
       attachments: [],
       location: {
@@ -46,7 +154,7 @@ function seedRequests(): ServiceRequest[] {
       preferredDate: "2026-12-24",
       preferredTime: "morning",
       status: "quoted",
-      quote: { amount: 1800, note: "Includes gas refill and cleaning." },
+      quote: { amount: 1800, note: "Includes servicing and compressor repair." },
       createdAt: "2026-12-20T09:00:00.000Z",
       timeline: [
         { status: "pending", at: "2026-12-20T09:00:00.000Z" },
@@ -59,7 +167,30 @@ function seedRequests(): ServiceRequest[] {
       type: "open",
       providerId: null,
       providerName: null,
-      categorySlug: "cleaning",
+      items: [
+        {
+          id: "req-1000-item-1",
+          offeringId: null,
+          serviceSlug: "home-cleaning",
+          categorySlug: "cleaning",
+          pricingType: null,
+          price: null,
+          priceUnit: null,
+          note: null,
+          quote: null,
+        },
+        {
+          id: "req-1000-item-2",
+          offeringId: null,
+          serviceSlug: "kitchen-cleaning",
+          categorySlug: "cleaning",
+          pricingType: null,
+          price: null,
+          priceUnit: null,
+          note: null,
+          quote: null,
+        },
+      ],
       description: "Need a full apartment deep clean before guests arrive.",
       attachments: [],
       location: {
@@ -133,10 +264,22 @@ export function createMockRequestService({
     async createRequest(input: CreateServiceRequestInput, signal) {
       await wait(signal);
       counter += 1;
+      const id = `req-${counter}`;
+      // Validate and snapshot items first, so an invalid submission rejects
+      // without persisting a partial request.
+      const items = buildItems(input, id);
       const createdAt = nowIso();
       const request: ServiceRequest = {
-        ...clone(input),
-        id: `req-${counter}`,
+        type: input.type,
+        providerId: input.providerId,
+        items,
+        description: input.description,
+        attachments: clone(input.attachments),
+        location: clone(input.location),
+        scheduleType: input.scheduleType,
+        preferredDate: input.preferredDate,
+        preferredTime: input.preferredTime,
+        id,
         status: "pending",
         providerName: null,
         quote: null,

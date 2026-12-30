@@ -76,6 +76,18 @@ const serviceCatalogSeed: ServiceCatalogEntry[] = [
 
 const catalogBySlug = new Map(serviceCatalogSeed.map((entry) => [entry.slug, entry]));
 
+// Synchronous lookups shared with the request mock (both are the dev-only
+// backend boundary), so request submission can validate offerings and catalog
+// services against the same seed the discovery endpoints use. The real backend
+// would enforce these as authorization and existence checks server-side.
+export function findOfferingById(offeringId: string): ProviderServiceOffering | null {
+  return offeringSeed.find((item) => item.id === offeringId) ?? null;
+}
+
+export function findCatalogServiceBySlug(slug: string): ServiceCatalogEntry | null {
+  return catalogBySlug.get(slug) ?? null;
+}
+
 // The stored provider record. Discovery shapes (`ProviderSummary`,
 // `ProviderProfile`) are derived from this plus the offerings; category
 // membership is never stored here.
@@ -599,6 +611,11 @@ export function createMockSeekerService({
       return clone(categorySeed.find((category) => category.slug === slug) ?? null);
     },
 
+    async listCatalogServices(signal) {
+      await wait(signal);
+      return clone(serviceCatalogSeed);
+    },
+
     async listServiceAreas(signal) {
       await wait(signal);
       // Derive distinct public areas with real provider counts from the seed,
@@ -702,6 +719,7 @@ export function createUnavailableSeekerService(): SeekerService {
   return {
     listCategories: unavailable,
     getCategory: unavailable,
+    listCatalogServices: unavailable,
     listServiceAreas: unavailable,
     listNearbyProviders: unavailable,
     getProvider: unavailable,

@@ -35,11 +35,10 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
-import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
-import { formatTaka } from "@/utils/locale-formatters";
 
 import { ProviderCover } from "../components/provider-cover";
+import { ServicePrice } from "../components/service-price";
 import { VerifiedBadge } from "../components/verified-badge";
 import { useSavedProviderIds, useToggleSavedProvider } from "../hooks/use-saved-providers";
 import { useProviderQuery } from "../hooks/use-seeker-discovery";
@@ -295,7 +294,7 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
                             </p>
                           ) : null}
                         </div>
-                        <OfferingPrice locale={appLocale} offering={offering} />
+                        <ServicePrice locale={appLocale} pricing={offering} />
                       </li>
                     ))}
                   </ul>
@@ -424,41 +423,6 @@ function groupOfferingsByCategory(
     }
   }
   return Array.from(groups, ([categorySlug, items]) => ({ categorySlug, offerings: items }));
-}
-
-// Renders an offering's price by its explicit pricing type: a fixed amount, a
-// "from" starting amount, or a quote-required pill. Never presents a starting
-// price as a guaranteed total, and never shows a quote offering as free.
-function OfferingPrice({
-  offering,
-  locale,
-}: {
-  offering: ProviderServiceOffering;
-  locale: Locale;
-}) {
-  const { t } = useTranslation("seeker");
-
-  if (offering.pricingType === "quote" || offering.price === null) {
-    return (
-      <span className="self-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-        {t("providers.quote")}
-      </span>
-    );
-  }
-
-  const amount = formatTaka(locale, offering.price);
-  return (
-    <div className="shrink-0 text-end">
-      <p className="font-semibold tabular-nums">
-        {offering.pricingType === "starting" ? t("providers.from", { price: amount }) : amount}
-      </p>
-      {offering.priceUnit ? (
-        <p className="text-xs text-muted-foreground">
-          {t(`providers.priceUnit.${offering.priceUnit}`)}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 function ProviderMoreMenu({

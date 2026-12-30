@@ -118,10 +118,13 @@ function RequestListItem({ request, locale }: { request: ServiceRequest; locale:
             : "",
         });
 
-  const categoryLabel = t(
-    `seeker:categories.items.${request.categorySlug}` as "seeker:categories.items.cleaning",
-    { defaultValue: request.categorySlug },
-  );
+  const firstItem = request.items[0];
+  const heading =
+    request.items.length === 1 && firstItem
+      ? t(`seeker:services.items.${firstItem.serviceSlug}` as "seeker:services.items.wiring", {
+          defaultValue: firstItem.serviceSlug,
+        })
+      : t("seeker:requests.serviceCount", { count: request.items.length });
 
   return (
     <li>
@@ -132,7 +135,7 @@ function RequestListItem({ request, locale }: { request: ServiceRequest; locale:
         <Card className="gap-3 p-4 transition-shadow hover:ring-brand-primary/40">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="font-medium">{categoryLabel}</p>
+              <p className="font-medium">{heading}</p>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {request.providerName ?? t("seeker:requests.card.openRequest")}
               </p>

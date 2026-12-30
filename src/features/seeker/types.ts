@@ -165,6 +165,9 @@ export type SearchResults = {
 export type SeekerService = {
   listCategories(signal?: AbortSignal): Promise<ServiceCategory[]>;
   getCategory(slug: string, signal?: AbortSignal): Promise<ServiceCategory | null>;
+  // The shared service catalog, for the open-request service selector. Display
+  // names resolve from `seeker:services.items.<slug>` via i18n.
+  listCatalogServices(signal?: AbortSignal): Promise<ServiceCatalogEntry[]>;
   // Distinct public service areas with real provider counts, for the discovery
   // hub's "browse by area" entry points. The real backend supplies the actual
   // coverage set; this stays unavailable in production until it does.

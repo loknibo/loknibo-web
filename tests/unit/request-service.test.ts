@@ -10,7 +10,7 @@ function baseInput(overrides: Partial<CreateServiceRequestInput> = {}): CreateSe
   return {
     type: "open",
     providerId: null,
-    categorySlug: "cleaning",
+    items: [{ offeringId: null, serviceSlug: "home-cleaning", note: null }],
     description: "Need a deep clean of a two-bedroom flat before guests arrive.",
     attachments: [],
     location: { label: "Mohammadpur, Dhaka", houseNumber: null, roadNumber: null, landmark: null },
@@ -35,20 +35,90 @@ describe("mock request service", () => {
 
   it("lists created requests newest first", async () => {
     const service = createMockRequestService({ delay: 0, seed: false });
-    const first = await service.createRequest(baseInput({ categorySlug: "cleaning" }));
-    const second = await service.createRequest(baseInput({ categorySlug: "plumbing" }));
+    const first = await service.createRequest(baseInput());
+    const second = await service.createRequest(baseInput());
 
     const list = await service.listRequests();
     expect(list.map((request) => request.id)).toEqual([second.id, first.id]);
   });
 
-  it("preserves the provider association on a direct request", async () => {
+  it("preserves the provider association and offering items on a direct request", async () => {
     const service = createMockRequestService({ delay: 0, seed: false });
     const created = await service.createRequest(
-      baseInput({ type: "direct", providerId: "prov-ac-01" }),
+      baseInput({
+        type: "direct",
+        providerId: "prov-ac-01",
+        items: [
+          { offeringId: "off-ac-01-servicing", serviceSlug: "ac-servicing", note: null },
+          { offeringId: "off-ac-01-repair", serviceSlug: "ac-repair", note: "Rattling noise." },
+        ],
+      }),
     );
     expect(created.type).toBe("direct");
     expect(created.providerId).toBe("prov-ac-01");
+    expect(created.items).toHaveLength(2);
+    // Pricing is snapshotted from the authoritative offering, not the client.
+    expect(created.items[0]).toMatchObject({
+      offeringId: "off-ac-01-servicing",
+      serviceSlug: "ac-servicing",
+      pricingType: "fixed",
+      price: 600,
+    });
+    expect(created.items[1]).toMatchObject({ pricingType: "quote", price: null });
+  });
+
+  it("creates an open request with multiple catalog services", async () => {
+    const service = createMockRequestService({ delay: 0, seed: false });
+    const created = await service.createRequest(
+      baseInput({
+        items: [
+          { offeringId: null, serviceSlug: "home-cleaning", note: null },
+          { offeringId: null, serviceSlug: "kitchen-cleaning", note: null },
+        ],
+      }),
+    );
+    expect(created.items.map((item) => item.serviceSlug)).toEqual([
+      "home-cleaning",
+      "kitchen-cleaning",
+    ]);
+    // Open items carry no provider pricing yet.
+    expect(created.items.every((item) => item.pricingType === null && item.price === null)).toBe(
+      true,
+    );
+  });
+
+  it("rejects a request with no items", async () => {
+    const service = createMockRequestService({ delay: 0, seed: false });
+    await expect(service.createRequest(baseInput({ items: [] }))).rejects.toMatchObject({
+      code: "INVALID_REQUEST",
+    });
+  });
+
+  it("rejects a direct item whose offering belongs to another provider", async () => {
+    const service = createMockRequestService({ delay: 0, seed: false });
+    await expect(
+      service.createRequest(
+        baseInput({
+          type: "direct",
+          providerId: "prov-plumb-01",
+          items: [{ offeringId: "off-ac-01-servicing", serviceSlug: "ac-servicing", note: null }],
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+  });
+
+  it("rejects a direct item for an inactive offering", async () => {
+    const service = createMockRequestService({ delay: 0, seed: false });
+    await expect(
+      service.createRequest(
+        baseInput({
+          type: "direct",
+          providerId: "prov-elec-01",
+          // off-elec-01-switch is seeded inactive.
+          items: [{ offeringId: "off-elec-01-switch", serviceSlug: "switch-repair", note: null }],
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
   });
 
   it("cancels a pending request and records the transition", async () => {
