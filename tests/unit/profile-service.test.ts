@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   emailContactSchema,
   fullNameSchema,
+  normalizeProfileAddress,
   phoneCodeSchema,
   phoneContactSchema,
+  profileAddressSchema,
   validateAvatarFile,
 } from "@/features/profile/schemas";
 import {
@@ -70,6 +72,56 @@ describe("mock profile service", () => {
     expect(withoutAvatar.avatarUrl).toBeNull();
   });
 
+  it("seeds a null address and stores a copied address and geo point", async () => {
+    const service = createMockProfileService({ delay: 0 });
+    expect((await service.getProfile()).address).toBeNull();
+
+    const input = {
+      housePlotNumber: "12/A",
+      roadNumber: "5",
+      area: "Dhanmondi",
+      city: "Dhaka",
+      postalCode: "1209",
+      geoPoint: {
+        latitude: 23.75,
+        longitude: 90.39,
+        address: "Dhanmondi, Dhaka",
+        placeId: "place-1",
+      },
+    };
+
+    const updated = await service.updateAddress(input);
+    expect(updated.address).toEqual(input);
+
+    // The stored copy must not share a reference with the caller's input or the
+    // returned snapshot (mutating one must not affect the service state).
+    input.area = "Mutated";
+    if (updated.address?.geoPoint) {
+      updated.address.geoPoint.latitude = 0;
+    }
+    expect((await service.getProfile()).address).toMatchObject({
+      area: "Dhanmondi",
+      geoPoint: { latitude: 23.75 },
+    });
+  });
+
+  it("removes a stored address", async () => {
+    const service = createMockProfileService({ delay: 0 });
+    await service.updateAddress({
+      housePlotNumber: null,
+      roadNumber: null,
+      area: "Mirpur",
+      city: "Dhaka",
+      postalCode: null,
+      geoPoint: null,
+    });
+    expect((await service.getProfile()).address).not.toBeNull();
+
+    const removed = await service.removeAddress();
+    expect(removed.address).toBeNull();
+    expect((await service.getProfile()).address).toBeNull();
+  });
+
   it("verifies the phone only with the expected code", async () => {
     const service = createMockProfileService({ delay: 0 });
     await service.requestPhoneCode();
@@ -106,6 +158,15 @@ describe("mock profile service", () => {
       service.removeAvatar(),
       service.updateEmail("updated@example.com"),
       service.updatePhone("01712345678"),
+      service.updateAddress({
+        housePlotNumber: null,
+        roadNumber: null,
+        area: "Mirpur",
+        city: "Dhaka",
+        postalCode: null,
+        geoPoint: null,
+      }),
+      service.removeAddress(),
       service.requestPhoneCode(),
       service.verifyPhoneCode(validCode),
       service.requestEmailLink(),
@@ -157,6 +218,71 @@ describe("profile schemas", () => {
     expect(phoneContactSchema.safeParse({ phone: "12345" }).error?.issues[0]?.message).toBe(
       "invalidPhone",
     );
+  });
+});
+
+describe("profile address schema", () => {
+  const base = {
+    housePlotNumber: "",
+    roadNumber: "",
+    area: "Dhanmondi",
+    city: "Dhaka",
+    postalCode: "",
+    geoPoint: null,
+  };
+
+  it("requires an area and a city", () => {
+    expect(profileAddressSchema.safeParse({ ...base, area: "" }).error?.issues[0]?.message).toBe(
+      "areaRequired",
+    );
+    expect(profileAddressSchema.safeParse({ ...base, area: "A" }).error?.issues[0]?.message).toBe(
+      "areaTooShort",
+    );
+    expect(profileAddressSchema.safeParse({ ...base, city: "" }).error?.issues[0]?.message).toBe(
+      "cityRequired",
+    );
+  });
+
+  it("caps optional fields and reports fieldTooLong", () => {
+    const result = profileAddressSchema.safeParse({ ...base, housePlotNumber: "x".repeat(81) });
+    expect(result.error?.issues[0]?.message).toBe("fieldTooLong");
+  });
+
+  it("accepts a valid geo point and rejects out-of-range coordinates", () => {
+    expect(
+      profileAddressSchema.safeParse({
+        ...base,
+        geoPoint: { latitude: 23.75, longitude: 90.39, address: null, placeId: null },
+      }).success,
+    ).toBe(true);
+
+    expect(
+      profileAddressSchema.safeParse({
+        ...base,
+        geoPoint: { latitude: 200, longitude: 90.39, address: null, placeId: null },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("normalises blanks to null, trims required fields, and keeps the geo point", () => {
+    const geoPoint = { latitude: 23.75, longitude: 90.39, address: "Dhanmondi", placeId: "p1" };
+    const normalized = normalizeProfileAddress({
+      housePlotNumber: "  ",
+      roadNumber: " 5 ",
+      area: "  Dhanmondi  ",
+      city: " Dhaka ",
+      postalCode: "",
+      geoPoint,
+    });
+
+    expect(normalized).toEqual({
+      housePlotNumber: null,
+      roadNumber: "5",
+      area: "Dhanmondi",
+      city: "Dhaka",
+      postalCode: null,
+      geoPoint,
+    });
   });
 });
 

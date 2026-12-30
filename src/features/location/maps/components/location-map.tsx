@@ -9,8 +9,11 @@ type LocationMapProps = {
   // The point the map should center on. Changes only on a fresh GPS/search
   // selection, never on a marker drag, so dragging does not re-pan the map.
   focus: LatLng;
-  onPositionChange: (position: LatLng) => void;
+  onPositionChange?: (position: LatLng) => void;
   ariaLabel: string;
+  // When true the map is a static preview: no panning, zooming, clicking, or
+  // marker dragging. Used by the profile address summary.
+  readOnly?: boolean;
 };
 
 // Pans the map to a newly chosen focus point. Separated from the marker
@@ -25,7 +28,13 @@ function MapRecenter({ focus }: { focus: LatLng }) {
   return null;
 }
 
-export function LocationMap({ position, focus, onPositionChange, ariaLabel }: LocationMapProps) {
+export function LocationMap({
+  position,
+  focus,
+  onPositionChange,
+  ariaLabel,
+  readOnly = false,
+}: LocationMapProps) {
   return (
     <figure className="m-0 h-64 w-full overflow-hidden rounded-xl border border-border">
       <figcaption className="sr-only">{ariaLabel}</figcaption>
@@ -35,24 +44,33 @@ export function LocationMap({ position, focus, onPositionChange, ariaLabel }: Lo
         defaultCenter={focus}
         defaultZoom={SELECTED_MAP_ZOOM}
         disableDefaultUI
-        gestureHandling="greedy"
-        onClick={(event) => {
-          const next = event.detail.latLng;
-          if (next) {
-            onPositionChange({ lat: next.lat, lng: next.lng });
-          }
-        }}
-        zoomControl
+        gestureHandling={readOnly ? "none" : "greedy"}
+        keyboardShortcuts={!readOnly}
+        onClick={
+          readOnly
+            ? undefined
+            : (event) => {
+                const next = event.detail.latLng;
+                if (next) {
+                  onPositionChange?.({ lat: next.lat, lng: next.lng });
+                }
+              }
+        }
+        zoomControl={!readOnly}
       >
         <MapRecenter focus={focus} />
         <Marker
-          draggable
-          onDragEnd={(event) => {
-            const next = event.latLng;
-            if (next) {
-              onPositionChange({ lat: next.lat(), lng: next.lng() });
-            }
-          }}
+          draggable={!readOnly}
+          onDragEnd={
+            readOnly
+              ? undefined
+              : (event) => {
+                  const next = event.latLng;
+                  if (next) {
+                    onPositionChange?.({ lat: next.lat(), lng: next.lng() });
+                  }
+                }
+          }
           position={position}
         />
       </GoogleMap>

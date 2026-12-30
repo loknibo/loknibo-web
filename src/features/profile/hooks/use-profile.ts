@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { profileService } from "../services/mock-profile-service";
-import type { UserProfile } from "../types";
+import type { ProfileAddress, UserProfile } from "../types";
 
 export const profileQueryKey = ["profile"] as const;
 
@@ -50,6 +50,21 @@ export function useUpdateEmail() {
 
 export function useUpdatePhone() {
   return useProfileMutation((phone: string) => profileService.updatePhone(phone));
+}
+
+export function useUpdateAddress() {
+  return useProfileMutation((address: ProfileAddress) => profileService.updateAddress(address));
+}
+
+export function useRemoveAddress() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => profileService.removeAddress(),
+    onSuccess: (profile) => {
+      queryClient.setQueryData(profileQueryKey, profile);
+    },
+  });
 }
 
 export function useRequestPhoneCode() {
