@@ -10,6 +10,7 @@ import { DeleteAccountSection } from "./components/delete-account-section";
 import { EmailField } from "./components/email-field";
 import { FullNameField } from "./components/full-name-field";
 import { PhoneField } from "./components/phone-field";
+import { WorkspaceSection } from "./components/workspace-section";
 import { useProfileQuery } from "./hooks/use-profile";
 
 export function ProfilePage() {
@@ -48,6 +49,7 @@ export function ProfilePage() {
             </div>
           </Card>
           <AddressSection address={profile.address} />
+          <WorkspaceSection />
           <DeleteAccountSection />
         </>
       )}

@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SeekerPage } from "@/features/account/pages";
+import { SeekerSavedPage } from "@/features/seeker/pages";
 import { createPageHead } from "@/i18n/seo";
 
-export const Route = createFileRoute("/$locale/_authenticated/app/client")({
-  component: SeekerPage,
+export const Route = createFileRoute("/$locale/_authenticated/seeker/saved")({
+  component: SeekerSavedPage,
   head: ({ match }) =>
     createPageHead({
       i18n: match.context.i18n,
       locale: match.context.locale,
-      page: "seeker",
+      page: "seekerSaved",
       pathname: match.pathname,
     }),
 });

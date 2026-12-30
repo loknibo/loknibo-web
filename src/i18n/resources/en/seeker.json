@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "home": {
+      "title": "Find local services",
+      "description": "Search for trusted electricians, plumbers, cleaners and more near you."
+    },
+    "search": {
+      "title": "Search services",
+      "description": "Find services and providers that can help with what you need."
+    },
+    "categories": {
+      "title": "Browse categories",
+      "description": "Explore the kinds of work Loknibo professionals can help with."
+    },
+    "category": {
+      "title": "{{category}} services",
+      "description": "Discover {{category}} providers available near you."
+    },
+    "provider": {
+      "title": "Provider profile",
+      "description": "Review a provider's services, coverage and reviews before you request."
+    },
+    "requests": {
+      "title": "My requests",
+      "description": "Track the service requests you have sent."
+    },
+    "requestNew": {
+      "title": "New service request",
+      "description": "Tell providers what you need and where."
+    },
+    "requestDetails": {
+      "title": "Request details",
+      "description": "See the status and details of your service request."
+    },
+    "saved": {
+      "title": "Saved providers",
+      "description": "The providers you have saved for later."
+    }
+  },
+  "home": {
+    "greetingMorning": "Good morning",
+    "greetingAfternoon": "Good afternoon",
+    "greetingEvening": "Good evening",
+    "greetingNight": "Good evening",
+    "prompt": "What do you need help with today?",
+    "searchPlaceholder": "Search for a service or describe your problem",
+    "searchLabel": "Search for a service",
+    "searchSubmit": "Search",
+    "locationLabel": "Service location",
+    "locationChange": "Change",
+    "locationUnset": "Set your location"
+  },
+  "location": {
+    "dialogTitle": "Service location",
+    "dialogDescription": "Choose where you need the service. This only changes your discovery results, not your saved address.",
+    "useSavedAddress": "Use my saved address",
+    "noSavedAddress": "You don't have a saved address yet.",
+    "manualLabel": "Area or neighbourhood",
+    "manualPlaceholder": "e.g. Dhanmondi, Dhaka",
+    "apply": "Use this location",
+    "cancel": "Cancel"
+  },
+  "workspace": {
+    "title": "Your workspace",
+    "description": "Switch between the ways you use Loknibo. Your account and saved data stay the same.",
+    "currentBadge": "Current",
+    "seekerName": "Service seeker",
+    "seekerDescription": "Find and hire trusted local professionals.",
+    "providerName": "Service provider",
+    "providerDescription": "Offer your services and get hired by nearby customers.",
+    "switchAction": "Switch to this workspace",
+    "switching": "Switching workspace…",
+    "switchError": "We couldn't switch your workspace. Please try again.",
+    "confirmTitle": "Switch workspace?",
+    "confirmDescription": "You'll move to the {{mode}} workspace. Your account stays the same and you can switch back any time.",
+    "confirmCancel": "Stay here",
+    "confirmAction": "Switch"
+  },
+  "provider": {
+    "comingSoonTitle": "Service provider workspace is coming soon",
+    "comingSoonBody": "We're still building the tools providers need to manage their services and jobs. You can keep using the seeker workspace in the meantime.",
+    "backToSeeker": "Go to the seeker workspace"
+  },
+  "placeholder": {
+    "comingSoon": "This section is coming soon",
+    "body": "We're building this part of the seeker experience. Check back shortly."
+  }
+}

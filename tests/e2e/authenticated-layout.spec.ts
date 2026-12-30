@@ -1,8 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const appUrlPattern = /\/en\/app$/;
-const clientUrlPattern = /\/en\/app\/client$/;
-const findWorkUrlPattern = /\/en\/app\/find-work$/;
+const seekerUrlPattern = /\/en\/seeker$/;
+const providerUrlPattern = /\/en\/provider$/;
+const exploreUrlPattern = /\/en\/seeker\/categories$/;
+const requestsUrlPattern = /\/en\/seeker\/requests$/;
+const savedUrlPattern = /\/en\/seeker\/saved$/;
 const profileUrlPattern = /\/en\/profile$/;
 const settingsUrlPattern = /\/en\/settings$/;
 const loginUrlPattern = /\/en\/auth\/login/;
@@ -16,7 +18,8 @@ async function signIn(page: Page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(verifyEmailLoginPattern);
   await page.getByLabel("Verification code").fill("123456");
-  await expect(page).toHaveURL(appUrlPattern);
+  // The seeker account lands on the seeker workspace, not the legacy /app shell.
+  await expect(page).toHaveURL(seekerUrlPattern);
 }
 
 async function selectLanguage(page: Page, currentName: string, targetName: string) {
@@ -24,7 +27,7 @@ async function selectLanguage(page: Page, currentName: string, targetName: strin
   await page.getByRole("option", { name: targetName, exact: true }).click();
 }
 
-test("keeps the desktop sidebar expanded and highlights the active page", async ({ page }) => {
+test("shows the seeker navigation and highlights the active page", async ({ page }) => {
   await signIn(page);
 
   const sidebar = page.locator('[data-slot="sidebar"]');
@@ -37,30 +40,34 @@ test("keeps the desktop sidebar expanded and highlights the active page", async 
   await expect(page.getByRole("button", { name: "Toggle navigation sidebar" })).toBeHidden();
 
   const navigation = page.getByRole("navigation", { name: "Application navigation" });
-  const overview = navigation.getByRole("link", { name: "Overview" });
-  const client = navigation.getByRole("link", { name: "Client" });
-  const findWork = navigation.getByRole("link", { name: "Find work" });
+  const home = navigation.getByRole("link", { name: "Home" });
+  const explore = navigation.getByRole("link", { name: "Explore" });
+  const requests = navigation.getByRole("link", { name: "My requests" });
+  const saved = navigation.getByRole("link", { name: "Saved" });
 
-  await expect(overview).toBeVisible();
-  await expect(client).toBeVisible();
-  await expect(findWork).toBeVisible();
+  await expect(home).toBeVisible();
+  await expect(explore).toBeVisible();
+  await expect(requests).toBeVisible();
+  await expect(saved).toBeVisible();
 
   // The sidebar is workspace-only: no account entry remains.
   await expect(navigation.getByRole("link", { name: "Profile" })).toHaveCount(0);
 
-  // Overview matches exactly and does not stay active on nested routes.
-  await expect(overview).toHaveAttribute("aria-current", "page");
+  // Home matches exactly and does not stay active on nested routes.
+  await expect(home).toHaveAttribute("aria-current", "page");
 
-  await client.click();
-  await expect(page).toHaveURL(clientUrlPattern);
-  await expect(page.getByRole("heading", { name: "Service seeker workspace" })).toBeVisible();
-  await expect(client).toHaveAttribute("aria-current", "page");
-  await expect(overview).not.toHaveAttribute("aria-current", "page");
+  await explore.click();
+  await expect(page).toHaveURL(exploreUrlPattern);
+  await expect(explore).toHaveAttribute("aria-current", "page");
+  await expect(home).not.toHaveAttribute("aria-current", "page");
 
-  await findWork.click();
-  await expect(page).toHaveURL(findWorkUrlPattern);
-  await expect(page.getByRole("heading", { name: "Service provider workspace" })).toBeVisible();
-  await expect(findWork).toHaveAttribute("aria-current", "page");
+  await requests.click();
+  await expect(page).toHaveURL(requestsUrlPattern);
+  await expect(requests).toHaveAttribute("aria-current", "page");
+
+  await saved.click();
+  await expect(page).toHaveURL(savedUrlPattern);
+  await expect(saved).toHaveAttribute("aria-current", "page");
 });
 
 test("collapses the sidebar to an icon rail with tooltips between sm and lg", async ({ page }) => {
@@ -75,16 +82,16 @@ test("collapses the sidebar to an icon rail with tooltips between sm and lg", as
   await expect(page.getByRole("button", { name: "Toggle navigation sidebar" })).toBeHidden();
 
   const navigation = page.getByRole("navigation", { name: "Application navigation" });
-  const client = navigation.getByRole("link", { name: "Client" });
+  const explore = navigation.getByRole("link", { name: "Explore" });
 
   // Hovering a collapsed icon reveals the page name.
-  await client.hover();
-  await expect(page.locator('[data-slot="tooltip-content"]', { hasText: "Client" })).toBeVisible();
+  await explore.hover();
+  await expect(page.locator('[data-slot="tooltip-content"]', { hasText: "Explore" })).toBeVisible();
 
   // The collapsed icon's click area still navigates.
-  await client.click();
-  await expect(page).toHaveURL(clientUrlPattern);
-  await expect(client).toHaveAttribute("aria-current", "page");
+  await explore.click();
+  await expect(page).toHaveURL(exploreUrlPattern);
+  await expect(explore).toHaveAttribute("aria-current", "page");
 });
 
 test("exposes an account menu with profile, settings, and guarded logout", async ({ page }) => {
@@ -105,6 +112,10 @@ test("exposes an account menu with profile, settings, and guarded logout", async
   await accountTrigger.click();
   await page.getByRole("menuitem", { name: "Profile" }).click();
   await expect(page).toHaveURL(profileUrlPattern);
+
+  // Mode switching lives in the profile, never in the header.
+  await expect(page.getByRole("heading", { name: "Your workspace" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch to this workspace" })).toBeVisible();
 
   await accountTrigger.click();
   await page.getByRole("menuitem", { name: "Settings" }).click();
@@ -134,9 +145,34 @@ test("exposes an account menu with profile, settings, and guarded logout", async
   );
   expect(storedSession).toBeNull();
 
-  // Protected routes are no longer reachable after logout.
-  await page.goto("/en/app");
+  // Protected seeker routes are no longer reachable after logout.
+  await page.goto("/en/seeker");
   await expect(page).toHaveURL(loginUrlPattern);
+});
+
+test("switches workspace from the profile and lands on the provider placeholder", async ({
+  page,
+}) => {
+  await signIn(page);
+
+  await page.getByRole("button", { name: "Open account menu" }).click();
+  await page.getByRole("menuitem", { name: "Profile" }).click();
+  await expect(page).toHaveURL(profileUrlPattern);
+
+  await page.getByRole("button", { name: "Switch to this workspace" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Switch workspace?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Switch" }).click();
+
+  // Provider mode is reserved: an honest coming-soon state, not a dashboard.
+  await expect(page).toHaveURL(providerUrlPattern);
+  await expect(
+    page.getByRole("heading", { name: "Service provider workspace is coming soon" }),
+  ).toBeVisible();
+
+  // Switching back returns to the seeker workspace.
+  await page.getByRole("button", { name: "Go to the seeker workspace" }).click();
+  await expect(page).toHaveURL(seekerUrlPattern);
 });
 
 test("uses a rounded left drawer for mobile navigation", async ({ page }) => {
@@ -153,8 +189,8 @@ test("uses a rounded left drawer for mobile navigation", async ({ page }) => {
 
   const drawerNavigation = page.getByRole("navigation", { name: "Application navigation" });
   await expect(drawerNavigation).toBeVisible();
-  await expect(drawerNavigation.getByRole("link", { name: "Overview" })).toBeVisible();
-  await expect(drawerNavigation.getByRole("link", { name: "Client" })).toBeVisible();
+  await expect(drawerNavigation.getByRole("link", { name: "Home" })).toBeVisible();
+  await expect(drawerNavigation.getByRole("link", { name: "Explore" })).toBeVisible();
   const drawerBox = await drawer.boundingBox();
   // A left drawer spans the viewport height and anchors to the left edge.
   expect(drawerBox?.height).toBeGreaterThan(500);
