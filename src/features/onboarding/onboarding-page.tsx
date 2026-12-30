@@ -128,9 +128,11 @@ export function OnboardingPage() {
         return t("onboarding.review.notAdded");
       }
 
-      return draft.location.method === "current"
-        ? t("onboarding.location.current.addedTitle")
-        : draft.location.area;
+      if (draft.location.method === "manual") {
+        return draft.location.area;
+      }
+
+      return draft.location.address ?? t("onboarding.location.current.addedTitle");
     }
 
     if (id === "phone") {

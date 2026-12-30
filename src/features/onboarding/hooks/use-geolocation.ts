@@ -36,6 +36,8 @@ export function useGeolocation(initial: CurrentLocation | null = null) {
           method: "current",
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
+          address: null,
+          placeId: null,
           capturedAt: new Date().toISOString(),
         });
         setStatus("granted");

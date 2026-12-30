@@ -6,17 +6,29 @@ export type OnboardingStepId = "mode" | "location" | "phone" | "review";
 
 export type OnboardingLocationMethod = "current" | "manual";
 
+// A map-confirmed geographic point, produced either by the browser's
+// geolocation ("current") or by a Google Places search selection ("search").
+// `address` is the reverse-geocoded / selected formatted address; it may be
+// null before geocoding resolves or when the lookup fails.
+export type OnboardingGeoPoint = {
+  latitude: number;
+  longitude: number;
+  address: string | null;
+  placeId: string | null;
+  capturedAt: string;
+};
+
 // The real location contract is not defined by an approved SRS yet, so this
 // client-side shape is deliberately minimal and lives behind the unimplemented
 // backend boundary (see mock-onboarding-service). It must not be treated as the
 // canonical server representation.
+//
+// - "current"/"search" carry coordinates from the Google Maps picker.
+// - "manual" is the plain free-text fallback used when the Maps SDK is
+//   unavailable (missing key, offline, or load failure).
 export type OnboardingLocation =
-  | {
-      method: "current";
-      latitude: number;
-      longitude: number;
-      capturedAt: string;
-    }
+  | ({ method: "current" } & OnboardingGeoPoint)
+  | ({ method: "search" } & OnboardingGeoPoint)
   | {
       method: "manual";
       area: string;
