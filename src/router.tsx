@@ -5,6 +5,7 @@ import { readLocalePreference } from "@/i18n/locale-preference";
 import { getLocaleFromPathname } from "@/i18n/locale-utils";
 import { createQueryClient } from "@/lib/query-client";
 import type { RouterContext } from "@/lib/router-context";
+import { parseSearch, stringifySearch } from "@/lib/search-params";
 
 import { routeTree } from "./routeTree.gen";
 
@@ -26,6 +27,10 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
+    // Encode array params (e.g. the search page's `category`) as repeated keys
+    // for readable, shareable URLs; scalars keep TanStack's default behavior.
+    parseSearch,
+    stringifySearch,
   });
 
   return router;
