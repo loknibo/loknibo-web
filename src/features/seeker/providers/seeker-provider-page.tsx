@@ -35,12 +35,15 @@ import {
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
+import type { Locale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/use-locale";
+import { formatTaka } from "@/utils/locale-formatters";
 
 import { ProviderCover } from "../components/provider-cover";
 import { VerifiedBadge } from "../components/verified-badge";
 import { useSavedProviderIds, useToggleSavedProvider } from "../hooks/use-saved-providers";
 import { useProviderQuery } from "../hooks/use-seeker-discovery";
-import type { ProviderProfile } from "../types";
+import type { ProviderProfile, ProviderServiceOffering } from "../types";
 
 const routeApi = getRouteApi("/$locale/_authenticated/seeker/providers/$providerId");
 
@@ -111,14 +114,16 @@ export function SeekerProviderPage() {
 
 function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; locale: string }) {
   const { t } = useTranslation(["seeker", "common"]);
+  const appLocale = useLocale();
   const { data: savedIds } = useSavedProviderIds();
   const toggleSaved = useToggleSavedProvider();
   const [reportOpen, setReportOpen] = useState(false);
 
   const isSaved = savedIds?.includes(provider.id) ?? false;
-  const categoryName = t(`seeker:categories.items.${provider.categorySlug}`, {
-    defaultValue: provider.categorySlug,
+  const categoryName = t(`seeker:categories.items.${provider.primaryCategorySlug}`, {
+    defaultValue: provider.primaryCategorySlug,
   });
+  const offeringGroups = groupOfferingsByCategory(provider.offerings);
 
   const toggleSave = () => {
     const next = !isSaved;
@@ -172,7 +177,7 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-6 sm:pt-8">
       <ProviderCover
-        categorySlug={provider.categorySlug}
+        categorySlug={provider.primaryCategorySlug}
         className="h-32 rounded-3xl sm:h-44"
         iconClassName="-end-4 -bottom-8 size-40 sm:size-48"
       />
@@ -257,46 +262,46 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
         </ProfileSection>
 
         <ProfileSection
-          count={provider.services.length || undefined}
+          count={provider.offerings.length || undefined}
           labelledById="services-heading"
           title={t("seeker:profile.servicesTitle")}
         >
-          {provider.services.length === 0 ? (
+          {provider.offerings.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("seeker:profile.noServices")}</p>
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
-              {provider.services.map((service) => (
-                <li
-                  className="grid grid-cols-[1fr_auto] items-start gap-x-4 px-4 py-3.5 sm:px-5 sm:py-4"
-                  key={service.id}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium sm:text-base">{service.name}</p>
-                    {service.description ? (
-                      <p className="mt-0.5 text-sm text-muted-foreground">{service.description}</p>
-                    ) : null}
-                  </div>
-                  {service.price === null ? (
-                    <span className="self-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                      {t("seeker:providers.quote")}
-                    </span>
-                  ) : (
-                    <div className="shrink-0 text-end">
-                      <p className="font-semibold tabular-nums">
-                        {t("seeker:providers.from", {
-                          price: service.price.toLocaleString(locale),
-                        })}
-                      </p>
-                      {service.priceUnit ? (
-                        <p className="text-xs text-muted-foreground">
-                          {t(`seeker:providers.priceUnit.${service.priceUnit}`)}
-                        </p>
-                      ) : null}
-                    </div>
-                  )}
-                </li>
+            <div className="space-y-5">
+              {offeringGroups.map((group) => (
+                <div key={group.categorySlug}>
+                  <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+                    {t(`seeker:categories.items.${group.categorySlug}`, {
+                      defaultValue: group.categorySlug,
+                    })}
+                  </h3>
+                  <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+                    {group.offerings.map((offering) => (
+                      <li
+                        className="grid grid-cols-[1fr_auto] items-start gap-x-4 px-4 py-3.5 sm:px-5 sm:py-4"
+                        key={offering.id}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium sm:text-base">
+                            {t(`seeker:services.items.${offering.serviceSlug}`, {
+                              defaultValue: offering.serviceSlug,
+                            })}
+                          </p>
+                          {offering.description ? (
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                              {offering.description}
+                            </p>
+                          ) : null}
+                        </div>
+                        <OfferingPrice locale={appLocale} offering={offering} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           )}
         </ProfileSection>
 
@@ -399,6 +404,59 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+// Groups a provider's offerings by category for the profile, preserving the
+// order offerings arrive in (the backend boundary orders them by the category
+// seed). A provider spanning several categories shows one group per category.
+function groupOfferingsByCategory(
+  offerings: ProviderServiceOffering[],
+): Array<{ categorySlug: string; offerings: ProviderServiceOffering[] }> {
+  const groups = new Map<string, ProviderServiceOffering[]>();
+  for (const offering of offerings) {
+    const existing = groups.get(offering.categorySlug);
+    if (existing) {
+      existing.push(offering);
+    } else {
+      groups.set(offering.categorySlug, [offering]);
+    }
+  }
+  return Array.from(groups, ([categorySlug, items]) => ({ categorySlug, offerings: items }));
+}
+
+// Renders an offering's price by its explicit pricing type: a fixed amount, a
+// "from" starting amount, or a quote-required pill. Never presents a starting
+// price as a guaranteed total, and never shows a quote offering as free.
+function OfferingPrice({
+  offering,
+  locale,
+}: {
+  offering: ProviderServiceOffering;
+  locale: Locale;
+}) {
+  const { t } = useTranslation("seeker");
+
+  if (offering.pricingType === "quote" || offering.price === null) {
+    return (
+      <span className="self-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+        {t("providers.quote")}
+      </span>
+    );
+  }
+
+  const amount = formatTaka(locale, offering.price);
+  return (
+    <div className="shrink-0 text-end">
+      <p className="font-semibold tabular-nums">
+        {offering.pricingType === "starting" ? t("providers.from", { price: amount }) : amount}
+      </p>
+      {offering.priceUnit ? (
+        <p className="text-xs text-muted-foreground">
+          {t(`providers.priceUnit.${offering.priceUnit}`)}
+        </p>
+      ) : null}
     </div>
   );
 }

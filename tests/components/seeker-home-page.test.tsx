@@ -97,8 +97,9 @@ describe("SeekerHomePage", () => {
     );
 
     // Providers, with verification and rating only where the data supports it.
-    expect(await screen.findByText("Rafiqul Islam")).toBeInTheDocument();
-    expect(screen.getByText("4.8")).toBeInTheDocument();
+    const rafiqul = (await screen.findByText("Rafiqul Islam")).closest('[data-slot="card"]');
+    expect(rafiqul).not.toBeNull();
+    expect(within(rafiqul as HTMLElement).getByText("4.8")).toBeInTheDocument();
     const jahangir = screen.getByText("Jahangir Alam").closest('[data-slot="card"]');
     expect(jahangir).not.toBeNull();
     // The unrated provider shows no fabricated rating or price.
