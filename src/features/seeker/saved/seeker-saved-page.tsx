@@ -1,4 +1,4 @@
-import { Bookmark02Icon } from "@hugeicons/core-free-icons";
+import { Bookmark01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
@@ -49,7 +49,7 @@ export function SeekerSavedPage() {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <Icon icon={Bookmark02Icon} />
+                <Icon icon={Bookmark01Icon} />
               </EmptyMedia>
               <EmptyTitle>{t("seeker:saved.empty.title")}</EmptyTitle>
               <EmptyDescription>{t("seeker:saved.empty.body")}</EmptyDescription>
