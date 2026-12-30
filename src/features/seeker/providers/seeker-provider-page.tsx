@@ -2,7 +2,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
-  Bookmark02Icon,
+  Bookmark01Icon,
   Clock01Icon,
   Flag02Icon,
   Location01Icon,
@@ -437,7 +437,7 @@ function ProviderMoreMenu({
           <Icon
             aria-hidden="true"
             className={cn(isSaved && "fill-current text-brand-primary")}
-            icon={Bookmark02Icon}
+            icon={Bookmark01Icon}
           />
           <span>{isSaved ? t("providers.unsave") : t("providers.save")}</span>
         </DropdownMenuItem>

@@ -1,4 +1,4 @@
-import { Bookmark02Icon, StarIcon } from "@hugeicons/core-free-icons";
+import { Bookmark01Icon, StarIcon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
@@ -54,7 +54,7 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
         aria-label={isSaved ? t("providers.unsave") : t("providers.save")}
         aria-pressed={isSaved}
         className={cn(
-          "absolute end-2.5 top-2.5 z-10 bg-card/85 ring-1 ring-foreground/10 backdrop-blur-sm hover:bg-card",
+          "absolute inset-e-2.5 top-2.5 z-10 bg-card/85 ring-1 ring-foreground/10 backdrop-blur-sm hover:bg-card",
           isSaved && "text-brand-primary",
         )}
         disabled={toggleSaved.isPending}
@@ -66,7 +66,7 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
         <Icon
           aria-hidden="true"
           className={cn(isSaved && "fill-current opacity-100")}
-          icon={Bookmark02Icon}
+          icon={Bookmark01Icon}
         />
       </Button>
 
@@ -103,7 +103,7 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
           <ul className="mt-3 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
             {visibleServices.map((name) => (
               <li
-                className="max-w-[9.5rem] truncate rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/80"
+                className="max-w-38 truncate rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/80"
                 key={name}
               >
                 {name}
