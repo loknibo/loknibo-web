@@ -50,6 +50,37 @@
     "locationChange": "Change",
     "locationUnset": "Set your location"
   },
+  "category": {
+    "providersTitle": "{{category}} providers near you",
+    "requestCta": "Request this service",
+    "related": "Related categories",
+    "notFoundTitle": "Category not found",
+    "notFound": "This service category isn't available.",
+    "browseAll": "Browse all categories"
+  },
+  "search": {
+    "resultsFor": "Results for \u201c{{query}}\u201d",
+    "allResults": "All services",
+    "resultCount": "{{count}} providers",
+    "categoryMatches": "Matching categories",
+    "filtersLabel": "Filters",
+    "clear": "Clear filters",
+    "categoryLabel": "Category",
+    "allCategories": "All",
+    "ratingLabel": "Rating",
+    "ratingAny": "Any rating",
+    "ratingFourPlus": "4.0+",
+    "ratingFourHalfPlus": "4.5+",
+    "verifiedOnly": "Verified only",
+    "sortLabel": "Sort by",
+    "sortRelevance": "Relevance",
+    "sortRating": "Top rated",
+    "sortNearest": "Nearest",
+    "empty": "No providers match your search.",
+    "emptyHint": "Try removing a filter or searching for something else.",
+    "errorTitle": "Couldn't load results",
+    "error": "Something went wrong while searching. Please try again."
+  },
   "categories": {
     "sectionTitle": "Popular categories",
     "exploreAll": "Explore all",

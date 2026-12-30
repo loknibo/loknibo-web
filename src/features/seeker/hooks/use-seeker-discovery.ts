@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { seekerService } from "../services/mock-seeker-service";
-import type { SeekerLocation } from "../types";
+import type { SearchFilters, SeekerLocation } from "../types";
 
 export const seekerCategoriesQueryKey = ["seeker", "categories"] as const;
 
@@ -9,11 +9,37 @@ export function seekerNearbyProvidersQueryKey(locationLabel: string | null) {
   return ["seeker", "providers", "nearby", locationLabel ?? "any"] as const;
 }
 
+export function seekerCategoryQueryKey(slug: string) {
+  return ["seeker", "categories", slug] as const;
+}
+
+export function seekerSearchQueryKey(filters: SearchFilters) {
+  return ["seeker", "search", filters] as const;
+}
+
 export function useCategoriesQuery() {
   return useQuery({
     queryKey: seekerCategoriesQueryKey,
     queryFn: ({ signal }) => seekerService.listCategories(signal),
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useCategoryQuery(slug: string) {
+  return useQuery({
+    queryKey: seekerCategoryQueryKey(slug),
+    queryFn: ({ signal }) => seekerService.getCategory(slug, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useSearchQuery(filters: SearchFilters) {
+  return useQuery({
+    queryKey: seekerSearchQueryKey(filters),
+    queryFn: ({ signal }) => seekerService.search(filters, signal),
+    // Keep the previous results visible while a refined query loads, so filter
+    // and sort changes do not flash an empty screen.
+    placeholderData: keepPreviousData,
   });
 }
 

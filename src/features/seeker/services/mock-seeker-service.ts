@@ -1,4 +1,10 @@
-import type { ProviderSummary, SeekerService, ServiceCategory } from "../types";
+import type {
+  ProviderSummary,
+  SearchFilters,
+  SearchResults,
+  SeekerService,
+  ServiceCategory,
+} from "../types";
 
 // Development-only stand-in for the seeker discovery endpoints. Like the auth
 // and profile mocks, it keeps everything in memory and is the only place that
@@ -108,6 +114,46 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+// Representative client-side filtering. A real backend would run this as an
+// indexed query (including proximity for "nearest"); the mock approximates it
+// over the seed and never computes distance from private coordinates.
+function applyFilters(providers: ProviderSummary[], filters: SearchFilters): ProviderSummary[] {
+  const query = filters.query?.trim().toLowerCase();
+
+  const matched = providers.filter((provider) => {
+    if (filters.category && provider.categorySlug !== filters.category) {
+      return false;
+    }
+
+    if (filters.verifiedOnly && !provider.verified) {
+      return false;
+    }
+
+    if (filters.minRating !== undefined) {
+      if (provider.rating === null || provider.rating < filters.minRating) {
+        return false;
+      }
+    }
+
+    if (query) {
+      const haystack = `${provider.name} ${provider.categorySlug}`.toLowerCase();
+      if (!haystack.includes(query)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  if (filters.sort === "rating") {
+    return [...matched].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  }
+
+  // "nearest" would rank by backend proximity; without coordinates the mock
+  // preserves the representative order. "relevance" also keeps seed order.
+  return matched;
+}
+
 export function createMockSeekerService({
   delay = 450,
 }: MockSeekerServiceOptions = {}): SeekerService {
@@ -139,12 +185,29 @@ export function createMockSeekerService({
       return clone(categorySeed);
     },
 
+    async getCategory(slug, signal) {
+      await wait(signal);
+      return clone(categorySeed.find((category) => category.slug === slug) ?? null);
+    },
+
     async listNearbyProviders(_input, signal) {
       await wait(signal);
       // A real backend would rank by proximity to the selected location using a
       // spatial query over public service-area coordinates. The mock returns a
       // representative set unchanged.
       return clone(providerSeed);
+    },
+
+    async search(filters, signal) {
+      await wait(signal);
+      const query = filters.query?.trim().toLowerCase();
+      const results: SearchResults = {
+        categories: query
+          ? clone(categorySeed.filter((category) => category.slug.includes(query)))
+          : [],
+        providers: clone(applyFilters(providerSeed, filters)),
+      };
+      return results;
     },
 
     async listSavedProviderIds(signal) {
@@ -177,7 +240,9 @@ export function createUnavailableSeekerService(): SeekerService {
 
   return {
     listCategories: unavailable,
+    getCategory: unavailable,
     listNearbyProviders: unavailable,
+    search: unavailable,
     listSavedProviderIds: unavailable,
     listSavedProviders: unavailable,
     setProviderSaved: unavailable,
