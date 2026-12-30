@@ -1,4 +1,4 @@
-import { Bookmark02Icon, CheckmarkBadge01Icon, StarIcon } from "@hugeicons/core-free-icons";
+import { Bookmark02Icon, StarIcon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
@@ -9,7 +9,9 @@ import { Icon } from "@/components/ui/icon";
 import { useSavedProviderIds, useToggleSavedProvider } from "../hooks/use-saved-providers";
 import type { ProviderSummary } from "../types";
 
+import { ProviderCover } from "./provider-cover";
 import { SeekerLink } from "./seeker-link";
+import { VerifiedBadge } from "./verified-badge";
 
 const whitespacePattern = /\s+/;
 
@@ -38,93 +40,118 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
     defaultValue: provider.categorySlug,
   });
   const providerHref = `/seeker/providers/${provider.id}`;
-
-  const handleToggleSaved = () => {
-    toggleSaved.mutate({ providerId: provider.id, saved: !isSaved });
-  };
+  const visibleServices = provider.servicePreview.slice(0, 2);
+  const extraServices = provider.servicePreview.length - visibleServices.length;
 
   return (
-    <Card className="relative gap-0 p-4" size="sm">
-      <div className="flex items-start gap-3">
-        <SeekerLink
-          aria-label={provider.name}
-          className="grid size-12 shrink-0 place-items-center rounded-full bg-brand-soft/50 font-semibold text-brand-primary"
-          to={providerHref}
+    <Card
+      className="group/card relative h-full gap-0 p-0 ring-foreground/10 transition-shadow duration-150 hover:shadow-md hover:ring-brand-primary/40 has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2 has-[[data-card-link]:focus-visible]:outline-ring"
+      size="sm"
+    >
+      <ProviderCover categorySlug={provider.categorySlug} className="h-20" />
+
+      <Button
+        aria-label={isSaved ? t("providers.unsave") : t("providers.save")}
+        aria-pressed={isSaved}
+        className={cn(
+          "absolute end-2.5 top-2.5 z-10 bg-card/85 ring-1 ring-foreground/10 backdrop-blur-sm hover:bg-card",
+          isSaved && "text-brand-primary",
+        )}
+        disabled={toggleSaved.isPending}
+        onClick={() => toggleSaved.mutate({ providerId: provider.id, saved: !isSaved })}
+        size="icon-sm"
+        type="button"
+        variant="ghost"
+      >
+        <Icon
+          aria-hidden="true"
+          className={cn(isSaved && "fill-current opacity-100")}
+          icon={Bookmark02Icon}
+        />
+      </Button>
+
+      <div className="flex flex-1 flex-col px-4 pb-4">
+        <span
+          aria-hidden="true"
+          className="relative -mt-7 grid size-14 shrink-0 place-items-center rounded-full bg-brand-soft text-base font-semibold text-brand-primary shadow-xs ring-4 ring-card"
         >
           {provider.avatarUrl ? (
-            <img alt="" className="size-12 rounded-full object-cover" src={provider.avatarUrl} />
+            <img alt="" className="size-14 rounded-full object-cover" src={provider.avatarUrl} />
           ) : (
-            <span aria-hidden="true">{initials(provider.name)}</span>
+            initials(provider.name)
           )}
-        </SeekerLink>
+        </span>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <SeekerLink
-              className="truncate font-medium text-foreground outline-none hover:underline focus-visible:underline"
-              to={providerHref}
-            >
-              {provider.name}
-            </SeekerLink>
-            {provider.verified ? (
-              <Icon
-                aria-label={t("providers.verified")}
-                className="size-4 shrink-0 text-brand-primary"
-                icon={CheckmarkBadge01Icon}
-                role="img"
-              />
-            ) : null}
-          </div>
-          <p className="truncate text-sm text-muted-foreground">{categoryName}</p>
-          <p className="truncate text-xs text-muted-foreground">{provider.serviceAreaLabel}</p>
+        <div className="mt-2.5 flex min-w-0 items-center gap-1.5">
+          <SeekerLink
+            className="truncate text-base font-semibold leading-normal text-foreground underline-offset-4 outline-none after:absolute after:inset-0 after:content-[''] group-hover/card:underline"
+            data-card-link=""
+            to={providerHref}
+          >
+            {provider.name}
+          </SeekerLink>
+          {provider.verified ? <VerifiedBadge label={t("providers.verified")} /> : null}
         </div>
 
-        <Button
-          aria-label={isSaved ? t("providers.unsave") : t("providers.save")}
-          aria-pressed={isSaved}
-          className={cn("shrink-0", isSaved && "text-brand-primary")}
-          disabled={toggleSaved.isPending}
-          onClick={handleToggleSaved}
-          size="icon-sm"
-          type="button"
-          variant="ghost"
-        >
-          <Icon
-            aria-hidden="true"
-            className={cn(isSaved && "fill-current opacity-100")}
-            icon={Bookmark02Icon}
-          />
-        </Button>
-      </div>
+        <p className="mt-0.5 truncate text-sm text-muted-foreground">
+          {categoryName}
+          <span aria-hidden="true"> · </span>
+          {provider.serviceAreaLabel}
+        </p>
 
-      <div className="mt-3 flex items-center justify-between gap-2 text-sm">
-        <span className="flex items-center gap-1">
-          {provider.rating === null ? (
-            <span className="text-xs text-muted-foreground">{t("providers.noReviews")}</span>
-          ) : (
-            <>
-              <Icon aria-hidden="true" className="size-4 text-warning" icon={StarIcon} />
-              <span className="font-medium">{formatRating(provider.rating, i18n.language)}</span>
-              <span className="text-xs text-muted-foreground">
-                {t("providers.reviews", { count: provider.reviewCount })}
-              </span>
-            </>
-          )}
-        </span>
-        <span className="text-sm font-medium">
-          {provider.startingPrice === null ? (
-            <span className="text-muted-foreground">{t("providers.quote")}</span>
-          ) : (
-            <>
-              {t("providers.from", { price: provider.startingPrice.toLocaleString(i18n.language) })}
-              {provider.priceUnit ? (
-                <span className="ms-1 text-xs font-normal text-muted-foreground">
-                  {t(`providers.priceUnit.${provider.priceUnit}`)}
+        {visibleServices.length > 0 ? (
+          <ul className="mt-3 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
+            {visibleServices.map((name) => (
+              <li
+                className="max-w-[9.5rem] truncate rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-foreground/80"
+                key={name}
+              >
+                {name}
+              </li>
+            ))}
+            {extraServices > 0 ? (
+              <li className="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-border">
+                {t("providers.moreServices", { count: extraServices })}
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+          <span className="flex items-center gap-1 text-sm">
+            {provider.rating === null ? (
+              <span className="text-xs text-muted-foreground">{t("providers.noReviews")}</span>
+            ) : (
+              <>
+                <Icon aria-hidden="true" className="size-4 text-warning" icon={StarIcon} />
+                <span className="font-medium tabular-nums">
+                  {formatRating(provider.rating, i18n.language)}
                 </span>
-              ) : null}
-            </>
-          )}
-        </span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  ({provider.reviewCount.toLocaleString(i18n.language)})
+                </span>
+              </>
+            )}
+          </span>
+          <span className="shrink-0 text-sm">
+            {provider.startingPrice === null ? (
+              <span className="text-muted-foreground">{t("providers.quote")}</span>
+            ) : (
+              <>
+                <span className="font-semibold tabular-nums">
+                  {t("providers.from", {
+                    price: provider.startingPrice.toLocaleString(i18n.language),
+                  })}
+                </span>
+                {provider.priceUnit ? (
+                  <span className="ms-1 text-xs font-normal text-muted-foreground">
+                    {t(`providers.priceUnit.${provider.priceUnit}`)}
+                  </span>
+                ) : null}
+              </>
+            )}
+          </span>
+        </div>
       </div>
     </Card>
   );

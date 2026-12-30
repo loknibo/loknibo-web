@@ -69,7 +69,9 @@
     "noReviews": "No reviews yet.",
     "notFoundTitle": "Provider not found",
     "notFound": "This provider isn't available.",
-    "backToSearch": "Back to search"
+    "backToSearch": "Back to search",
+    "moreActions": "More actions",
+    "ratingOutOf": "out of 5"
   },
   "category": {
     "providersTitle": "{{category}} providers near you",
@@ -124,8 +126,10 @@
     "from": "From ৳{{price}}",
     "quote": "Request a quote",
     "verified": "Verified",
+    "moreServices": "+{{count}} more",
     "save": "Save provider",
     "saved": "Saved",
+    "removed": "Removed from saved",
     "unsave": "Remove from saved",
     "priceUnit": {
       "visit": "per visit",

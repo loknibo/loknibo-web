@@ -43,6 +43,10 @@ export type ProviderSummary = {
   startingPrice: number | null;
   priceUnit: PriceUnit | null;
   verified: boolean;
+  // Provider-supplied names of the services shown on the discovery card. These
+  // are representative service names, not category translations and not derived
+  // from ratings or prices; a provider with no listed services has an empty list.
+  servicePreview: string[];
 };
 
 // A service a provider offers. `price` is null when the provider quotes per
