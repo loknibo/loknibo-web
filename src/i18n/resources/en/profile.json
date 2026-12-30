@@ -69,13 +69,11 @@
       "verifiedAnnouncement": "Phone number verified"
     },
     "address": {
-      "label": "Address",
-      "description": "Add the address you want to use on your profile.",
+      "heading": "Address",
+      "description": "Add or update the address you want to use on your profile.",
       "empty": "No address added yet.",
       "add": "Add address",
       "edit": "Edit address",
-      "dialogTitle": "Address details",
-      "dialogDescription": "Add your address details and, if available, choose a map pin.",
       "housePlotNumber": "House / plot number",
       "roadNumber": "Road number",
       "area": "Area / thana",
@@ -88,10 +86,6 @@
       "save": "Save address",
       "saving": "Saving address…",
       "cancel": "Cancel",
-      "remove": "Remove address",
-      "removeTitle": "Remove this address?",
-      "removeDescription": "This will remove the address details and saved map location from your profile.",
-      "removing": "Removing address…",
       "search": {
         "placeholder": "Search for an area in Bangladesh",
         "loading": "Searching…",
@@ -114,12 +108,10 @@
         "fieldTooLong": "This field is too long."
       },
       "errors": {
-        "save": "We couldn't save your address. Try again.",
-        "remove": "We couldn't remove your address. Try again."
+        "save": "We couldn't save your address. Try again."
       },
       "toast": {
-        "addressUpdated": "Address updated.",
-        "addressRemoved": "Address removed."
+        "addressUpdated": "Address updated."
       }
     },
     "status": {

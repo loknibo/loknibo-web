@@ -150,13 +150,6 @@ export function createMockProfileService({
       return snapshot();
     },
 
-    async removeAddress() {
-      await wait();
-      const current = ensureProfile();
-      current.address = null;
-      return snapshot();
-    },
-
     async requestPhoneCode() {
       await wait();
       ensureProfile();
@@ -225,7 +218,6 @@ export function createUnavailableProfileService(): ProfileService {
     updateEmail: unavailable,
     updatePhone: unavailable,
     updateAddress: unavailable,
-    removeAddress: unavailable,
     requestPhoneCode: unavailable,
     verifyPhoneCode: unavailable,
     requestEmailLink: unavailable,

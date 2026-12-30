@@ -35,7 +35,6 @@ vi.mock("@/features/profile/services/mock-profile-service", async (importOrigina
     updateEmail: (email) => inner.updateEmail(email),
     updatePhone: (phone) => inner.updatePhone(phone),
     updateAddress: (address) => inner.updateAddress(address),
-    removeAddress: () => inner.removeAddress(),
     requestPhoneCode: () => inner.requestPhoneCode(),
     verifyPhoneCode: (code) => inner.verifyPhoneCode(code),
     requestEmailLink: () => inner.requestEmailLink(),
