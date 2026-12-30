@@ -1,11 +1,21 @@
+import { Bookmark02Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Icon } from "@/components/ui/icon";
 
 import { ProviderCard } from "../components/provider-card";
+import { ProviderCardSkeleton } from "../components/provider-card-skeleton";
 import { useSavedProviders } from "../hooks/use-saved-providers";
 
 export function SeekerSavedPage() {
@@ -14,14 +24,11 @@ export function SeekerSavedPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("seeker:saved.heading")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t("seeker:saved.subtitle")}</p>
-
       {isLoading ? (
-        <div className="mt-6 grid gap-3 sm:grid-cols-2" aria-busy="true" role="status">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2" aria-busy="true" role="status">
           <span className="sr-only">{t("common:loading")}</span>
-          <Skeleton className="h-36 rounded-2xl" />
-          <Skeleton className="h-36 rounded-2xl" />
+          <ProviderCardSkeleton />
+          <ProviderCardSkeleton />
         </div>
       ) : null}
 
@@ -39,29 +46,32 @@ export function SeekerSavedPage() {
 
       {providers && !error ? (
         providers.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
-            <h2 className="text-lg font-semibold tracking-tight">
-              {t("seeker:saved.empty.title")}
-            </h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-              {t("seeker:saved.empty.body")}
-            </p>
-            <Button
-              className="mt-5"
-              render={<LocalizedLink to="/seeker/categories" />}
-              variant="outline"
-            >
-              {t("seeker:saved.empty.cta")}
-            </Button>
-          </div>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon icon={Bookmark02Icon} />
+              </EmptyMedia>
+              <EmptyTitle>{t("seeker:saved.empty.title")}</EmptyTitle>
+              <EmptyDescription>{t("seeker:saved.empty.body")}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button size="default" render={<LocalizedLink to="/seeker/categories" />}>
+                {t("seeker:saved.empty.cta")}
+              </Button>
+            </EmptyContent>
+          </Empty>
         ) : (
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {providers.map((provider) => (
-              <li key={provider.id}>
-                <ProviderCard provider={provider} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("seeker:saved.heading")}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t("seeker:saved.subtitle")}</p>
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+              {providers.map((provider) => (
+                <li key={provider.id}>
+                  <ProviderCard provider={provider} />
+                </li>
+              ))}
+            </ul>
+          </>
         )
       ) : null}
     </div>

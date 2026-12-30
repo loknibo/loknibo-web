@@ -1,19 +1,17 @@
 import { getRouteApi } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { Search01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { CategoryChips } from "../components/category-chips";
 import { ProviderCard } from "../components/provider-card";
+import { ProviderCardSkeleton } from "../components/provider-card-skeleton";
+import { SeekerSearchField } from "../components/seeker-search-field";
 import { useCategoriesQuery, useSearchQuery } from "../hooks/use-seeker-discovery";
 import { type SeekerSearchParams, searchSortValues, toSearchFilters } from "../search";
 import type { SearchSort } from "../types";
@@ -63,8 +61,7 @@ export function SeekerSearchPage() {
     void navigate({ search: (prev) => ({ ...prev, ...patch }) });
   };
 
-  const submitQuery = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const submitQuery = () => {
     const trimmed = queryInput.trim();
     update({ q: trimmed || undefined });
   };
@@ -82,26 +79,7 @@ export function SeekerSearchPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-6 sm:py-8">
-      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={submitQuery}>
-        <div className="relative flex-1">
-          <Icon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-            icon={Search01Icon}
-          />
-          <Input
-            aria-label={t("seeker:home.searchLabel")}
-            className="h-11 ps-9"
-            onChange={(event) => setQueryInput(event.target.value)}
-            placeholder={t("seeker:home.searchPlaceholder")}
-            type="search"
-            value={queryInput}
-          />
-        </div>
-        <Button className="h-11 sm:w-auto" size="lg" type="submit">
-          {t("seeker:home.searchSubmit")}
-        </Button>
-      </form>
+      <SeekerSearchField onChange={setQueryInput} onSubmit={submitQuery} value={queryInput} />
 
       <h1 className="mt-6 text-xl font-semibold tracking-tight">
         {search.q
@@ -178,10 +156,10 @@ export function SeekerSearchPage() {
 
       <div className="mt-6">
         {isLoading ? (
-          <div aria-busy="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="status">
+          <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
             <span className="sr-only">{t("common:loading")}</span>
             {[0, 1, 2, 3, 4, 5].map((item) => (
-              <Skeleton className="h-36 rounded-2xl" key={item} />
+              <ProviderCardSkeleton key={item} />
             ))}
           </div>
         ) : error ? (
@@ -202,7 +180,7 @@ export function SeekerSearchPage() {
             <p className="mb-3 text-sm text-muted-foreground">
               {t("seeker:search.resultCount", { count: providers.length })}
             </p>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {providers.map((provider) => (
                 <li key={provider.id}>
                   <ProviderCard provider={provider} />

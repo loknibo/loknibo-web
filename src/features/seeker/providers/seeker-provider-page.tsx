@@ -3,8 +3,10 @@ import { useState } from "react";
 
 import {
   Bookmark02Icon,
-  CheckmarkBadge01Icon,
   Clock01Icon,
+  Flag02Icon,
+  Location01Icon,
+  MoreHorizontalIcon,
   Share08Icon,
   StarIcon,
 } from "@hugeicons/core-free-icons";
@@ -23,39 +25,55 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 
+import { ProviderCover } from "../components/provider-cover";
+import { VerifiedBadge } from "../components/verified-badge";
 import { useSavedProviderIds, useToggleSavedProvider } from "../hooks/use-saved-providers";
 import { useProviderQuery } from "../hooks/use-seeker-discovery";
 import type { ProviderProfile } from "../types";
 
 const routeApi = getRouteApi("/$locale/_authenticated/seeker/providers/$providerId");
 
+const whitespacePattern = /\s+/;
+
 function initials(name: string): string {
   return name
-    .split(" ")
+    .split(whitespacePattern)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
+}
+
+function formatRating(rating: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(rating);
 }
 
 export function SeekerProviderPage() {
   const { t, i18n } = useTranslation(["seeker", "common"]);
   const { providerId } = routeApi.useParams();
   const { data: provider, error, isLoading, refetch } = useProviderQuery(providerId);
-  const { data: savedIds } = useSavedProviderIds();
-  const toggleSaved = useToggleSavedProvider();
-  const [reportOpen, setReportOpen] = useState(false);
 
   if (isLoading) {
     return (
       <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-6" aria-busy="true" role="status">
         <span className="sr-only">{t("common:loading")}</span>
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="mt-4 h-40 rounded-2xl" />
+        <Skeleton className="h-32 rounded-3xl sm:h-44" />
+        <Skeleton className="-mt-10 ms-4 size-20 rounded-full ring-4 ring-background sm:size-24" />
+        <Skeleton className="mt-4 h-7 w-56 rounded-xl" />
+        <Skeleton className="mt-3 h-40 rounded-2xl" />
       </div>
     );
   }
@@ -88,7 +106,33 @@ export function SeekerProviderPage() {
     );
   }
 
+  return <ProviderProfileView locale={i18n.language} provider={provider} />;
+}
+
+function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; locale: string }) {
+  const { t } = useTranslation(["seeker", "common"]);
+  const { data: savedIds } = useSavedProviderIds();
+  const toggleSaved = useToggleSavedProvider();
+  const [reportOpen, setReportOpen] = useState(false);
+
   const isSaved = savedIds?.includes(provider.id) ?? false;
+  const categoryName = t(`seeker:categories.items.${provider.categorySlug}`, {
+    defaultValue: provider.categorySlug,
+  });
+
+  const toggleSave = () => {
+    const next = !isSaved;
+    toggleSaved.mutate(
+      { providerId: provider.id, saved: next },
+      {
+        onSuccess: () =>
+          toastManager.add({
+            title: next ? t("seeker:providers.saved") : t("seeker:providers.removed"),
+            type: "success",
+          }),
+      },
+    );
+  };
 
   const share = async () => {
     const url = typeof window === "undefined" ? "" : window.location.href;
@@ -105,102 +149,242 @@ export function SeekerProviderPage() {
     }
   };
 
+  const moreMenu = (
+    <ProviderMoreMenu
+      isSaved={isSaved}
+      onReport={() => setReportOpen(true)}
+      onShare={() => void share()}
+      onToggleSave={toggleSave}
+      saveDisabled={toggleSaved.isPending}
+    />
+  );
+
+  const requestButton = (fullWidth: boolean) => (
+    <Button
+      className={cn(fullWidth && "flex-1")}
+      render={<LocalizedLink to={`/seeker/requests/new?providerId=${provider.id}`} />}
+      size="lg"
+    >
+      {t("seeker:profile.requestService")}
+    </Button>
+  );
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
-      <ProviderHeader
-        locale={i18n.language}
-        onReport={() => setReportOpen(true)}
-        onShare={() => void share()}
-        onToggleSave={() => toggleSaved.mutate({ providerId: provider.id, saved: !isSaved })}
-        provider={provider}
-        saveDisabled={toggleSaved.isPending}
-        saved={isSaved}
+    <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-6 sm:px-6 sm:pt-8">
+      <ProviderCover
+        categorySlug={provider.categorySlug}
+        className="h-32 rounded-3xl sm:h-44"
+        iconClassName="-end-4 -bottom-8 size-40 sm:size-48"
       />
 
-      <ProfileSection title={t("seeker:profile.aboutTitle")}>
-        <p className="text-sm leading-6 text-muted-foreground">
-          {provider.about || t("seeker:profile.noAbout")}
-        </p>
-      </ProfileSection>
+      <header className="px-1 sm:px-2">
+        <div className="flex items-end justify-between gap-4">
+          <span
+            aria-hidden="true"
+            className="-mt-10 grid size-20 shrink-0 place-items-center rounded-full bg-brand-soft text-2xl font-semibold text-brand-primary shadow-sm ring-4 ring-background sm:-mt-12 sm:size-24"
+          >
+            {provider.avatarUrl ? (
+              <img
+                alt=""
+                className="size-20 rounded-full object-cover sm:size-24"
+                src={provider.avatarUrl}
+              />
+            ) : (
+              initials(provider.name)
+            )}
+          </span>
+          <div className="hidden items-center gap-2 sm:flex">
+            {requestButton(false)}
+            {moreMenu}
+          </div>
+        </div>
 
-      <ProfileSection title={t("seeker:profile.servicesTitle")}>
-        {provider.services.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("seeker:profile.noServices")}</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {provider.services.map((service) => (
-              <li
-                className="flex items-start justify-between gap-4 py-3 first:pt-0"
-                key={service.id}
-              >
-                <div className="min-w-0">
-                  <p className="font-medium">{service.name}</p>
-                  {service.description ? (
-                    <p className="mt-0.5 text-sm text-muted-foreground">{service.description}</p>
-                  ) : null}
-                </div>
-                <p className="shrink-0 text-sm font-medium">
-                  {service.price === null
-                    ? t("seeker:providers.quote")
-                    : t("seeker:providers.from", {
-                        price: service.price.toLocaleString(i18n.language),
-                      })}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </ProfileSection>
+        <div className="mt-3">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+              {provider.name}
+            </h1>
+            {provider.verified ? (
+              <VerifiedBadge
+                focusable
+                iconClassName="size-5"
+                label={t("seeker:providers.verified")}
+              />
+            ) : null}
+          </div>
+          <p className="mt-1 text-base text-muted-foreground">{categoryName}</p>
 
-      <ProfileSection title={t("seeker:profile.coverageTitle")}>
-        <ul className="flex flex-wrap gap-2">
-          {provider.serviceAreas.map((area) => (
-            <li
-              className="rounded-full border border-input px-3 py-1 text-sm text-muted-foreground"
-              key={area}
-            >
-              {area}
-            </li>
-          ))}
-        </ul>
-      </ProfileSection>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
+            {provider.rating === null ? (
+              <span>{t("seeker:providers.noReviews")}</span>
+            ) : (
+              <span className="inline-flex items-center gap-1">
+                <Icon aria-hidden="true" className="size-4 text-warning" icon={StarIcon} />
+                <span className="font-medium text-foreground tabular-nums">
+                  {formatRating(provider.rating, locale)}
+                </span>
+                <a className="underline-offset-4 hover:underline" href="#reviews">
+                  {t("seeker:providers.reviews", { count: provider.reviewCount })}
+                </a>
+              </span>
+            )}
+            {provider.experienceYears ? (
+              <span>{t("seeker:profile.experience", { count: provider.experienceYears })}</span>
+            ) : null}
+            <span className="inline-flex items-center gap-1">
+              <Icon aria-hidden="true" className="size-4" icon={Location01Icon} />
+              {provider.serviceAreaLabel}
+            </span>
+          </div>
+        </div>
 
-      {provider.availabilityNote ? (
-        <ProfileSection title={t("seeker:profile.availabilityTitle")}>
-          <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <Icon aria-hidden="true" className="text-brand-primary" icon={Clock01Icon} />
-            {provider.availabilityNote}
+        <div className="mt-5 flex gap-2 sm:hidden">
+          {requestButton(true)}
+          {moreMenu}
+        </div>
+      </header>
+
+      <div className="mt-8">
+        <ProfileSection labelledById="about-heading" title={t("seeker:profile.aboutTitle")}>
+          <p
+            className={cn(
+              "text-sm leading-6 sm:text-base sm:leading-7",
+              provider.about ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {provider.about || t("seeker:profile.noAbout")}
           </p>
         </ProfileSection>
-      ) : null}
 
-      <ProfileSection title={t("seeker:profile.reviewsTitle")}>
-        {provider.reviews.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("seeker:profile.noReviews")}</p>
-        ) : (
-          <ul className="space-y-4">
-            {provider.reviews.map((review) => (
-              <li className="border-border border-b pb-4 last:border-0 last:pb-0" key={review.id}>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-medium">{review.reviewerName}</p>
-                  <span className="inline-flex items-center gap-1 text-sm">
-                    <Icon aria-hidden="true" className="size-4 text-warning" icon={StarIcon} />
-                    {review.rating.toLocaleString(i18n.language)}
+        <ProfileSection
+          count={provider.services.length || undefined}
+          labelledById="services-heading"
+          title={t("seeker:profile.servicesTitle")}
+        >
+          {provider.services.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("seeker:profile.noServices")}</p>
+          ) : (
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+              {provider.services.map((service) => (
+                <li
+                  className="grid grid-cols-[1fr_auto] items-start gap-x-4 px-4 py-3.5 sm:px-5 sm:py-4"
+                  key={service.id}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium sm:text-base">{service.name}</p>
+                    {service.description ? (
+                      <p className="mt-0.5 text-sm text-muted-foreground">{service.description}</p>
+                    ) : null}
+                  </div>
+                  {service.price === null ? (
+                    <span className="self-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                      {t("seeker:providers.quote")}
+                    </span>
+                  ) : (
+                    <div className="shrink-0 text-end">
+                      <p className="font-semibold tabular-nums">
+                        {t("seeker:providers.from", {
+                          price: service.price.toLocaleString(locale),
+                        })}
+                      </p>
+                      {service.priceUnit ? (
+                        <p className="text-xs text-muted-foreground">
+                          {t(`seeker:providers.priceUnit.${service.priceUnit}`)}
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </ProfileSection>
+
+        <ProfileSection labelledById="coverage-heading" title={t("seeker:profile.coverageTitle")}>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <ul className="flex flex-wrap gap-2">
+              {provider.serviceAreas.map((area) => (
+                <li className="rounded-full bg-muted px-3 py-1 text-sm text-foreground" key={area}>
+                  {area}
+                </li>
+              ))}
+            </ul>
+            {provider.availabilityNote ? (
+              <div>
+                <h3 className="mb-2 text-sm font-medium">
+                  {t("seeker:profile.availabilityTitle")}
+                </h3>
+                <p className="inline-flex items-center gap-2 text-sm text-foreground">
+                  <Icon
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground"
+                    icon={Clock01Icon}
+                  />
+                  {provider.availabilityNote}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </ProfileSection>
+
+        <section
+          aria-labelledby="reviews-heading"
+          className="scroll-mt-24 border-t border-border py-7"
+          id="reviews"
+        >
+          <h2 className="mb-4 text-lg font-semibold tracking-tight" id="reviews-heading">
+            {t("seeker:profile.reviewsTitle")}
+          </h2>
+          {provider.reviews.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("seeker:profile.noReviews")}</p>
+          ) : (
+            <>
+              {provider.rating !== null ? (
+                <div className="mb-5 flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold tabular-nums">
+                    {formatRating(provider.rating, locale)}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {t("seeker:profile.ratingOutOf")} ·{" "}
+                    {t("seeker:providers.reviews", { count: provider.reviewCount })}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-muted-foreground">{review.comment}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {new Date(review.createdAt).toLocaleDateString(i18n.language, {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </ProfileSection>
+              ) : null}
+              <ul className="divide-y divide-border">
+                {provider.reviews.map((review) => (
+                  <li className="py-4 first:pt-0" key={review.id}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="grid size-8 place-items-center rounded-full bg-muted text-xs font-medium"
+                        >
+                          {initials(review.reviewerName)}
+                        </span>
+                        <p className="text-sm font-medium">{review.reviewerName}</p>
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(review.createdAt).toLocaleDateString(locale, {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 inline-flex items-center gap-1">
+                      <Icon aria-hidden="true" className="size-3.5 text-warning" icon={StarIcon} />
+                      <span className="text-sm tabular-nums">
+                        {review.rating.toLocaleString(locale)}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-foreground">{review.comment}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </div>
 
       <AlertDialog onOpenChange={setReportOpen} open={reportOpen}>
         <AlertDialogContent>
@@ -219,108 +403,77 @@ export function SeekerProviderPage() {
   );
 }
 
-function ProviderHeader({
-  provider,
-  saved,
+function ProviderMoreMenu({
+  isSaved,
   saveDisabled,
   onToggleSave,
   onShare,
   onReport,
-  locale,
 }: {
-  provider: ProviderProfile;
-  saved: boolean;
+  isSaved: boolean;
   saveDisabled: boolean;
   onToggleSave: () => void;
   onShare: () => void;
   onReport: () => void;
-  locale: string;
 }) {
   const { t } = useTranslation("seeker");
 
   return (
-    <Card className="gap-4 p-5">
-      <div className="flex items-start gap-4">
-        <span
-          aria-hidden="true"
-          className="grid size-16 shrink-0 place-items-center rounded-full bg-brand-soft/50 text-lg font-semibold text-brand-primary"
-        >
-          {provider.avatarUrl ? (
-            <img alt="" className="size-16 rounded-full object-cover" src={provider.avatarUrl} />
-          ) : (
-            initials(provider.name)
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <h1 className="truncate text-xl font-semibold tracking-tight">{provider.name}</h1>
-            {provider.verified ? (
-              <Icon
-                aria-label={t("providers.verified")}
-                className="size-5 shrink-0 text-brand-primary"
-                icon={CheckmarkBadge01Icon}
-                role="img"
-              />
-            ) : null}
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            {provider.rating === null ? (
-              <span>{t("providers.noReviews")}</span>
-            ) : (
-              <span className="inline-flex items-center gap-1">
-                <Icon aria-hidden="true" className="size-4 text-warning" icon={StarIcon} />
-                <span className="font-medium text-foreground">
-                  {provider.rating.toLocaleString(locale)}
-                </span>
-                {t("providers.reviews", { count: provider.reviewCount })}
-              </span>
-            )}
-            {provider.experienceYears ? (
-              <span>{t("profile.experience", { count: provider.experienceYears })}</span>
-            ) : null}
-            <span>{provider.serviceAreaLabel}</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          className="flex-1 sm:flex-none"
-          render={<LocalizedLink to={`/seeker/requests/new?providerId=${provider.id}`} />}
-        >
-          {t("profile.requestService")}
-        </Button>
-        <Button
-          aria-pressed={saved}
-          className={cn(saved && "text-brand-primary")}
-          disabled={saveDisabled}
-          onClick={onToggleSave}
-          type="button"
-          variant="outline"
-        >
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            aria-label={t("profile.moreActions")}
+            size="icon-lg"
+            type="button"
+            variant="outline"
+          />
+        }
+      >
+        <Icon aria-hidden="true" icon={MoreHorizontalIcon} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={saveDisabled} onClick={onToggleSave}>
           <Icon
             aria-hidden="true"
-            className={cn(saved && "fill-current opacity-100")}
+            className={cn(isSaved && "fill-current text-brand-primary")}
             icon={Bookmark02Icon}
           />
-          {saved ? t("providers.saved") : t("providers.save")}
-        </Button>
-        <Button onClick={onShare} type="button" variant="outline">
+          <span>{isSaved ? t("providers.unsave") : t("providers.save")}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onShare}>
           <Icon aria-hidden="true" icon={Share08Icon} />
-          {t("profile.share")}
-        </Button>
-        <Button onClick={onReport} type="button" variant="ghost">
-          {t("profile.report")}
-        </Button>
-      </div>
-    </Card>
+          <span>{t("profile.share")}</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={onReport}>
+          <Icon aria-hidden="true" icon={Flag02Icon} />
+          <span>{t("profile.report")}</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-function ProfileSection({ title, children }: { title: string; children: React.ReactNode }) {
+function ProfileSection({
+  title,
+  count,
+  labelledById,
+  children,
+}: {
+  title: string;
+  count?: number;
+  labelledById: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="mt-6">
-      <h2 className="mb-2 text-base font-semibold tracking-tight">{title}</h2>
+    <section aria-labelledby={labelledById} className="border-t border-border py-7">
+      <h2 className="mb-4 text-lg font-semibold tracking-tight" id={labelledById}>
+        {title}
+        {typeof count === "number" ? (
+          <span className="ms-1.5 font-normal text-muted-foreground tabular-nums">{count}</span>
+        ) : null}
+      </h2>
       {children}
     </section>
   );
