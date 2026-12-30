@@ -99,7 +99,24 @@
     "notFound": "এই প্রদানকারী উপলব্ধ নয়।",
     "backToSearch": "অনুসন্ধানে ফিরে যান",
     "moreActions": "আরও অপশন",
-    "ratingOutOf": "৫-এর মধ্যে"
+    "ratingOutOf": "৫-এর মধ্যে",
+    "galleryTitle": "কাজের গ্যালারি",
+    "gallery": {
+      "filterLabel": "গ্যালারি ফিল্টার করুন",
+      "filterAll": "সব",
+      "filterPhotos": "ছবি",
+      "filterVideos": "ভিডিও",
+      "photoLabel": "ছবি",
+      "videoLabel": "ভিডিও",
+      "viewItem": "{{title}} দেখুন",
+      "viewerTitle": "গ্যালারি ভিউয়ার",
+      "counter": "{{total}}-এর মধ্যে {{current}}",
+      "previous": "আগের",
+      "next": "পরের",
+      "zoomIn": "জুম ইন",
+      "zoomOut": "জুম আউট",
+      "close": "বন্ধ করুন"
+    }
   },
   "category": {
     "providersTitle": "আপনার কাছের {{category}} প্রদানকারী",

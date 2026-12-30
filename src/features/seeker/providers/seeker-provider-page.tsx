@@ -38,6 +38,7 @@ import { toastManager } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/use-locale";
 
 import { ProviderCover } from "../components/provider-cover";
+import { ProviderGallery } from "../components/provider-gallery";
 import { ServicePrice } from "../components/service-price";
 import { VerifiedBadge } from "../components/verified-badge";
 import { useSavedProviderIds, useToggleSavedProvider } from "../hooks/use-saved-providers";
@@ -303,6 +304,8 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
             </div>
           )}
         </ProfileSection>
+
+        <ProviderGallery items={provider.portfolio} />
 
         <ProfileSection labelledById="coverage-heading" title={t("seeker:profile.coverageTitle")}>
           <div className="grid gap-6 sm:grid-cols-2">

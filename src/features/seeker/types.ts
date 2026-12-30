@@ -111,16 +111,55 @@ export type ProviderReview = {
   createdAt: string;
 };
 
+export type PortfolioMediaType = "image" | "video";
+
+// Lifecycle of a portfolio item. Only "published" items are ever returned to a
+// seeker; "draft" and "hidden" are provider-private and filtered out at the
+// backend boundary (simulated in the mock). The real backend must also enforce
+// that a provider can only read/manage their own items.
+export type PortfolioItemStatus = "draft" | "published" | "hidden";
+
+// A single piece of a provider's work portfolio (gallery). A provider owns many
+// items; an item is optionally associated with one of the provider's service
+// offerings (`offeringId`) so a customer can see work relevant to a particular
+// service while a general portfolio still exists. `serviceSlug`/`categorySlug`
+// are resolved from that offering for display and filtering — they are not an
+// independent association. `mediaUrl` and `thumbnailUrl` are opaque URLs the
+// backend would serve from object storage (never the app database); for a
+// video, `thumbnailUrl` is a poster image so the gallery never auto-loads every
+// video. The seeker-facing shape carries only `published` items; upload,
+// validation (type/size/duration), optimized thumbnails, lazy delivery and
+// ownership are backend concerns documented as gaps.
+export type ProviderPortfolioItem = {
+  id: string;
+  providerId: string;
+  offeringId: string | null;
+  serviceSlug: string | null;
+  categorySlug: string | null;
+  mediaType: PortfolioMediaType;
+  mediaUrl: string;
+  thumbnailUrl: string;
+  title: string | null;
+  description: string | null;
+  displayOrder: number;
+  // ISO-8601 timestamps.
+  createdAt: string;
+  updatedAt: string;
+};
+
 // The public-facing provider profile customers see. Extends the summary with
 // only publicly shareable detail; it never exposes private residential
 // coordinates — coverage is a list of public service-area labels. The profile
 // carries the provider's full active offerings (replacing the summary's
 // context-limited card offerings) so the page can group them by category.
+// `portfolio` holds only the provider's published gallery items, ordered by
+// `displayOrder`; an empty list means the gallery section is hidden.
 export type ProviderProfile = Omit<ProviderSummary, "offerings"> & {
   about: string;
   experienceYears: number | null;
   serviceAreas: string[];
   offerings: ProviderServiceOffering[];
+  portfolio: ProviderPortfolioItem[];
   reviews: ProviderReview[];
   // Present only when the backend exposes availability; never inferred from
   // account status.

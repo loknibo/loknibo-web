@@ -3,6 +3,7 @@ import type {
   PricingType,
   ProviderCardOffering,
   ProviderMatch,
+  ProviderPortfolioItem,
   ProviderProfile,
   ProviderReview,
   ProviderServiceOffering,
@@ -35,6 +36,13 @@ import type {
 //   service-area coordinates. This mock returns a representative set and does
 //   not compute proximity; it must never use private residential coordinates.
 // - Server-side filtering and pagination of provider discovery.
+// - Provider portfolio (gallery) media. This mock stores items in memory with
+//   remote placeholder URLs and returns only PUBLISHED items for a seeker. The
+//   real backend must serve media from object storage (never the app
+//   database), generate optimized image and video-poster thumbnails, validate
+//   media type/size/duration on upload, and enforce that a provider can read
+//   and manage only their own items. Provider-side upload/management is a
+//   separate, not-yet-built experience.
 
 // Stable category slugs. Display names resolve from
 // `seeker:categories.items.<slug>` so the catalog is not pinned to one language.
@@ -450,6 +458,152 @@ const providerDetailSeed: Record<string, ProviderDetailSeed> = {
   },
 };
 
+const PORTFOLIO_TIMESTAMP = "2026-02-01T00:00:00.000Z";
+
+// Stored portfolio items keyed by provider. These carry remote placeholder
+// media URLs for development; the real backend serves object-storage URLs and
+// generates the thumbnails. `offeringId` optionally associates an item with one
+// of the provider's offerings so the gallery can show work relevant to a
+// service while a general portfolio still exists; `serviceSlug`/`categorySlug`
+// are resolved from that offering by `shapePortfolio`, never stored twice.
+// Non-published items are present to prove they are filtered out for seekers.
+type PortfolioItemSeed = {
+  id: string;
+  offeringId: string | null;
+  mediaType: ProviderPortfolioItem["mediaType"];
+  mediaUrl: string;
+  thumbnailUrl: string;
+  title: string | null;
+  description: string | null;
+  displayOrder: number;
+  status: "draft" | "published" | "hidden";
+};
+
+// Lorem Picsum is a public placeholder-image service; deterministic `seed`
+// URLs keep the dev gallery stable without shipping real provider work. The
+// real backend serves object-storage URLs and real thumbnails instead.
+function placeholderImage(seed: string): { mediaUrl: string; thumbnailUrl: string } {
+  return {
+    mediaUrl: `https://picsum.photos/seed/${seed}/1600/1200`,
+    thumbnailUrl: `https://picsum.photos/seed/${seed}/600/450`,
+  };
+}
+
+// A small public sample clip (W3C-hosted) stands in for a provider-uploaded
+// video; it is widely used for demos and serves with permissive headers.
+const PLACEHOLDER_VIDEO_URL = "https://media.w3.org/2010/05/sintel/trailer.mp4";
+
+const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
+  "prov-ac-01": [
+    {
+      id: "pf-ac-01-1",
+      offeringId: "off-ac-01-servicing",
+      mediaType: "image",
+      ...placeholderImage("loknibo-ac-clean"),
+      title: "Split unit deep clean",
+      description: "Indoor coil and blower cleaning for a Dhanmondi apartment.",
+      displayOrder: 1,
+      status: "published",
+    },
+    {
+      id: "pf-ac-01-2",
+      offeringId: "off-ac-01-install",
+      mediaType: "image",
+      ...placeholderImage("loknibo-ac-install"),
+      title: "New split installation",
+      description: null,
+      displayOrder: 2,
+      status: "published",
+    },
+    {
+      id: "pf-ac-01-3",
+      // A general-portfolio item not tied to any one offering.
+      offeringId: null,
+      mediaType: "video",
+      mediaUrl: PLACEHOLDER_VIDEO_URL,
+      thumbnailUrl: placeholderImage("loknibo-ac-video").thumbnailUrl,
+      title: "On-site tune-up walkthrough",
+      description: "A short clip of a performance tune-up on a window unit.",
+      displayOrder: 3,
+      status: "published",
+    },
+    {
+      id: "pf-ac-01-draft",
+      // Draft: must never reach a seeker.
+      offeringId: "off-ac-01-repair",
+      mediaType: "image",
+      ...placeholderImage("loknibo-ac-draft"),
+      title: "Unlisted draft",
+      description: null,
+      displayOrder: 4,
+      status: "draft",
+    },
+  ],
+  "prov-multi-01": [
+    {
+      id: "pf-multi-01-1",
+      offeringId: "off-multi-01-wiring",
+      mediaType: "image",
+      ...placeholderImage("loknibo-wiring"),
+      title: "Distribution board rewire",
+      description: "Replaced and labelled circuits for a two-bedroom flat in Uttara.",
+      displayOrder: 1,
+      status: "published",
+    },
+    {
+      id: "pf-multi-01-2",
+      offeringId: "off-multi-01-ac-servicing",
+      mediaType: "image",
+      ...placeholderImage("loknibo-multi-ac"),
+      title: "AC servicing in progress",
+      description: null,
+      displayOrder: 2,
+      status: "published",
+    },
+    {
+      id: "pf-multi-01-hidden",
+      // Hidden: provider has taken it down; never shown to a seeker.
+      offeringId: null,
+      mediaType: "image",
+      ...placeholderImage("loknibo-multi-hidden"),
+      title: "Hidden item",
+      description: null,
+      displayOrder: 3,
+      status: "hidden",
+    },
+  ],
+};
+
+// Shape a provider's stored portfolio into the seeker-facing list: keep only
+// published items, resolve the associated offering's service/category for
+// display, and order by `displayOrder`. The real backend applies the same
+// published-only visibility rule server-side.
+function shapePortfolio(providerId: string): ProviderPortfolioItem[] {
+  const items = portfolioSeed[providerId] ?? [];
+  return items
+    .filter((item) => item.status === "published")
+    .slice()
+    .sort((a, b) => a.displayOrder - b.displayOrder)
+    .map((item) => {
+      const linkedOffering = item.offeringId ? findOfferingById(item.offeringId) : null;
+      return {
+        id: item.id,
+        providerId,
+        offeringId: item.offeringId,
+        serviceSlug: linkedOffering?.serviceSlug ?? null,
+        categorySlug: linkedOffering?.categorySlug ?? null,
+        mediaType: item.mediaType,
+        mediaUrl: item.mediaUrl,
+        thumbnailUrl: item.thumbnailUrl,
+        title: item.title,
+        description: item.description,
+        displayOrder: item.displayOrder,
+        createdAt: PORTFOLIO_TIMESTAMP,
+        updatedAt: PORTFOLIO_TIMESTAMP,
+      };
+    });
+}
+
 type MockSeekerServiceOptions = {
   delay?: number;
 };
@@ -674,6 +828,7 @@ export function createMockSeekerService({
         experienceYears: detail?.experienceYears ?? null,
         serviceAreas: detail?.serviceAreas ?? [provider.serviceAreaLabel],
         offerings: activeOfferingsFor(providerId),
+        portfolio: shapePortfolio(providerId),
         reviews: detail?.reviews ?? [],
         availabilityNote: detail?.availabilityNote ?? null,
       };
