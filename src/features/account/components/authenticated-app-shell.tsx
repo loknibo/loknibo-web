@@ -175,7 +175,7 @@ function ApplicationSidebar() {
           <SidebarGroupLabel className="ps-2 group-data-[collapsible=icon]:ps-0">
             {t("navigation:app.workspace")}
           </SidebarGroupLabel>
-          <SidebarGroupContent className="ps-2 group-data-[collapsible=icon]:ps-0">
+          <SidebarGroupContent className="ps-2">
             <SidebarMenu>
               {navigationItems.map((item) => (
                 <SidebarMenuItem key={item.labelKey}>
