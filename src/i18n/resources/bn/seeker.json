@@ -50,6 +50,37 @@
     "locationChange": "পরিবর্তন",
     "locationUnset": "আপনার অবস্থান নির্ধারণ করুন"
   },
+  "category": {
+    "providersTitle": "আপনার কাছের {{category}} প্রদানকারী",
+    "requestCta": "এই সেবার অনুরোধ করুন",
+    "related": "সম্পর্কিত ক্যাটাগরি",
+    "notFoundTitle": "ক্যাটাগরি পাওয়া যায়নি",
+    "notFound": "এই সেবা ক্যাটাগরিটি উপলব্ধ নয়।",
+    "browseAll": "সব ক্যাটাগরি দেখুন"
+  },
+  "search": {
+    "resultsFor": "\u201c{{query}}\u201d এর ফলাফল",
+    "allResults": "সব সেবা",
+    "resultCount": "{{count}}জন প্রদানকারী",
+    "categoryMatches": "মিলে যাওয়া ক্যাটাগরি",
+    "filtersLabel": "ফিল্টার",
+    "clear": "ফিল্টার মুছুন",
+    "categoryLabel": "ক্যাটাগরি",
+    "allCategories": "সব",
+    "ratingLabel": "রেটিং",
+    "ratingAny": "যেকোনো রেটিং",
+    "ratingFourPlus": "৪.০+",
+    "ratingFourHalfPlus": "৪.৫+",
+    "verifiedOnly": "শুধু যাচাইকৃত",
+    "sortLabel": "সাজান",
+    "sortRelevance": "প্রাসঙ্গিকতা",
+    "sortRating": "সেরা রেটিং",
+    "sortNearest": "নিকটতম",
+    "empty": "আপনার অনুসন্ধানের সাথে মিলে এমন কোনো প্রদানকারী নেই।",
+    "emptyHint": "একটি ফিল্টার সরান অথবা অন্য কিছু খুঁজুন।",
+    "errorTitle": "ফলাফল লোড করা যায়নি",
+    "error": "অনুসন্ধানের সময় সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+  },
   "categories": {
     "sectionTitle": "জনপ্রিয় ক্যাটাগরি",
     "exploreAll": "সব দেখুন",
