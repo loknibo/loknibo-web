@@ -86,12 +86,26 @@ export type ProviderProfile = ProviderSummary & {
 
 export type SearchSort = "relevance" | "rating" | "nearest";
 
+// A public service area a provider covers, with a real count of distinct
+// providers that list it. Derived only from the public `serviceAreaLabel`
+// values; never from private coordinates, and never fabricated.
+export type ServiceArea = {
+  // Full public label, e.g. "Dhanmondi, Dhaka". Used both for display (split on
+  // the comma) and as the `area` discovery filter value.
+  label: string;
+  count: number;
+};
+
 // Discovery filters. All optional; omitted fields do not constrain results.
 // URL search params are the source of truth for these (see features/seeker/
 // search.ts), so a filtered result is always shareable and back/forward safe.
 export type SearchFilters = {
   query?: string;
   category?: string;
+  // Public service-area label to match against each provider's
+  // `serviceAreaLabel`. Honest location filtering over public areas only; the
+  // mock cannot and does not compute real proximity or distance.
+  area?: string;
   minRating?: number;
   verifiedOnly?: boolean;
   sort?: SearchSort;
@@ -106,6 +120,10 @@ export type SearchResults = {
 export type SeekerService = {
   listCategories(signal?: AbortSignal): Promise<ServiceCategory[]>;
   getCategory(slug: string, signal?: AbortSignal): Promise<ServiceCategory | null>;
+  // Distinct public service areas with real provider counts, for the discovery
+  // hub's "browse by area" entry points. The real backend supplies the actual
+  // coverage set; this stays unavailable in production until it does.
+  listServiceAreas(signal?: AbortSignal): Promise<ServiceArea[]>;
   listNearbyProviders(
     input: { location: SeekerLocation | null },
     signal?: AbortSignal,

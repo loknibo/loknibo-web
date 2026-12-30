@@ -1,11 +1,13 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { Cancel01Icon, Location01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 
 import { CategoryChips } from "../components/category-chips";
@@ -68,7 +70,9 @@ export function SeekerSearchPage() {
 
   const sort: SearchSort = search.sort ?? "relevance";
   const activeRating = search.rating ?? 0;
-  const hasFilters = Boolean(search.category || search.rating || search.verified || search.sort);
+  const hasFilters = Boolean(
+    search.category || search.rating || search.verified || search.sort || search.area,
+  );
 
   const clearFilters = () => {
     void navigate({ search: (prev) => ({ q: prev.q }) });
@@ -112,6 +116,24 @@ export function SeekerSearchPage() {
           onSelect={(slug) => update({ category: slug === search.category ? undefined : slug })}
           selected={search.category}
         />
+
+        {search.area ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-muted-foreground">
+              {t("seeker:search.areaLabel")}
+            </span>
+            <button
+              aria-label={t("seeker:search.areaRemove", { area: search.area })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary bg-brand-soft/40 px-3 py-1.5 text-sm font-medium text-brand-primary outline-none transition-colors hover:bg-brand-soft/60 focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => update({ area: undefined })}
+              type="button"
+            >
+              <Icon aria-hidden="true" className="size-4" icon={Location01Icon} />
+              {search.area}
+              <Icon aria-hidden="true" className="size-3.5" icon={Cancel01Icon} />
+            </button>
+          </div>
+        ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-muted-foreground">

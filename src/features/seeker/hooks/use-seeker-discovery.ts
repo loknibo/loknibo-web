@@ -5,6 +5,8 @@ import type { SearchFilters, SeekerLocation } from "../types";
 
 export const seekerCategoriesQueryKey = ["seeker", "categories"] as const;
 
+export const seekerServiceAreasQueryKey = ["seeker", "areas"] as const;
+
 export function seekerNearbyProvidersQueryKey(locationLabel: string | null) {
   return ["seeker", "providers", "nearby", locationLabel ?? "any"] as const;
 }
@@ -33,6 +35,14 @@ export function useCategoriesQuery() {
   return useQuery({
     queryKey: seekerCategoriesQueryKey,
     queryFn: ({ signal }) => seekerService.listCategories(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useServiceAreasQuery() {
+  return useQuery({
+    queryKey: seekerServiceAreasQueryKey,
+    queryFn: ({ signal }) => seekerService.listServiceAreas(signal),
     staleTime: 5 * 60 * 1000,
   });
 }

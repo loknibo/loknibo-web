@@ -50,6 +50,34 @@
     "locationChange": "Change",
     "locationUnset": "Set your location"
   },
+  "explore": {
+    "title": "Explore",
+    "description": "See what's available and where. Browse providers by area, category and rating.",
+    "areas": {
+      "title": "Browse by area",
+      "helper": "See who serves each neighbourhood. Providers list the areas they cover.",
+      "activeHint": "Showing {{label}} first. Change it at the top of the page.",
+      "setHint": "Set your area at the top of the page to see it highlighted.",
+      "yourArea": "Your area",
+      "providerCount_one": "{{count}} provider",
+      "providerCount_other": "{{count}} providers",
+      "errorTitle": "Couldn't load areas",
+      "error": "Something went wrong while loading service areas."
+    },
+    "quickFinds": {
+      "title": "Quick finds",
+      "verified": "Verified providers",
+      "ratedHigh": "Rated 4.5+",
+      "topRated": "Top rated"
+    },
+    "categories": {
+      "title": "Browse by category"
+    },
+    "topRated": {
+      "title": "Top-rated providers",
+      "seeAll": "See all"
+    }
+  },
   "profile": {
     "experience": "{{count}} years experience",
     "requestService": "Request service",
@@ -90,6 +118,8 @@
     "clear": "Clear filters",
     "categoryLabel": "Category",
     "allCategories": "All",
+    "areaLabel": "Area",
+    "areaRemove": "Remove area filter: {{area}}",
     "ratingLabel": "Rating",
     "ratingAny": "Any rating",
     "ratingFourPlus": "4.0+",
