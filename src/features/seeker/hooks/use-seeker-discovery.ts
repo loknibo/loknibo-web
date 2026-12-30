@@ -21,10 +21,11 @@ export function seekerProviderQueryKey(providerId: string) {
   return ["seeker", "provider", providerId] as const;
 }
 
-export function useProviderQuery(providerId: string) {
+export function useProviderQuery(providerId: string, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: seekerProviderQueryKey(providerId),
     queryFn: ({ signal }) => seekerService.getProvider(providerId, signal),
+    enabled: options?.enabled ?? true,
   });
 }
 
