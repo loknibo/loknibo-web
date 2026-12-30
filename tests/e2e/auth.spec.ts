@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 const preferenceKey = "loknibo:last-auth-method";
 const sessionKey = "loknibo:mock-auth-session";
-const appUrlPattern = /\/en\/app$/;
+const appUrlPattern = /\/en\/seeker$/;
 const onboardingUrlPattern = /\/en\/onboarding$/;
 const verifyPhonePattern = /\/en\/auth\/verify\?method=phone&purpose=(login|register)$/;
 const verifyEmailLoginPattern = /\/en\/auth\/verify\?method=email&purpose=login$/;
@@ -327,7 +327,7 @@ test("keeps verification state through reload and replaces localized history", a
   await expect(page.locator("strong", { hasText: "+8801712345678" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "আপনার মোবাইল নম্বর যাচাই করুন" })).toBeVisible();
   await page.getByLabel("যাচাই কোড").fill("123456");
-  await expect(page).toHaveURL("/bn/app");
+  await expect(page).toHaveURL("/bn/seeker");
   await page.goBack();
   await expect(page).toHaveURL("/en/auth/login");
   await expect(page.getByRole("heading", { name: "Sign in to Loknibo" })).toBeVisible();

@@ -65,6 +65,15 @@
     "settings": "সেটিংস",
     "skipToContent": "মূল বিষয়বস্তুতে যান",
     "toggleSidebar": "নেভিগেশন সাইডবার খুলুন বা বন্ধ করুন",
-    "workspace": "ওয়ার্কস্পেস"
+    "workspace": "ওয়ার্কস্পেস",
+    "seeker": {
+      "home": "হোম",
+      "explore": "অন্বেষণ",
+      "requests": "আমার অনুরোধ",
+      "saved": "সংরক্ষিত"
+    },
+    "provider": {
+      "overview": "সংক্ষিপ্ত পরিচিতি"
+    }
   }
 }

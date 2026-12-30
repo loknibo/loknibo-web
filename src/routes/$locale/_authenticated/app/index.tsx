@@ -1,15 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AppHomePage } from "@/features/account/pages";
-import { createPageHead } from "@/i18n/seo";
+import { requireAuthenticatedSession, workspacePathForMode } from "@/features/auth/authorization";
+import { getLocalizedPath } from "@/i18n/locale-utils";
 
+// `/app` is the historical post-authentication entry point (auth and onboarding
+// still redirect here). It now forwards to the workspace for the account's
+// active mode so seekers land on `/seeker` and providers on `/provider`.
 export const Route = createFileRoute("/$locale/_authenticated/app/")({
-  component: AppHomePage,
-  head: ({ match }) =>
-    createPageHead({
-      i18n: match.context.i18n,
-      locale: match.context.locale,
-      page: "workspace",
-      pathname: match.pathname,
-    }),
+  beforeLoad: ({ context }) => {
+    const session = requireAuthenticatedSession(context.authSession, context.locale);
+    throw redirect({
+      href: getLocalizedPath(workspacePathForMode(session.user.mode), context.locale),
+      replace: true,
+    });
+  },
 });

@@ -65,6 +65,15 @@
     "settings": "Settings",
     "skipToContent": "Skip to content",
     "toggleSidebar": "Toggle navigation sidebar",
-    "workspace": "Workspace"
+    "workspace": "Workspace",
+    "seeker": {
+      "home": "Home",
+      "explore": "Explore",
+      "requests": "My requests",
+      "saved": "Saved"
+    },
+    "provider": {
+      "overview": "Overview"
+    }
   }
 }

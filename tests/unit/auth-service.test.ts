@@ -4,6 +4,7 @@ import { verificationChallengeSchema } from "@/features/auth/schemas";
 import {
   createMockAuthService,
   createUnavailableAuthService,
+  setActiveSessionMode,
 } from "@/features/auth/services/mock-auth-service";
 
 const validPassword = "Password1";
@@ -426,6 +427,52 @@ describe("mock auth service", () => {
     await expect(service.logout()).resolves.toBeUndefined();
     expect(service.getStoredSession()).toBeNull();
     expect(service.getCurrentIdentity()).toBeNull();
+  });
+});
+
+describe("active mode switching", () => {
+  async function signedInStorage() {
+    const storage = createStorage();
+    const service = createMockAuthService({ delay: 0, storage });
+    const challenge = await service.register({
+      method: "email",
+      name: "Nadia Rahman",
+      identifier: "nadia@loknibo.test",
+      password: validPassword,
+    });
+    await service.verifyCode({ ...challenge, code: validCode });
+    return storage;
+  }
+
+  it("switches the active mode while preserving supported modes", async () => {
+    const storage = await signedInStorage();
+
+    const updated = setActiveSessionMode("provider", storage);
+
+    expect(updated?.user.mode).toBe("provider");
+    expect(updated?.user.modes).toEqual(["seeker", "provider"]);
+    // The change is persisted for the next guard to read.
+    expect(createMockAuthService({ delay: 0, storage }).getStoredSession()?.user.mode).toBe(
+      "provider",
+    );
+  });
+
+  it("refuses to switch into an unsupported mode", () => {
+    const storage = createStorage();
+    storage.setItem(
+      "loknibo:mock-auth-session",
+      JSON.stringify({
+        user: { id: "u", mode: "seeker", modes: ["seeker"], verified: true, onboarded: true },
+      }),
+    );
+
+    const result = setActiveSessionMode("provider", storage);
+
+    expect(result?.user.mode).toBe("seeker");
+  });
+
+  it("returns null when there is no session", () => {
+    expect(setActiveSessionMode("provider", createStorage())).toBeNull();
   });
 });
 
