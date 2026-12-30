@@ -24,7 +24,14 @@ export const seekerSearchSchema = z.object({
     .catch(undefined),
   area: z.string().optional().catch(undefined),
   sort: z.enum(searchSortValues).optional().catch(undefined),
-  rating: z.coerce.number().min(0).max(5).optional().catch(undefined),
+  // Only the two minimum ratings the UI offers are accepted; any other value
+  // (e.g. a hand-edited `?rating=3`) falls back to no rating filter so the
+  // control never shows an active pill with a label it can't represent.
+  rating: z.coerce
+    .number()
+    .refine((value) => value === 4 || value === 4.5)
+    .optional()
+    .catch(undefined),
   verified: z.coerce.boolean().optional().catch(undefined),
 });
 

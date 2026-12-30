@@ -40,12 +40,14 @@ export function SeekerSearchPage() {
     update({ q: trimmed || undefined });
   };
 
+  // Sort is excluded: it orders results rather than filtering them and resets
+  // itself via the "Relevance" option, so "Clear filters" only affects facets.
   const hasFilters = Boolean(
-    search.category?.length || search.rating || search.verified || search.sort || search.area,
+    search.category?.length || search.rating || search.verified || search.area,
   );
 
   const clearFilters = () => {
-    void navigate({ search: (prev) => ({ q: prev.q }) });
+    void navigate({ search: (prev) => ({ q: prev.q, sort: prev.sort }) });
   };
 
   const providers = data?.providers ?? [];
