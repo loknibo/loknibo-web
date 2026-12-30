@@ -101,7 +101,9 @@ export type ServiceArea = {
 // search.ts), so a filtered result is always shareable and back/forward safe.
 export type SearchFilters = {
   query?: string;
-  category?: string;
+  // One or more category slugs; a provider matches when its category is in the
+  // list. Empty or omitted means no category constraint.
+  category?: string[];
   // Public service-area label to match against each provider's
   // `serviceAreaLabel`. Honest location filtering over public areas only; the
   // mock cannot and does not compute real proximity or distance.

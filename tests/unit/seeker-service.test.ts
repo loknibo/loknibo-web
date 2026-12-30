@@ -13,9 +13,15 @@ describe("mock seeker service — search", () => {
   });
 
   it("filters by category", async () => {
-    const results = await service().search({ category: "plumbing" });
+    const results = await service().search({ category: ["plumbing"] });
     expect(results.providers).toHaveLength(1);
     expect(results.providers[0]?.categorySlug).toBe("plumbing");
+  });
+
+  it("matches any of several selected categories", async () => {
+    const results = await service().search({ category: ["plumbing", "cleaning"] });
+    const slugs = results.providers.map((provider) => provider.categorySlug);
+    expect([...slugs].sort()).toEqual(["cleaning", "plumbing"]);
   });
 
   it("excludes unverified providers when verifiedOnly is set", async () => {
@@ -62,7 +68,7 @@ describe("mock seeker service — search", () => {
   });
 
   it("combines area with other filters without widening results", async () => {
-    const results = await service().search({ area: "Dhanmondi, Dhaka", category: "ac-cooling" });
+    const results = await service().search({ area: "Dhanmondi, Dhaka", category: ["ac-cooling"] });
     expect(results.providers.map((provider) => provider.id)).toEqual(["prov-ac-01"]);
   });
 });

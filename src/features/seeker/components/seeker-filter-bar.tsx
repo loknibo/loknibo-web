@@ -1,13 +1,18 @@
-import {
-  ArrowDown01Icon,
-  Cancel01Icon,
-  CheckmarkBadge01Icon,
-  Location01Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, CheckmarkBadge01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
+} from "@/components/ui/combobox";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +21,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useScrollFade } from "@/hooks/use-scroll-fade";
 
+import { useServiceAreasQuery } from "../hooks/use-seeker-discovery";
 import { type SeekerSearchParams, searchSortValues } from "../search";
 import type { ServiceCategory } from "../types";
 
@@ -28,7 +42,7 @@ type SeekerFilterBarProps = {
   onClear: () => void;
 };
 
-const ALL_CATEGORIES = "__all__";
+const AREA_ALL = "__all__";
 const ratingValues = ["0", "4", "4.5"] as const;
 
 const triggerClassName =
@@ -49,14 +63,17 @@ export function SeekerFilterBar({
   onClear,
 }: SeekerFilterBarProps) {
   const { t } = useTranslation("seeker");
+  const { data: areas } = useServiceAreasQuery();
+  const categoryList = useScrollFade();
+
+  const categoryName = (slug: string) => t(`categories.items.${slug}`, { defaultValue: slug });
 
   const sort = search.sort ?? "relevance";
   const sortActive = Boolean(search.sort);
 
-  const categoryActive = Boolean(search.category);
-  const categoryName = search.category
-    ? t(`categories.items.${search.category}`, { defaultValue: search.category })
-    : t("search.allCategories");
+  const selectedCategories = search.category ?? [];
+  const categoryActive = selectedCategories.length > 0;
+  const categorySlugs = categories.map((category) => category.slug);
 
   const ratingValue = search.rating ? String(search.rating) : "0";
   const ratingActive = Boolean(search.rating);
@@ -68,6 +85,17 @@ export function SeekerFilterBar({
         : t("search.ratingAny");
 
   const verifiedActive = Boolean(search.verified);
+
+  // Keep the current area selectable even if it is not in the derived list
+  // (e.g. a hand-edited or legacy shared URL), so the control never loses it.
+  const areaOptions = (() => {
+    const labels = areas?.map((area) => area.label) ?? [];
+    if (search.area && !labels.includes(search.area)) {
+      return [search.area, ...labels];
+    }
+    return labels;
+  })();
+  const areaActive = Boolean(search.area);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -93,33 +121,78 @@ export function SeekerFilterBar({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Category */}
+      {/* Category — searchable multi-select */}
       {categories.length > 0 ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger
+        <Combobox
+          items={categorySlugs}
+          itemToStringLabel={categoryName}
+          multiple
+          onValueChange={(value) =>
+            onChange({ category: value.length > 0 ? [...value].sort() : undefined })
+          }
+          value={selectedCategories}
+        >
+          <ComboboxTrigger
+            aria-label={t("search.categoryLabel")}
             className={cn(triggerClassName, categoryActive && triggerActiveClassName)}
           >
-            {`${t("search.categoryLabel")}: ${categoryName}`}
-            <Icon aria-hidden="true" className="size-4 opacity-70" icon={ArrowDown01Icon} />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="max-h-72">
-            <DropdownMenuRadioGroup
-              onValueChange={(value) =>
-                onChange({ category: value === ALL_CATEGORIES ? undefined : value })
+            <ComboboxValue>
+              {(value: string[]) =>
+                value.length === 0
+                  ? t("search.categoryLabel")
+                  : value.length === 1
+                    ? `${t("search.categoryLabel")}: ${categoryName(value[0] ?? "")}`
+                    : `${t("search.categoryLabel")}: ${value.length}`
               }
-              value={search.category ?? ALL_CATEGORIES}
+            </ComboboxValue>
+            <Icon aria-hidden="true" className="size-4 opacity-70" icon={ArrowDown01Icon} />
+          </ComboboxTrigger>
+          <ComboboxContent>
+            <ComboboxInput placeholder={t("search.categoryPlaceholder")} />
+            <ComboboxEmpty>{t("search.categoryEmpty")}</ComboboxEmpty>
+            <ComboboxList
+              className="scroll-fade"
+              onScroll={categoryList.onScroll}
+              ref={categoryList.ref}
             >
-              <DropdownMenuRadioItem value={ALL_CATEGORIES}>
-                {t("search.allCategories")}
-              </DropdownMenuRadioItem>
-              {categories.map((category) => (
-                <DropdownMenuRadioItem key={category.id} value={category.slug}>
-                  {t(`categories.items.${category.slug}`, { defaultValue: category.slug })}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {(slug: string) => (
+                <ComboboxItem key={slug} value={slug}>
+                  {categoryName(slug)}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      ) : null}
+
+      {/* Area — single select */}
+      {areaOptions.length > 0 ? (
+        <Select
+          onValueChange={(value) =>
+            onChange({ area: value && value !== AREA_ALL ? value : undefined })
+          }
+          value={search.area ?? AREA_ALL}
+        >
+          <SelectTrigger
+            aria-label={t("search.areaLabel")}
+            className={cn(triggerClassName, areaActive && triggerActiveClassName)}
+            size="sm"
+          >
+            <SelectValue>
+              {(value: string | null) =>
+                value && value !== AREA_ALL ? value : t("search.areaLabel")
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={AREA_ALL}>{t("search.areaAll")}</SelectItem>
+            {areaOptions.map((label) => (
+              <SelectItem key={label} value={label}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : null}
 
       {/* Rating */}
@@ -160,20 +233,6 @@ export function SeekerFilterBar({
         <Icon aria-hidden="true" className="size-4 opacity-80" icon={CheckmarkBadge01Icon} />
         {t("search.verifiedOnly")}
       </button>
-
-      {/* Area filter (set from Explore deep links) */}
-      {search.area ? (
-        <button
-          aria-label={t("search.areaRemove", { area: search.area })}
-          className={cn(triggerClassName, triggerActiveClassName)}
-          onClick={() => onChange({ area: undefined })}
-          type="button"
-        >
-          <Icon aria-hidden="true" className="size-4" icon={Location01Icon} />
-          {search.area}
-          <Icon aria-hidden="true" className="size-3.5 opacity-80" icon={Cancel01Icon} />
-        </button>
-      ) : null}
 
       {hasFilters ? (
         <Button className="ms-auto" onClick={onClear} size="sm" type="button" variant="ghost">

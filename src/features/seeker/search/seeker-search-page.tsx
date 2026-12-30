@@ -41,7 +41,7 @@ export function SeekerSearchPage() {
   };
 
   const hasFilters = Boolean(
-    search.category || search.rating || search.verified || search.sort || search.area,
+    search.category?.length || search.rating || search.verified || search.sort || search.area,
   );
 
   const clearFilters = () => {
