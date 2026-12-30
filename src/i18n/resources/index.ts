@@ -8,6 +8,7 @@ import marketingBn from "./bn/marketing.json";
 import navigationBn from "./bn/navigation.json";
 import notificationsBn from "./bn/notifications.json";
 import profileBn from "./bn/profile.json";
+import seekerBn from "./bn/seeker.json";
 import settingsBn from "./bn/settings.json";
 import validationBn from "./bn/validation.json";
 import authEn from "./en/auth.json";
@@ -20,6 +21,7 @@ import marketingEn from "./en/marketing.json";
 import navigationEn from "./en/navigation.json";
 import notificationsEn from "./en/notifications.json";
 import profileEn from "./en/profile.json";
+import seekerEn from "./en/seeker.json";
 import settingsEn from "./en/settings.json";
 import validationEn from "./en/validation.json";
 
@@ -35,6 +37,7 @@ export const resources = {
     navigation: navigationEn,
     notifications: notificationsEn,
     profile: profileEn,
+    seeker: seekerEn,
     settings: settingsEn,
     validation: validationEn,
   },
@@ -49,6 +52,7 @@ export const resources = {
     navigation: navigationBn,
     notifications: notificationsBn,
     profile: profileBn,
+    seeker: seekerBn,
     settings: settingsBn,
     validation: validationBn,
   },

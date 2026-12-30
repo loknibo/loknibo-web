@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { getBrowserStorage } from "@/lib/browser-storage";
 
-import type { AuthSession } from "../authorization";
+import type { AccountMode, AuthSession } from "../authorization";
 import {
   loginSchema,
   normalizeBangladeshiPhone,
@@ -37,6 +37,9 @@ const authSessionSchema = z.object({
   user: z.object({
     id: z.string(),
     mode: z.enum(["seeker", "provider"]),
+    // Supported modes are optional for sessions persisted before mode switching
+    // existed; `getSupportedModes` falls back to the active mode when absent.
+    modes: z.array(z.enum(["seeker", "provider"])).optional(),
     verified: z.boolean(),
     // Sessions persisted before onboarding existed lack this flag; treat them
     // as not yet onboarded rather than discarding the session.
@@ -92,6 +95,9 @@ export function createMockAuthService({
       user: {
         id: "mock-user-1",
         mode: "seeker",
+        // The demo account supports both workspaces so mode switching can be
+        // exercised end to end; the real backend supplies the actual set.
+        modes: ["seeker", "provider"],
         verified: true,
         onboarded: !requiresOnboarding,
       },
@@ -316,6 +322,35 @@ export function markSessionOnboarded(
 
   const updated: AuthSession = {
     user: { ...session.user, onboarded },
+  };
+  persistSession(storage, updated);
+
+  return updated;
+}
+
+// Switches the account's active workspace without touching its supported modes
+// or any other account data. Refuses to switch into a mode the account does not
+// support, so the session can never claim access it was not granted. The
+// session storage key is owned by this module; keep all writes to it here.
+export function setActiveSessionMode(
+  mode: AccountMode,
+  storage: Storage | null = getBrowserStorage(),
+): AuthSession | null {
+  const session = readSession(storage);
+
+  if (!session) {
+    return null;
+  }
+
+  const supported =
+    session.user.modes && session.user.modes.length > 0 ? session.user.modes : [session.user.mode];
+
+  if (!supported.includes(mode)) {
+    return session;
+  }
+
+  const updated: AuthSession = {
+    user: { ...session.user, mode },
   };
   persistSession(storage, updated);
 

@@ -1,9 +1,11 @@
 import { useRouterState } from "@tanstack/react-router";
 
 import {
-  BriefcaseBusinessIcon,
+  Bookmark02Icon,
+  Compass01Icon,
   DashboardSquare02Icon,
-  User02Icon,
+  Home09Icon,
+  Task01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -29,36 +31,67 @@ import {
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccountMenu } from "@/features/account/components/account-menu";
+import type { AccountMode } from "@/features/auth/authorization";
+import { workspacePathForMode } from "@/features/auth/authorization";
+import { authService } from "@/features/auth/services/mock-auth-service";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { stripLocalePrefix } from "@/i18n/locale-utils";
+
+type NavigationLabelKey =
+  "seeker.home" | "seeker.explore" | "seeker.requests" | "seeker.saved" | "provider.overview";
 
 type NavigationItem = {
   exact?: boolean;
   href: LocalizedLinkPath;
   icon: IconSvgElement;
-  label: NavigationLabel;
+  // A key under the `navigation:app` namespace, resolved per render.
+  labelKey: NavigationLabelKey;
 };
 
-type NavigationLabel = "clientMode" | "findWorkMode" | "overview";
-
-const workspaceItems = [
+const seekerItems = [
   {
     exact: true,
-    href: "/app",
-    icon: DashboardSquare02Icon,
-    label: "overview",
+    href: "/seeker",
+    icon: Home09Icon,
+    labelKey: "seeker.home",
   },
   {
-    href: "/app/client",
-    icon: User02Icon,
-    label: "clientMode",
+    href: "/seeker/categories",
+    icon: Compass01Icon,
+    labelKey: "seeker.explore",
   },
   {
-    href: "/app/find-work",
-    icon: BriefcaseBusinessIcon,
-    label: "findWorkMode",
+    href: "/seeker/requests",
+    icon: Task01Icon,
+    labelKey: "seeker.requests",
+  },
+  {
+    href: "/seeker/saved",
+    icon: Bookmark02Icon,
+    labelKey: "seeker.saved",
   },
 ] as const satisfies readonly NavigationItem[];
+
+const providerItems = [
+  {
+    exact: true,
+    href: "/provider",
+    icon: DashboardSquare02Icon,
+    labelKey: "provider.overview",
+  },
+] as const satisfies readonly NavigationItem[];
+
+function navigationItemsForMode(mode: AccountMode): readonly NavigationItem[] {
+  return mode === "provider" ? providerItems : seekerItems;
+}
+
+// The shell outlives seeker/provider navigation, so it reads the active mode
+// from the session on each render. A full reload loses the in-memory router
+// context but the stored session persists; default to the seeker workspace
+// while it is briefly unavailable.
+function useActiveMode(): AccountMode {
+  return authService.getStoredSession()?.user.mode ?? "seeker";
+}
 
 function isCurrentPath(pathname: string, href: string, exact = false) {
   if (exact) {
@@ -71,7 +104,7 @@ function isCurrentPath(pathname: string, href: string, exact = false) {
 function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: string }) {
   const { t } = useTranslation("navigation");
   const prefersReducedMotion = useReducedMotion();
-  const label = t(`app.${item.label}`);
+  const label = t(`app.${item.labelKey}`);
   const active = isCurrentPath(pathname, item.href, item.exact);
 
   return (
@@ -104,6 +137,8 @@ function NavigationLink({ item, pathname }: { item: NavigationItem; pathname: st
 
 function ApplicationSidebar() {
   const { t } = useTranslation(["common", "navigation"]);
+  const activeMode = useActiveMode();
+  const navigationItems = navigationItemsForMode(activeMode);
   const pathname = stripLocalePrefix(
     useRouterState({ select: (routerState) => routerState.location.pathname }),
   );
@@ -121,7 +156,7 @@ function ApplicationSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="text-sidebar-foreground"
-              render={<LocalizedLink to="/app" />}
+              render={<LocalizedLink to={workspacePathForMode(activeMode)} />}
               size="lg"
             >
               <span
@@ -142,8 +177,8 @@ function ApplicationSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent className="ps-2 group-data-[collapsible=icon]:ps-0">
             <SidebarMenu>
-              {workspaceItems.map((item) => (
-                <SidebarMenuItem key={item.label}>
+              {navigationItems.map((item) => (
+                <SidebarMenuItem key={item.labelKey}>
                   <NavigationLink item={item} pathname={pathname} />
                 </SidebarMenuItem>
               ))}
