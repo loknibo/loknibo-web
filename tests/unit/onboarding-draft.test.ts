@@ -39,6 +39,38 @@ describe("onboarding draft storage", () => {
     });
   });
 
+  it("round-trips a map-confirmed search location", () => {
+    const storage = createStorage();
+    const location = {
+      method: "search",
+      latitude: 23.75,
+      longitude: 90.39,
+      address: "Dhanmondi, Dhaka",
+      placeId: "place-123",
+      capturedAt: "2026-12-30T00:00:00.000Z",
+    } as const;
+
+    writeOnboardingDraft({ mode: "seeker", location }, storage);
+
+    expect(readOnboardingDraft(storage)).toEqual({ mode: "seeker", location });
+  });
+
+  it("round-trips a browser geolocation point", () => {
+    const storage = createStorage();
+    const location = {
+      method: "current",
+      latitude: 23.8103,
+      longitude: 90.4125,
+      address: null,
+      placeId: null,
+      capturedAt: "2026-12-30T00:00:00.000Z",
+    } as const;
+
+    writeOnboardingDraft({ mode: "provider", location }, storage);
+
+    expect(readOnboardingDraft(storage)).toEqual({ mode: "provider", location });
+  });
+
   it("discards malformed stored data", () => {
     const storage = createStorage();
     storage.setItem("loknibo:onboarding-draft:v1", "{not json");

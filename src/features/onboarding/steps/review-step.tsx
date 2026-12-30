@@ -43,9 +43,9 @@ export function ReviewStep({
   const locationValue =
     location === null
       ? t("onboarding.review.notAdded")
-      : location.method === "current"
-        ? t("onboarding.location.current.addedTitle")
-        : location.area;
+      : location.method === "manual"
+        ? location.area
+        : (location.address ?? t("onboarding.location.current.addedTitle"));
 
   const rows: Array<{
     step: OnboardingStepId;

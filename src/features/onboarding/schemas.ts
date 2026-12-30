@@ -11,15 +11,27 @@ export const manualLocationSchema = z.object({
   area: z.string().trim().min(2, "areaTooShort").max(120, "areaTooLong"),
 });
 
+const geoPointShape = {
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  address: z.string().nullable(),
+  placeId: z.string().nullable(),
+  capturedAt: z.string().min(1),
+};
+
 export const currentLocationSchema = z.object({
   method: z.literal("current"),
-  latitude: z.number(),
-  longitude: z.number(),
-  capturedAt: z.string().min(1),
+  ...geoPointShape,
+});
+
+export const searchLocationSchema = z.object({
+  method: z.literal("search"),
+  ...geoPointShape,
 });
 
 export const onboardingLocationSchema = z.discriminatedUnion("method", [
   currentLocationSchema,
+  searchLocationSchema,
   manualLocationSchema,
 ]);
 

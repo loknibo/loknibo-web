@@ -7,6 +7,9 @@ const clientEnvironmentShape = {
   VITE_APP_URL: z.url(),
   VITE_API_BASE_URL: z.url(),
   VITE_GOOGLE_CLIENT_ID: z.string(),
+  // Browser-safe Maps key. Optional: when absent the onboarding location step
+  // degrades to a plain text area input instead of the Google Maps picker.
+  VITE_GOOGLE_MAPS_API_KEY: z.string().optional().default(""),
 };
 
 const clientEnvironmentSchema = z.object(clientEnvironmentShape).transform((value) => ({
@@ -14,6 +17,7 @@ const clientEnvironmentSchema = z.object(clientEnvironmentShape).transform((valu
   appUrl: value.VITE_APP_URL.replace(trailingSlashPattern, ""),
   apiBaseUrl: value.VITE_API_BASE_URL.replace(trailingSlashPattern, ""),
   googleClientId: value.VITE_GOOGLE_CLIENT_ID || null,
+  googleMapsApiKey: value.VITE_GOOGLE_MAPS_API_KEY || null,
 }));
 
 const environmentSchema = z.object({
