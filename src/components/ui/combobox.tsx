@@ -12,7 +12,7 @@ function ComboboxContent({
   align = "start",
   alignOffset = 0,
   side = "bottom",
-  sideOffset = 6,
+  sideOffset = 4,
   className,
   children,
   ...props
@@ -30,7 +30,7 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           className={cn(
-            "z-50 max-h-(--available-height) w-(--anchor-width) min-w-56 origin-(--transform-origin) rounded-2xl bg-popover p-1 text-popover-foreground shadow-2xl ring-1 ring-foreground/5 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 dark:ring-foreground/10",
+            "z-50 flex max-h-(--available-height) w-(--anchor-width) min-w-56 origin-(--transform-origin) flex-col overflow-hidden rounded-2xl bg-popover p-1 text-popover-foreground shadow-2xl ring-1 ring-foreground/5 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 dark:ring-foreground/10",
             className,
           )}
           {...props}
@@ -69,7 +69,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   return (
     <ComboboxPrimitive.List
       data-slot="combobox-list"
-      className={cn("max-h-64 overflow-y-auto overscroll-contain py-1", className)}
+      className={cn("max-h-64 min-h-0 overflow-y-auto overscroll-contain py-1", className)}
       {...props}
     />
   );
@@ -79,7 +79,14 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
       data-slot="combobox-empty"
-      className={cn("px-3 py-6 text-center text-muted-foreground text-sm", className)}
+      // Base UI keeps this live-region element mounted even when the list has
+      // items (its children collapse to null), so pad it only when it actually
+      // renders a message — otherwise the empty element reserves blank space
+      // between the input and the first option.
+      className={cn(
+        "px-3 text-center text-muted-foreground text-sm [&:not(:empty)]:py-6",
+        className,
+      )}
       {...props}
     />
   );
