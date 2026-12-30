@@ -53,6 +53,7 @@ const providerSeed: ProviderSummary[] = [
     startingPrice: 600,
     priceUnit: "visit",
     verified: true,
+    servicePreview: ["AC servicing & cleaning", "AC repair"],
   },
   {
     id: "prov-elec-01",
@@ -65,6 +66,7 @@ const providerSeed: ProviderSummary[] = [
     startingPrice: 400,
     priceUnit: "visit",
     verified: true,
+    servicePreview: ["Wiring repair", "Light installation"],
   },
   {
     id: "prov-plumb-01",
@@ -77,6 +79,7 @@ const providerSeed: ProviderSummary[] = [
     startingPrice: 500,
     priceUnit: "visit",
     verified: true,
+    servicePreview: ["Leak repair", "Tap installation"],
   },
   {
     id: "prov-clean-01",
@@ -89,6 +92,7 @@ const providerSeed: ProviderSummary[] = [
     startingPrice: 1200,
     priceUnit: "job",
     verified: false,
+    servicePreview: ["Home cleaning", "Kitchen cleaning"],
   },
   {
     id: "prov-appliance-01",
@@ -101,6 +105,7 @@ const providerSeed: ProviderSummary[] = [
     startingPrice: null,
     priceUnit: null,
     verified: false,
+    servicePreview: ["Refrigerator repair", "Washing machine repair"],
   },
   {
     id: "prov-carpentry-01",
@@ -113,6 +118,7 @@ const providerSeed: ProviderSummary[] = [
     startingPrice: 350,
     priceUnit: "hour",
     verified: true,
+    servicePreview: ["Furniture repair", "Custom shelving"],
   },
 ];
 

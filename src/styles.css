@@ -368,6 +368,78 @@
   .step-number {
     @apply inline-grid size-9 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground;
   }
+
+  /*
+   * Honest, generated provider cover: a brand-tinted gradient plus a faint dot
+   * texture, keyed to a category accent via data-accent. It is never a photo or
+   * a representation of a provider's work; no cover imagery is fabricated. When
+   * an approved contract adds a real cover URL, it replaces this background.
+   */
+  .provider-cover {
+    --cover-accent: var(--brand-primary);
+    --cover-strength: 30%;
+    --cover-dots: color-mix(in oklch, var(--brand-text) 12%, transparent);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        120% 160% at 100% 0%,
+        color-mix(in oklch, var(--cover-accent) var(--cover-strength), transparent) 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        90% 130% at 0% 100%,
+        color-mix(in oklch, var(--brand-primary) 12%, transparent) 0%,
+        transparent 60%
+      ),
+      linear-gradient(
+        135deg,
+        var(--brand-soft),
+        color-mix(in oklch, var(--brand-soft) 78%, var(--cover-accent))
+      );
+  }
+
+  .provider-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(var(--cover-dots) 1px, transparent 1.25px);
+    background-size: 14px 14px;
+    mask-image: linear-gradient(to left, #000 0%, transparent 70%);
+  }
+
+  [dir="rtl"] .provider-cover::before {
+    mask-image: linear-gradient(to right, #000 0%, transparent 70%);
+  }
+
+  .dark .provider-cover {
+    --cover-strength: 22%;
+    --cover-dots: color-mix(in oklch, var(--brand-text) 8%, transparent);
+  }
+
+  .provider-cover[data-accent="amber"] {
+    --cover-accent: var(--warning);
+  }
+  .provider-cover[data-accent="blue"] {
+    --cover-accent: var(--info);
+  }
+  .provider-cover[data-accent="cyan"] {
+    --cover-accent: color-mix(in oklch, var(--info) 50%, var(--brand-secondary));
+  }
+  .provider-cover[data-accent="green"] {
+    --cover-accent: var(--success);
+  }
+  .provider-cover[data-accent="clay"] {
+    --cover-accent: var(--warning-foreground);
+  }
+  .provider-cover[data-accent="slate"] {
+    --cover-accent: var(--muted-foreground);
+  }
+  .provider-cover[data-accent="teal"] {
+    --cover-accent: var(--brand-secondary);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
