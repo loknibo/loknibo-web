@@ -440,6 +440,35 @@
   .provider-cover[data-accent="teal"] {
     --cover-accent: var(--brand-secondary);
   }
+
+  /* Scrollable region with a hidden scrollbar and a soft edge fade that
+     appears only on the side with more content to scroll toward. The
+     `data-fade-*` attributes are toggled from script (see `useScrollFade`). */
+  .scroll-fade {
+    --scroll-fade-size: 1.5rem;
+
+    @supports (scrollbar-width: none) {
+      scrollbar-width: none;
+    }
+  }
+  .scroll-fade::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-fade[data-fade-top="true"] {
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--scroll-fade-size));
+  }
+  .scroll-fade[data-fade-bottom="true"] {
+    mask-image: linear-gradient(to top, transparent 0, #000 var(--scroll-fade-size));
+  }
+  .scroll-fade[data-fade-top="true"][data-fade-bottom="true"] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--scroll-fade-size),
+      #000 calc(100% - var(--scroll-fade-size)),
+      transparent 100%
+    );
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
