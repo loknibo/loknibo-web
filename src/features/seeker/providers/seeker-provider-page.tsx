@@ -181,7 +181,7 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
         <div className="flex items-end justify-between gap-4">
           <span
             aria-hidden="true"
-            className="-mt-10 grid size-20 shrink-0 place-items-center rounded-full bg-brand-soft text-2xl font-semibold text-brand-primary shadow-sm ring-4 ring-background sm:-mt-12 sm:size-24"
+            className="relative z-10 -mt-10 grid size-20 shrink-0 place-items-center rounded-full bg-brand-soft text-2xl font-semibold text-brand-primary shadow-sm ring-4 ring-background sm:-mt-12 sm:size-24"
           >
             {provider.avatarUrl ? (
               <img
