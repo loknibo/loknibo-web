@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { CategoryChips } from "../components/category-chips";
 import { ProviderCard } from "../components/provider-card";
+import { ProviderCardSkeleton } from "../components/provider-card-skeleton";
 import {
   useCategoriesQuery,
   useCategoryQuery,
@@ -88,10 +88,10 @@ export function SeekerCategoryPage() {
         </h2>
 
         {providersLoading ? (
-          <div aria-busy="true" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="status">
+          <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
             <span className="sr-only">{t("common:loading")}</span>
             {[0, 1, 2].map((item) => (
-              <Skeleton className="h-36 rounded-2xl" key={item} />
+              <ProviderCardSkeleton key={item} />
             ))}
           </div>
         ) : error ? (
@@ -107,7 +107,7 @@ export function SeekerCategoryPage() {
             {t("seeker:states.providersEmpty")}
           </p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {providers.map((provider) => (
               <li key={provider.id}>
                 <ProviderCard provider={provider} />
