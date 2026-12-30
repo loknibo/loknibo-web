@@ -50,6 +50,27 @@
     "locationChange": "পরিবর্তন",
     "locationUnset": "আপনার অবস্থান নির্ধারণ করুন"
   },
+  "profile": {
+    "experience": "{{count}} বছরের অভিজ্ঞতা",
+    "requestService": "সেবার অনুরোধ করুন",
+    "share": "প্রোফাইল শেয়ার করুন",
+    "shareCopied": "প্রোফাইল লিংক কপি হয়েছে",
+    "report": "প্রদানকারীর বিরুদ্ধে রিপোর্ট করুন",
+    "reportComingTitle": "রিপোর্ট করার সুবিধা শীঘ্রই আসছে",
+    "reportComingBody": "প্রদানকারীর বিরুদ্ধে রিপোর্ট করার সুবিধা এখনও নেই। পরে আবার দেখুন।",
+    "close": "বন্ধ করুন",
+    "aboutTitle": "পরিচিতি",
+    "servicesTitle": "প্রদত্ত সেবা",
+    "coverageTitle": "সেবার এলাকা",
+    "reviewsTitle": "রিভিউ",
+    "availabilityTitle": "সহজলভ্যতা",
+    "noAbout": "এই প্রদানকারী এখনও কোনো বিবরণ যোগ করেননি।",
+    "noServices": "এই প্রদানকারী এখনও কোনো সেবা তালিকাভুক্ত করেননি।",
+    "noReviews": "এখনও কোনো রিভিউ নেই।",
+    "notFoundTitle": "প্রদানকারী পাওয়া যায়নি",
+    "notFound": "এই প্রদানকারী উপলব্ধ নয়।",
+    "backToSearch": "অনুসন্ধানে ফিরে যান"
+  },
   "category": {
     "providersTitle": "আপনার কাছের {{category}} প্রদানকারী",
     "requestCta": "এই সেবার অনুরোধ করুন",

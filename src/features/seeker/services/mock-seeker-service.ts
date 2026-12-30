@@ -1,10 +1,20 @@
 import type {
+  ProviderProfile,
   ProviderSummary,
   SearchFilters,
   SearchResults,
   SeekerService,
   ServiceCategory,
 } from "../types";
+
+// Extra public profile detail keyed by provider id, merged with the summary by
+// getProvider. Providers omitted here fall back to an empty profile (no about,
+// no services, no reviews) so the page's empty states are exercised and nothing
+// is fabricated for them.
+type ProviderDetailSeed = Pick<
+  ProviderProfile,
+  "about" | "experienceYears" | "serviceAreas" | "services" | "reviews" | "availabilityNote"
+>;
 
 // Development-only stand-in for the seeker discovery endpoints. Like the auth
 // and profile mocks, it keeps everything in memory and is the only place that
@@ -106,6 +116,73 @@ const providerSeed: ProviderSummary[] = [
   },
 ];
 
+const providerDetailSeed: Record<string, ProviderDetailSeed> = {
+  "prov-ac-01": {
+    about:
+      "Air conditioning specialist with over a decade of servicing split and window units across Dhaka. Fast diagnostics, genuine parts, and a workmanship guarantee.",
+    experienceYears: 11,
+    serviceAreas: ["Dhanmondi, Dhaka", "Lalmatia, Dhaka", "Mohammadpur, Dhaka"],
+    services: [
+      {
+        id: "svc-ac-service",
+        name: "AC servicing & cleaning",
+        description: "Full cleaning, gas check and performance tune-up for split or window units.",
+        price: 600,
+        priceUnit: "visit",
+      },
+      {
+        id: "svc-ac-repair",
+        name: "AC repair",
+        description: "Diagnosis and repair of cooling, compressor and electrical faults.",
+        price: null,
+        priceUnit: null,
+      },
+    ],
+    reviews: [
+      {
+        id: "rev-ac-1",
+        reviewerName: "Tanvir A.",
+        rating: 5,
+        comment: "Arrived on time and fixed the cooling issue quickly. Very professional.",
+        createdAt: "2026-11-18",
+      },
+      {
+        id: "rev-ac-2",
+        reviewerName: "Sadia R.",
+        rating: 4,
+        comment: "Good service, fair price. Would call again.",
+        createdAt: "2026-10-02",
+      },
+    ],
+    availabilityNote: "Usually available within 24 hours",
+  },
+  "prov-plumb-01": {
+    about:
+      "Trusted plumber handling leaks, fittings and bathroom installations with clean, reliable work.",
+    experienceYears: 8,
+    serviceAreas: ["Lalmatia, Dhaka", "Dhanmondi, Dhaka"],
+    services: [
+      {
+        id: "svc-plumb-leak",
+        name: "Leak repair",
+        description: "Locate and repair pipe and tap leaks.",
+        price: 500,
+        priceUnit: "visit",
+      },
+    ],
+    reviews: [
+      {
+        id: "rev-plumb-1",
+        reviewerName: "Imran H.",
+        rating: 5,
+        comment: "Stopped a stubborn leak the same day. Highly recommended.",
+        createdAt: "2026-12-01",
+      },
+    ],
+    availabilityNote: null,
+  },
+};
+
 type MockSeekerServiceOptions = {
   delay?: number;
 };
@@ -198,6 +275,28 @@ export function createMockSeekerService({
       return clone(providerSeed);
     },
 
+    async getProvider(providerId, signal) {
+      await wait(signal);
+      const summary = providerSeed.find((provider) => provider.id === providerId);
+
+      if (!summary) {
+        return null;
+      }
+
+      const detail = providerDetailSeed[providerId];
+      const profile: ProviderProfile = {
+        ...summary,
+        about: detail?.about ?? "",
+        experienceYears: detail?.experienceYears ?? null,
+        serviceAreas: detail?.serviceAreas ?? [summary.serviceAreaLabel],
+        services: detail?.services ?? [],
+        reviews: detail?.reviews ?? [],
+        availabilityNote: detail?.availabilityNote ?? null,
+      };
+
+      return clone(profile);
+    },
+
     async search(filters, signal) {
       await wait(signal);
       const query = filters.query?.trim().toLowerCase();
@@ -242,6 +341,7 @@ export function createUnavailableSeekerService(): SeekerService {
     listCategories: unavailable,
     getCategory: unavailable,
     listNearbyProviders: unavailable,
+    getProvider: unavailable,
     search: unavailable,
     listSavedProviderIds: unavailable,
     listSavedProviders: unavailable,

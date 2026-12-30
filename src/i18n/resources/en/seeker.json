@@ -50,6 +50,27 @@
     "locationChange": "Change",
     "locationUnset": "Set your location"
   },
+  "profile": {
+    "experience": "{{count}} years experience",
+    "requestService": "Request service",
+    "share": "Share profile",
+    "shareCopied": "Profile link copied",
+    "report": "Report provider",
+    "reportComingTitle": "Reporting is coming soon",
+    "reportComingBody": "The tools to report a provider aren't available yet. Please check back later.",
+    "close": "Close",
+    "aboutTitle": "About",
+    "servicesTitle": "Services offered",
+    "coverageTitle": "Service coverage",
+    "reviewsTitle": "Reviews",
+    "availabilityTitle": "Availability",
+    "noAbout": "This provider hasn't added a description yet.",
+    "noServices": "This provider hasn't listed any services yet.",
+    "noReviews": "No reviews yet.",
+    "notFoundTitle": "Provider not found",
+    "notFound": "This provider isn't available.",
+    "backToSearch": "Back to search"
+  },
   "category": {
     "providersTitle": "{{category}} providers near you",
     "requestCta": "Request this service",
