@@ -55,13 +55,14 @@ export function useCategoryQuery(slug: string) {
   });
 }
 
-export function useSearchQuery(filters: SearchFilters) {
+export function useSearchQuery(filters: SearchFilters, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: seekerSearchQueryKey(filters),
     queryFn: ({ signal }) => seekerService.search(filters, signal),
     // Keep the previous results visible while a refined query loads, so filter
     // and sort changes do not flash an empty screen.
     placeholderData: keepPreviousData,
+    enabled: options?.enabled ?? true,
   });
 }
 
