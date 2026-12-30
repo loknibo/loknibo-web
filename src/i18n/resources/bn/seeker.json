@@ -50,6 +50,46 @@
     "locationChange": "পরিবর্তন",
     "locationUnset": "আপনার অবস্থান নির্ধারণ করুন"
   },
+  "categories": {
+    "sectionTitle": "জনপ্রিয় ক্যাটাগরি",
+    "exploreAll": "সব দেখুন",
+    "serviceCount": "{{count}}টি সেবা",
+    "items": {
+      "electrical": "ইলেকট্রিক্যাল",
+      "plumbing": "প্লাম্বিং",
+      "ac-cooling": "এসি ও কুলিং",
+      "appliance-repair": "যন্ত্রপাতি মেরামত",
+      "carpentry": "কাঠমিস্ত্রি",
+      "painting": "রং করা",
+      "cleaning": "পরিষ্কার-পরিচ্ছন্নতা"
+    }
+  },
+  "providers": {
+    "sectionTitle": "আপনার কাছের সেবা প্রদানকারী",
+    "seeAll": "সব দেখুন",
+    "reviews": "{{count}}টি রিভিউ",
+    "noReviews": "এখনও কোনো রিভিউ নেই",
+    "from": "৳{{price}} থেকে",
+    "quote": "দর জানতে চান",
+    "verified": "যাচাইকৃত",
+    "save": "প্রদানকারী সংরক্ষণ করুন",
+    "saved": "সংরক্ষিত",
+    "unsave": "সংরক্ষণ থেকে সরান",
+    "priceUnit": {
+      "visit": "প্রতি ভিজিট",
+      "hour": "প্রতি ঘণ্টা",
+      "job": "প্রতি কাজ"
+    }
+  },
+  "states": {
+    "retry": "আবার চেষ্টা করুন",
+    "categoriesErrorTitle": "ক্যাটাগরি লোড করা যায়নি",
+    "categoriesError": "সেবা ক্যাটাগরি লোড করার সময় সমস্যা হয়েছে।",
+    "categoriesEmpty": "এখনও কোনো সেবা ক্যাটাগরি নেই।",
+    "providersErrorTitle": "প্রদানকারী লোড করা যায়নি",
+    "providersError": "কাছের প্রদানকারী লোড করার সময় সমস্যা হয়েছে।",
+    "providersEmpty": "এই অবস্থানের জন্য এখনও কোনো প্রদানকারী নেই।"
+  },
   "location": {
     "dialogTitle": "সেবার অবস্থান",
     "dialogDescription": "আপনার যেখানে সেবা প্রয়োজন তা বেছে নিন। এটি শুধু আপনার অনুসন্ধানের ফলাফল পরিবর্তন করে, সংরক্ষিত ঠিকানা নয়।",

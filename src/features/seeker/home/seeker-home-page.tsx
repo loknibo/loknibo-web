@@ -1,15 +1,18 @@
 import { useRouter } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 
-import { Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
-import { useProfileQuery } from "@/features/profile/hooks/use-profile";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
+
+import { CategoryGrid } from "../components/category-grid";
+import { LocationSelector } from "../components/location-selector";
+import { NearbyProviders } from "../components/nearby-providers";
 
 function greetingKey(hour: number): "greetingMorning" | "greetingAfternoon" | "greetingEvening" {
   if (hour < 12) {
@@ -28,12 +31,8 @@ export function SeekerHomePage() {
   const locale = useLocale();
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const { data: profile } = useProfileQuery();
 
   const greeting = t(`home.${greetingKey(new Date().getHours())}`);
-  const savedArea = profile?.address
-    ? [profile.address.area, profile.address.city].join(", ")
-    : null;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,16 +43,11 @@ export function SeekerHomePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-6 sm:py-10">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Icon aria-hidden="true" className="text-brand-primary" icon={Location01Icon} />
-          <span className="font-medium text-foreground">
-            {savedArea ?? t("home.locationUnset")}
-          </span>
-        </p>
+      <header className="-ms-2 flex flex-wrap items-center gap-2">
+        <LocationSelector />
       </header>
 
-      <div className="mt-6 max-w-2xl">
+      <div className="mt-4 max-w-2xl">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}</h1>
         <p className="mt-2 text-lg text-muted-foreground">{t("home.prompt")}</p>
       </div>
@@ -78,6 +72,9 @@ export function SeekerHomePage() {
           {t("home.searchSubmit")}
         </Button>
       </form>
+
+      <CategoryGrid />
+      <NearbyProviders />
     </div>
   );
 }
