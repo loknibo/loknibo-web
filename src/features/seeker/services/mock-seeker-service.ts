@@ -210,7 +210,7 @@ function applyFilters(providers: ProviderSummary[], filters: SearchFilters): Pro
   const area = filters.area?.trim().toLowerCase();
 
   const matched = providers.filter((provider) => {
-    if (filters.category && provider.categorySlug !== filters.category) {
+    if (filters.category?.length && !filters.category.includes(provider.categorySlug)) {
       return false;
     }
 

@@ -13,7 +13,15 @@ export const searchSortValues = [
 // than throwing, keeping shared and hand-edited URLs resilient.
 export const seekerSearchSchema = z.object({
   q: z.string().optional().catch(undefined),
-  category: z.string().optional().catch(undefined),
+  // One or more category slugs. A single `?category=electrical` (or a
+  // hand-edited URL) is coerced to a one-item list so shared and legacy links
+  // stay resilient; anything malformed falls back to no category filter.
+  category: z
+    .preprocess(
+      (value) => (value === undefined ? undefined : Array.isArray(value) ? value : [value]),
+      z.array(z.string()).optional(),
+    )
+    .catch(undefined),
   area: z.string().optional().catch(undefined),
   sort: z.enum(searchSortValues).optional().catch(undefined),
   rating: z.coerce.number().min(0).max(5).optional().catch(undefined),
@@ -22,12 +30,12 @@ export const seekerSearchSchema = z.object({
 
 export type SeekerSearchParams = z.infer<typeof seekerSearchSchema>;
 
-// Maps validated URL params to the service's filter shape. Blank query and
-// zero rating are treated as "no constraint".
+// Maps validated URL params to the service's filter shape. Blank query, zero
+// rating, and an empty category list are treated as "no constraint".
 export function toSearchFilters(params: SeekerSearchParams): SearchFilters {
   return {
     query: params.q?.trim() ? params.q.trim() : undefined,
-    category: params.category,
+    category: params.category?.length ? params.category : undefined,
     area: params.area?.trim() ? params.area.trim() : undefined,
     sort: params.sort,
     minRating: params.rating && params.rating > 0 ? params.rating : undefined,

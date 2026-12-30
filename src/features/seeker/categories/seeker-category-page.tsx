@@ -26,7 +26,7 @@ export function SeekerCategoryPage() {
     error,
     isLoading: providersLoading,
     refetch,
-  } = useSearchQuery({ category: slug });
+  } = useSearchQuery({ category: [slug] });
   const { data: allCategories } = useCategoriesQuery();
 
   const categoryName = t(`seeker:categories.items.${slug}`, { defaultValue: slug });
