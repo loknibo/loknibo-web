@@ -46,6 +46,39 @@ describe("mock seeker service — search", () => {
     const withoutQuery = await service().search({});
     expect(withoutQuery.categories).toHaveLength(0);
   });
+
+  it("filters by a full public area label, case-insensitively", async () => {
+    const results = await service().search({ area: "dhanmondi, dhaka" });
+    expect(results.providers.length).toBeGreaterThan(0);
+    expect(
+      results.providers.every((provider) => provider.serviceAreaLabel === "Dhanmondi, Dhaka"),
+    ).toBe(true);
+  });
+
+  it("treats a city fragment as every provider in that city, never proximity", async () => {
+    const results = await service().search({ area: "dhaka" });
+    // All seed providers list a Dhaka area, so a city-level fragment matches all.
+    expect(results.providers.length).toBe((await service().search({})).providers.length);
+  });
+
+  it("combines area with other filters without widening results", async () => {
+    const results = await service().search({ area: "Dhanmondi, Dhaka", category: "ac-cooling" });
+    expect(results.providers.map((provider) => provider.id)).toEqual(["prov-ac-01"]);
+  });
+});
+
+describe("mock seeker service — service areas", () => {
+  it("lists distinct public areas with real provider counts", async () => {
+    const areas = await service().listServiceAreas();
+    const labels = areas.map((area) => area.label);
+
+    // Deduplicated: Dhanmondi has two providers but appears once with count 2.
+    expect(labels).toEqual([...new Set(labels)]);
+    const dhanmondi = areas.find((area) => area.label === "Dhanmondi, Dhaka");
+    expect(dhanmondi?.count).toBe(2);
+    // Sorted alphabetically by label for a stable, non-proximity ordering.
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+  });
 });
 
 describe("mock seeker service — saved providers", () => {
