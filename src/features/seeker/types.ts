@@ -1,0 +1,61 @@
+// The seeker marketplace domain. No approved backend contract exists in this
+// repository yet, so these client-side shapes live behind the unimplemented
+// backend boundary in `services/mock-seeker-service`. That mock is the single
+// place that fabricates representative development data; everything else
+// consumes these types, so swapping in the real API only touches that file.
+// None of this is a canonical server representation or a production catalog.
+
+// A service location the seeker is discovering against. Deliberately distinct
+// from the account's saved address: changing it only affects discovery results
+// and is never written back to the profile unless the user explicitly saves it.
+export type SeekerLocation = {
+  // A human-readable area label, e.g. "Dhanmondi, Dhaka". Public and safe to
+  // display; never a private residential coordinate.
+  label: string;
+  source: "saved" | "manual";
+};
+
+// A category is identified by a stable slug. Its display name is localized via
+// i18n (`seeker:categories.items.<slug>`) rather than stored in one language,
+// so no single-language production catalog is fabricated here.
+export type ServiceCategory = {
+  id: string;
+  slug: string;
+  // Representative count of providers/services in the category. Optional in the
+  // contract; the real backend supplies the actual figure.
+  serviceCount: number;
+};
+
+export type PriceUnit = "visit" | "hour" | "job";
+
+// A provider as shown on discovery cards. Only publicly shareable fields:
+// service-area label, never a private home coordinate. `rating` is null until a
+// provider has reviews, and `startingPrice` is null when the provider quotes
+// per request rather than advertising a starting price.
+export type ProviderSummary = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  categorySlug: string;
+  rating: number | null;
+  reviewCount: number;
+  serviceAreaLabel: string;
+  startingPrice: number | null;
+  priceUnit: PriceUnit | null;
+  verified: boolean;
+};
+
+export type SeekerService = {
+  listCategories(signal?: AbortSignal): Promise<ServiceCategory[]>;
+  listNearbyProviders(
+    input: { location: SeekerLocation | null },
+    signal?: AbortSignal,
+  ): Promise<ProviderSummary[]>;
+  // Persisted saved-provider state. Ids are the source of truth for the saved
+  // toggle; the full summaries back the saved-providers page. `setProviderSaved`
+  // is idempotent and returns the updated id set, so repeated save/unsave taps
+  // are safe and never create duplicates.
+  listSavedProviderIds(signal?: AbortSignal): Promise<string[]>;
+  listSavedProviders(signal?: AbortSignal): Promise<ProviderSummary[]>;
+  setProviderSaved(providerId: string, saved: boolean, signal?: AbortSignal): Promise<string[]>;
+};
