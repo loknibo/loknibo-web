@@ -4,6 +4,7 @@ import type {
   SearchFilters,
   SearchResults,
   SeekerService,
+  ServiceArea,
   ServiceCategory,
 } from "../types";
 
@@ -202,9 +203,18 @@ function clone<T>(value: T): T {
 // over the seed and never computes distance from private coordinates.
 function applyFilters(providers: ProviderSummary[], filters: SearchFilters): ProviderSummary[] {
   const query = filters.query?.trim().toLowerCase();
+  // Case-insensitive match against the provider's public service-area label.
+  // Chips pass a full label (e.g. "Dhanmondi, Dhaka") for a precise match; a
+  // broader fragment (e.g. "Dhaka") intentionally matches every provider in
+  // that city. This is representative area matching only — never proximity.
+  const area = filters.area?.trim().toLowerCase();
 
   const matched = providers.filter((provider) => {
     if (filters.category && provider.categorySlug !== filters.category) {
+      return false;
+    }
+
+    if (area && !provider.serviceAreaLabel.toLowerCase().includes(area)) {
       return false;
     }
 
@@ -271,6 +281,28 @@ export function createMockSeekerService({
     async getCategory(slug, signal) {
       await wait(signal);
       return clone(categorySeed.find((category) => category.slug === slug) ?? null);
+    },
+
+    async listServiceAreas(signal) {
+      await wait(signal);
+      // Derive distinct public areas with real provider counts from the seed,
+      // deduplicated by a normalized key while keeping one display label. A real
+      // backend would return the actual coverage catalog from a spatial index
+      // over public service areas, never from private residential coordinates.
+      const byArea = new Map<string, ServiceArea>();
+
+      for (const provider of providerSeed) {
+        const key = provider.serviceAreaLabel.trim().toLowerCase();
+        const existing = byArea.get(key);
+
+        if (existing) {
+          existing.count += 1;
+        } else {
+          byArea.set(key, { label: provider.serviceAreaLabel, count: 1 });
+        }
+      }
+
+      return Array.from(byArea.values()).sort((a, b) => a.label.localeCompare(b.label));
     },
 
     async listNearbyProviders(_input, signal) {
@@ -346,6 +378,7 @@ export function createUnavailableSeekerService(): SeekerService {
   return {
     listCategories: unavailable,
     getCategory: unavailable,
+    listServiceAreas: unavailable,
     listNearbyProviders: unavailable,
     getProvider: unavailable,
     search: unavailable,

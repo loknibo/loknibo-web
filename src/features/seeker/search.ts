@@ -14,6 +14,7 @@ export const searchSortValues = [
 export const seekerSearchSchema = z.object({
   q: z.string().optional().catch(undefined),
   category: z.string().optional().catch(undefined),
+  area: z.string().optional().catch(undefined),
   sort: z.enum(searchSortValues).optional().catch(undefined),
   rating: z.coerce.number().min(0).max(5).optional().catch(undefined),
   verified: z.coerce.boolean().optional().catch(undefined),
@@ -27,6 +28,7 @@ export function toSearchFilters(params: SeekerSearchParams): SearchFilters {
   return {
     query: params.q?.trim() ? params.q.trim() : undefined,
     category: params.category,
+    area: params.area?.trim() ? params.area.trim() : undefined,
     sort: params.sort,
     minRating: params.rating && params.rating > 0 ? params.rating : undefined,
     verifiedOnly: params.verified ? true : undefined,
