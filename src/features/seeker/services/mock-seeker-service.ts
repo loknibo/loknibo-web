@@ -89,6 +89,12 @@ export function findCatalogServiceBySlug(slug: string): ServiceCatalogEntry | nu
   return catalogBySlug.get(slug) ?? null;
 }
 
+// Authoritative provider display name for a direct request's snapshot. The
+// backend owns the provider record; the client never supplies the name.
+export function findProviderNameById(providerId: string): string | null {
+  return providerSeed.find((item) => item.id === providerId)?.name ?? null;
+}
+
 // The stored provider record. Discovery shapes (`ProviderSummary`,
 // `ProviderProfile`) are derived from this plus the offerings; category
 // membership is never stored here.
