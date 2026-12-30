@@ -1,4 +1,8 @@
-import { findCatalogServiceBySlug, findOfferingById } from "../services/mock-seeker-service";
+import {
+  findCatalogServiceBySlug,
+  findOfferingById,
+  findProviderNameById,
+} from "../services/mock-seeker-service";
 
 import {
   type CreateServiceRequestInput,
@@ -281,7 +285,9 @@ export function createMockRequestService({
         preferredTime: input.preferredTime,
         id,
         status: "pending",
-        providerName: null,
+        // Snapshot the provider's display name for a direct request from the
+        // authoritative record; an open request has no provider yet.
+        providerName: input.providerId ? findProviderNameById(input.providerId) : null,
         quote: null,
         createdAt,
         timeline: [{ status: "pending", at: createdAt }],

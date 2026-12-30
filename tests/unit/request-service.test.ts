@@ -56,6 +56,9 @@ describe("mock request service", () => {
     );
     expect(created.type).toBe("direct");
     expect(created.providerId).toBe("prov-ac-01");
+    // The provider's display name is snapshotted from the authoritative record
+    // so the request detail never falls back to the open-request label.
+    expect(created.providerName).toBe("Rafiqul Islam");
     expect(created.items).toHaveLength(2);
     // Pricing is snapshotted from the authoritative offering, not the client.
     expect(created.items[0]).toMatchObject({
@@ -81,6 +84,9 @@ describe("mock request service", () => {
       "home-cleaning",
       "kitchen-cleaning",
     ]);
+    // An open request has no provider yet, so no name is snapshotted.
+    expect(created.providerId).toBeNull();
+    expect(created.providerName).toBeNull();
     // Open items carry no provider pricing yet.
     expect(created.items.every((item) => item.pricingType === null && item.price === null)).toBe(
       true,
