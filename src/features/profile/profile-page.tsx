@@ -4,6 +4,7 @@ import { ErrorState } from "@/components/common/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { AddressSection } from "./components/address-section";
 import { AvatarField } from "./components/avatar-field";
 import { DeleteAccountSection } from "./components/delete-account-section";
 import { EmailField } from "./components/email-field";
@@ -44,6 +45,7 @@ export function ProfilePage() {
               <FullNameField fullName={profile.fullName} />
               <EmailField email={profile.email} />
               <PhoneField phone={profile.phone} />
+              <AddressSection address={profile.address} />
             </div>
           </Card>
           <DeleteAccountSection />

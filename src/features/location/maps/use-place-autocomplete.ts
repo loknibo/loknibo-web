@@ -2,13 +2,12 @@ import { useCallback, useRef, useState } from "react";
 
 import { useMapsLibrary } from "@vis.gl/react-google-maps";
 
-import type { OnboardingGeoPoint } from "../types";
-
 import {
   AUTOCOMPLETE_MIN_LENGTH,
   BANGLADESH_REGION_CODE,
   DHAKA_BIAS_RADIUS_METERS,
   DHAKA_CENTER,
+  type GeoPoint,
 } from "./config";
 
 export type PlaceSuggestion = {
@@ -19,7 +18,7 @@ export type PlaceSuggestion = {
 
 export type AutocompleteStatus = "idle" | "loading" | "ready" | "empty" | "error";
 
-export type SelectedPlace = Omit<OnboardingGeoPoint, "capturedAt">;
+export type SelectedPlace = GeoPoint;
 
 // Places Autocomplete (New) wrapper that renders through our own UI. Uses a
 // session token so the typing + selection phases are billed as one session,

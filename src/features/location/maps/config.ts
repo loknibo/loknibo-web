@@ -1,8 +1,18 @@
-// Shared tuning for the onboarding Google Maps location picker. Values are
-// client-side presentation defaults only — they are not a product/location
-// contract and must not be treated as canonical server data.
+// Shared tuning for the Google Maps location picker used by onboarding and the
+// profile address editor. Values are client-side presentation defaults only —
+// they are not a product/location contract and must not be treated as canonical
+// server data.
 
 export type LatLng = { lat: number; lng: number };
+
+// A map-confirmed geographic point. Reused across features; feature-specific
+// metadata (e.g. onboarding's capturedAt) is composed on top of this shape.
+export type GeoPoint = {
+  latitude: number;
+  longitude: number;
+  address: string | null;
+  placeId: string | null;
+};
 
 // Central Dhaka. Used to center the map before a point is chosen and to bias
 // Places autocomplete toward the city.

@@ -68,6 +68,60 @@
       "devHint": "In development, use the code 123456.",
       "verifiedAnnouncement": "Phone number verified"
     },
+    "address": {
+      "label": "Address",
+      "description": "Add the address you want to use on your profile.",
+      "empty": "No address added yet.",
+      "add": "Add address",
+      "edit": "Edit address",
+      "dialogTitle": "Address details",
+      "dialogDescription": "Add your address details and, if available, choose a map pin.",
+      "housePlotNumber": "House / plot number",
+      "roadNumber": "Road number",
+      "area": "Area / thana",
+      "city": "City",
+      "postalCode": "Postal code",
+      "optional": "Optional",
+      "required": "Required",
+      "mapUnavailable": "Map location selection is unavailable. You can still save the address details.",
+      "mapPreviewLabel": "Saved address location",
+      "save": "Save address",
+      "saving": "Saving address…",
+      "cancel": "Cancel",
+      "remove": "Remove address",
+      "removeTitle": "Remove this address?",
+      "removeDescription": "This will remove the address details and saved map location from your profile.",
+      "removing": "Removing address…",
+      "search": {
+        "placeholder": "Search for an area in Bangladesh",
+        "loading": "Searching…",
+        "empty": "No matching places found.",
+        "error": "We couldn't load suggestions. Check your connection and try again.",
+        "detailsError": "We couldn't load that place. Pick another result."
+      },
+      "map": {
+        "ariaLabel": "Map for adjusting your address location",
+        "resolving": "Finding the address…",
+        "adjust": "Drag the pin or tap the map to fine-tune the exact spot."
+      },
+      "validation": {
+        "areaRequired": "Enter an area or thana.",
+        "areaTooShort": "Enter at least 2 characters.",
+        "areaTooLong": "Keep the area under 120 characters.",
+        "cityRequired": "Enter a city.",
+        "cityTooShort": "Enter at least 2 characters.",
+        "cityTooLong": "Keep the city under 120 characters.",
+        "fieldTooLong": "This field is too long."
+      },
+      "errors": {
+        "save": "We couldn't save your address. Try again.",
+        "remove": "We couldn't remove your address. Try again."
+      },
+      "toast": {
+        "addressUpdated": "Address updated.",
+        "addressRemoved": "Address removed."
+      }
+    },
     "status": {
       "unverified": "Not verified"
     },

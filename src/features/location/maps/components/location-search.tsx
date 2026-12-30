@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
-import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
@@ -11,13 +10,23 @@ import { Spinner } from "@/components/ui/spinner";
 import { AUTOCOMPLETE_DEBOUNCE_MS } from "../config";
 import { type SelectedPlace, usePlaceAutocomplete } from "../use-place-autocomplete";
 
+// Copy is injected so the component stays feature-agnostic (onboarding passes
+// `auth` strings, the profile passes `profile` strings).
+export type LocationSearchLabels = {
+  placeholder: string;
+  loading: string;
+  empty: string;
+  error: string;
+  detailsError: string;
+};
+
 type LocationSearchProps = {
+  labels: LocationSearchLabels;
   language?: string;
   onSelect: (place: SelectedPlace) => void;
 };
 
-export function LocationSearch({ language, onSelect }: LocationSearchProps) {
-  const { t } = useTranslation("auth");
+export function LocationSearch({ labels, language, onSelect }: LocationSearchProps) {
   const { suggestions, status, search, selectPlace, reset } = usePlaceAutocomplete(language);
 
   const [query, setQuery] = useState("");
@@ -113,7 +122,7 @@ export function LocationSearch({ language, onSelect }: LocationSearchProps) {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
-          placeholder={t("onboarding.location.search.placeholder")}
+          placeholder={labels.placeholder}
           role="combobox"
           type="text"
           value={query}
@@ -129,14 +138,12 @@ export function LocationSearch({ language, onSelect }: LocationSearchProps) {
           {status === "loading" && suggestions.length === 0 ? (
             <p className="flex items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground">
               <Spinner className="size-4" />
-              {t("onboarding.location.search.loading")}
+              {labels.loading}
             </p>
           ) : null}
 
           {status === "empty" ? (
-            <p className="px-3 py-2.5 text-sm text-muted-foreground">
-              {t("onboarding.location.search.empty")}
-            </p>
+            <p className="px-3 py-2.5 text-sm text-muted-foreground">{labels.empty}</p>
           ) : null}
 
           {suggestions.map((suggestion, index) => (
@@ -170,13 +177,13 @@ export function LocationSearch({ language, onSelect }: LocationSearchProps) {
 
       {status === "error" ? (
         <p className="text-sm text-destructive" role="alert">
-          {t("onboarding.location.search.error")}
+          {labels.error}
         </p>
       ) : null}
 
       {resolveFailed ? (
         <p className="text-sm text-destructive" role="alert">
-          {t("onboarding.location.search.detailsError")}
+          {labels.detailsError}
         </p>
       ) : null}
     </div>

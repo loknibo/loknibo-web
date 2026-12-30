@@ -1,30 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Location01Icon } from "@hugeicons/core-free-icons";
-import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 
-import type { LatLng } from "../config";
+import type { GeoPoint, LatLng } from "../config";
 import { useReverseGeocode } from "../use-reverse-geocode";
 
 import { LocationMap } from "./location-map";
 
-export type ResolvedGeoPoint = {
-  latitude: number;
-  longitude: number;
-  address: string | null;
-  placeId: string | null;
+export type ResolvedGeoPoint = GeoPoint;
+
+// Copy is injected so the component stays feature-agnostic.
+export type MapPinEditorLabels = {
+  mapAriaLabel: string;
+  resolving: string;
+  adjust: string;
 };
 
 type MapPinEditorProps = {
   initialPoint: LatLng;
   initialAddress: string | null;
   initialPlaceId: string | null;
+  labels: MapPinEditorLabels;
   language?: string;
   onResolved: (point: ResolvedGeoPoint) => void;
-  ariaLabel: string;
 };
 
 function formatCoordinates(point: LatLng): string {
@@ -38,11 +39,10 @@ export function MapPinEditor({
   initialPoint,
   initialAddress,
   initialPlaceId,
+  labels,
   language,
   onResolved,
-  ariaLabel,
 }: MapPinEditorProps) {
-  const { t } = useTranslation("auth");
   const { reverseGeocode, ready } = useReverseGeocode(language);
 
   const [pin, setPin] = useState<LatLng>(initialPoint);
@@ -98,7 +98,7 @@ export function MapPinEditor({
   return (
     <div className="flex flex-col gap-3">
       <LocationMap
-        ariaLabel={ariaLabel}
+        ariaLabel={labels.mapAriaLabel}
         focus={focusRef.current}
         onPositionChange={handlePositionChange}
         position={pin}
@@ -115,15 +115,13 @@ export function MapPinEditor({
             {geocoding ? (
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Spinner className="size-4" />
-                {t("onboarding.location.map.resolving")}
+                {labels.resolving}
               </span>
             ) : (
               (address ?? formatCoordinates(pin))
             )}
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("onboarding.location.map.adjust")}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{labels.adjust}</p>
         </div>
       </div>
     </div>

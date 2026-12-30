@@ -10,6 +10,13 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { useValidationErrorMessage } from "@/features/auth/components/auth-fields";
+import { LocationSearch } from "@/features/location/maps/components/location-search";
+import {
+  MapPinEditor,
+  type ResolvedGeoPoint,
+} from "@/features/location/maps/components/map-pin-editor";
+import { BANGLADESH_REGION_CODE, mapsLanguageForLocale } from "@/features/location/maps/config";
+import { useMapsKey } from "@/features/location/maps/use-maps-key";
 import { useLocale } from "@/i18n/use-locale";
 
 import { LocationStatusPanel } from "../components/location-status-panel";
@@ -17,10 +24,6 @@ import { OnboardingChoiceCard } from "../components/onboarding-choice-card";
 import { OnboardingStep } from "../components/onboarding-step";
 import { OnboardingStepActions } from "../components/onboarding-step-actions";
 import { useGeolocation } from "../hooks/use-geolocation";
-import { LocationSearch } from "../maps/components/location-search";
-import { MapPinEditor, type ResolvedGeoPoint } from "../maps/components/map-pin-editor";
-import { BANGLADESH_REGION_CODE, mapsLanguageForLocale } from "../maps/config";
-import { useMapsKey } from "../maps/use-maps-key";
 import { type ManualLocationFormValues, manualLocationSchema } from "../schemas";
 import type { OnboardingLocation, OnboardingLocationMethod } from "../types";
 
@@ -48,6 +51,19 @@ export function LocationStep({ defaultLocation, onSubmit, onBack, onSkip }: Loca
 
   const mapsKey = useMapsKey();
   const mapsLanguage = mapsLanguageForLocale(locale);
+
+  const searchLabels = {
+    placeholder: t("onboarding.location.search.placeholder"),
+    loading: t("onboarding.location.search.loading"),
+    empty: t("onboarding.location.search.empty"),
+    error: t("onboarding.location.search.error"),
+    detailsError: t("onboarding.location.search.detailsError"),
+  };
+  const mapLabels = {
+    mapAriaLabel: t("onboarding.location.map.ariaLabel"),
+    resolving: t("onboarding.location.map.resolving"),
+    adjust: t("onboarding.location.map.adjust"),
+  };
 
   // Maps components touch the DOM and the Google SDK, so only engage them after
   // mount to stay safe during server rendering.
@@ -168,7 +184,7 @@ export function LocationStep({ defaultLocation, onSubmit, onBack, onSkip }: Loca
   const currentPanel =
     mapsEnabled && geo.location ? (
       <MapPinEditor
-        ariaLabel={t("onboarding.location.map.ariaLabel")}
+        labels={mapLabels}
         initialAddress={null}
         initialPlaceId={null}
         initialPoint={{ lat: geo.location.latitude, lng: geo.location.longitude }}
@@ -178,7 +194,7 @@ export function LocationStep({ defaultLocation, onSubmit, onBack, onSkip }: Loca
       />
     ) : mapsEnabled && restoredCurrent ? (
       <MapPinEditor
-        ariaLabel={t("onboarding.location.map.ariaLabel")}
+        labels={mapLabels}
         initialAddress={restoredCurrent.address}
         initialPlaceId={restoredCurrent.placeId}
         initialPoint={{ lat: restoredCurrent.latitude, lng: restoredCurrent.longitude }}
@@ -200,6 +216,7 @@ export function LocationStep({ defaultLocation, onSubmit, onBack, onSkip }: Loca
   const manualPanel = mapsEnabled ? (
     <div className="flex flex-col gap-4">
       <LocationSearch
+        labels={searchLabels}
         language={mapsLanguage}
         onSelect={(place) => {
           setCurrentError(false);
@@ -215,7 +232,7 @@ export function LocationStep({ defaultLocation, onSubmit, onBack, onSkip }: Loca
       />
       {searchSeed ? (
         <MapPinEditor
-          ariaLabel={t("onboarding.location.map.ariaLabel")}
+          labels={mapLabels}
           initialAddress={searchSeed.address}
           initialPlaceId={searchSeed.placeId}
           initialPoint={searchSeed.point}
