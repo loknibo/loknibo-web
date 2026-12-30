@@ -2,6 +2,7 @@ import { authService } from "@/features/auth/services/mock-auth-service";
 
 import type {
   EmailVerificationRequest,
+  ProfileAddress,
   ProfileService,
   ProfileServiceErrorCode,
   UserProfile,
@@ -46,6 +47,7 @@ function seedProfile(): UserProfile {
       fullName: mockDefaultName,
       email: { value: mockDefaultEmail, verified: false },
       phone: { value: null, verified: false },
+      address: null,
     };
   }
 
@@ -56,6 +58,20 @@ function seedProfile(): UserProfile {
     fullName: identity.name ?? mockDefaultName,
     email: { value: signedInWithEmail ? identity.identifier : null, verified: false },
     phone: { value: signedInWithEmail ? null : identity.identifier, verified: false },
+    address: null,
+  };
+}
+
+// Deep copies an address so neither the caller's input nor the stored value can
+// be mutated through a shared reference.
+function cloneAddress(address: ProfileAddress): ProfileAddress {
+  return {
+    housePlotNumber: address.housePlotNumber,
+    roadNumber: address.roadNumber,
+    area: address.area,
+    city: address.city,
+    postalCode: address.postalCode,
+    geoPoint: address.geoPoint ? { ...address.geoPoint } : null,
   };
 }
 
@@ -81,6 +97,7 @@ export function createMockProfileService({
       fullName: current.fullName,
       email: { ...current.email },
       phone: { ...current.phone },
+      address: current.address ? cloneAddress(current.address) : null,
     };
   };
 
@@ -123,6 +140,20 @@ export function createMockProfileService({
       await wait();
       const current = ensureProfile();
       current.phone = { value: phone.trim(), verified: false };
+      return snapshot();
+    },
+
+    async updateAddress(address) {
+      await wait();
+      const current = ensureProfile();
+      current.address = cloneAddress(address);
+      return snapshot();
+    },
+
+    async removeAddress() {
+      await wait();
+      const current = ensureProfile();
+      current.address = null;
       return snapshot();
     },
 
@@ -193,6 +224,8 @@ export function createUnavailableProfileService(): ProfileService {
     removeAvatar: unavailable,
     updateEmail: unavailable,
     updatePhone: unavailable,
+    updateAddress: unavailable,
+    removeAddress: unavailable,
     requestPhoneCode: unavailable,
     verifyPhoneCode: unavailable,
     requestEmailLink: unavailable,

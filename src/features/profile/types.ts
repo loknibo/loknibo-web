@@ -12,11 +12,36 @@ export type ContactVerification = {
   verified: boolean;
 };
 
+// A map-confirmed location for the address. `address`/`placeId` may be null
+// before geocoding resolves or when the lookup fails. Mirrors the shared
+// location feature's GeoPoint shape.
+export type ProfileGeoPoint = {
+  latitude: number;
+  longitude: number;
+  address: string | null;
+  placeId: string | null;
+};
+
+// Structured address. `area` and `city` are required; the rest are optional and
+// stored as null when blank. `geoPoint` is present only when the user picked a
+// map location. This client-side shape sits behind the unimplemented backend
+// boundary and is not a canonical server representation or location taxonomy.
+export type ProfileAddress = {
+  housePlotNumber: string | null;
+  roadNumber: string | null;
+  area: string;
+  city: string;
+  postalCode: string | null;
+  geoPoint: ProfileGeoPoint | null;
+};
+
 export type UserProfile = {
   avatarUrl: string | null;
   fullName: string;
   email: ContactVerification;
   phone: ContactVerification;
+  // `null` when the account has no address yet.
+  address: ProfileAddress | null;
 };
 
 export type ProfileServiceErrorCode =
@@ -38,6 +63,10 @@ export type ProfileService = {
   // unverified state; the caller then runs the matching verification flow.
   updateEmail(email: string): Promise<UserProfile>;
   updatePhone(phone: string): Promise<UserProfile>;
+  // Adds or replaces the account's structured address (with an optional map
+  // location); `removeAddress` clears it entirely.
+  updateAddress(address: ProfileAddress): Promise<UserProfile>;
+  removeAddress(): Promise<UserProfile>;
   requestPhoneCode(): Promise<void>;
   verifyPhoneCode(code: string): Promise<UserProfile>;
   requestEmailLink(): Promise<EmailVerificationRequest>;
