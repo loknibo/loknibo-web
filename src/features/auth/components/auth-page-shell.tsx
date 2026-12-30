@@ -57,16 +57,15 @@ export function AuthPageShell({
           )}
 
           {showTerms && (
-            <p className="mt-8 text-xs text-muted-foreground/60 text-center">
+            <p className="mt-8 text-xs text-muted-foreground/80 text-center">
               By proceeding you agree to the{" "}
-              <LocalizedLink className="underline text-primary" to="/legal/terms">
+              <LocalizedLink className="underline underline-offset-2" to="/legal/terms">
                 terms
               </LocalizedLink>{" "}
               and{" "}
-              <LocalizedLink className="underline text-primary" to="/legal/privacy">
+              <LocalizedLink className="underline underline-offset-2" to="/legal/privacy">
                 privacy policy
               </LocalizedLink>
-              .
             </p>
           )}
         </div>
