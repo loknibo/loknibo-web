@@ -1,47 +1,19 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { Cancel01Icon, Location01Icon } from "@hugeicons/core-free-icons";
-import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 
 import { CategoryChips } from "../components/category-chips";
 import { ProviderCard } from "../components/provider-card";
 import { ProviderCardSkeleton } from "../components/provider-card-skeleton";
+import { SeekerFilterBar } from "../components/seeker-filter-bar";
 import { SeekerSearchField } from "../components/seeker-search-field";
 import { useCategoriesQuery, useSearchQuery } from "../hooks/use-seeker-discovery";
-import { type SeekerSearchParams, searchSortValues, toSearchFilters } from "../search";
-import type { SearchSort } from "../types";
+import { type SeekerSearchParams, toSearchFilters } from "../search";
 
 const routeApi = getRouteApi("/$locale/_authenticated/seeker/search");
-
-function Pill({
-  active,
-  children,
-  onClick,
-}: {
-  active: boolean;
-  children: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      aria-pressed={active}
-      className={cn(active && "border-brand-primary bg-brand-soft/40 text-brand-primary")}
-      onClick={onClick}
-      size="sm"
-      type="button"
-      variant="outline"
-    >
-      {children}
-    </Button>
-  );
-}
 
 export function SeekerSearchPage() {
   const { t } = useTranslation(["seeker", "common"]);
@@ -68,8 +40,6 @@ export function SeekerSearchPage() {
     update({ q: trimmed || undefined });
   };
 
-  const sort: SearchSort = search.sort ?? "relevance";
-  const activeRating = search.rating ?? 0;
   const hasFilters = Boolean(
     search.category || search.rating || search.verified || search.sort || search.area,
   );
@@ -91,75 +61,14 @@ export function SeekerSearchPage() {
           : t("seeker:search.allResults")}
       </h1>
 
-      <div className="mt-4 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-muted-foreground">
-            {t("seeker:search.sortLabel")}
-          </span>
-          <SegmentedControl size="sm">
-            {searchSortValues.map((value) => (
-              <SegmentedControlItem
-                aria-current={sort === value ? "page" : undefined}
-                key={value}
-                onClick={() => update({ sort: value === "relevance" ? undefined : value })}
-              >
-                {t(
-                  `seeker:search.sort${value.charAt(0).toUpperCase()}${value.slice(1)}` as "seeker:search.sortRelevance",
-                )}
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
-        </div>
-
-        <CategoryChips
+      <div className="mt-4">
+        <SeekerFilterBar
           categories={categories ?? []}
-          onSelect={(slug) => update({ category: slug === search.category ? undefined : slug })}
-          selected={search.category}
+          hasFilters={hasFilters}
+          onChange={update}
+          onClear={clearFilters}
+          search={search}
         />
-
-        {search.area ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-muted-foreground">
-              {t("seeker:search.areaLabel")}
-            </span>
-            <button
-              aria-label={t("seeker:search.areaRemove", { area: search.area })}
-              className="inline-flex items-center gap-1.5 rounded-full border border-brand-primary bg-brand-soft/40 px-3 py-1.5 text-sm font-medium text-brand-primary outline-none transition-colors hover:bg-brand-soft/60 focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => update({ area: undefined })}
-              type="button"
-            >
-              <Icon aria-hidden="true" className="size-4" icon={Location01Icon} />
-              {search.area}
-              <Icon aria-hidden="true" className="size-3.5" icon={Cancel01Icon} />
-            </button>
-          </div>
-        ) : null}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-muted-foreground">
-            {t("seeker:search.ratingLabel")}
-          </span>
-          <Pill active={activeRating === 0} onClick={() => update({ rating: undefined })}>
-            {t("seeker:search.ratingAny")}
-          </Pill>
-          <Pill active={activeRating === 4} onClick={() => update({ rating: 4 })}>
-            {t("seeker:search.ratingFourPlus")}
-          </Pill>
-          <Pill active={activeRating === 4.5} onClick={() => update({ rating: 4.5 })}>
-            {t("seeker:search.ratingFourHalfPlus")}
-          </Pill>
-          <Pill
-            active={Boolean(search.verified)}
-            onClick={() => update({ verified: search.verified ? undefined : true })}
-          >
-            {t("seeker:search.verifiedOnly")}
-          </Pill>
-          {hasFilters ? (
-            <Button onClick={clearFilters} size="sm" type="button" variant="ghost">
-              {t("seeker:search.clear")}
-            </Button>
-          ) : null}
-        </div>
       </div>
 
       {matchedCategories.length > 0 ? (
