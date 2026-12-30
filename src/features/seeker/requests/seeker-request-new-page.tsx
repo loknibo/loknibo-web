@@ -5,6 +5,8 @@ import {
   ArrowLeft01Icon,
   ImageAdd02Icon,
   MultiplicationSignIcon,
+  Search01Icon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
@@ -21,12 +23,15 @@ import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmente
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { getLocalizedPath } from "@/i18n/locale-utils";
+import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
+import { formatTaka } from "@/utils/locale-formatters";
 
-import { useCategoriesQuery, useProviderQuery } from "../hooks/use-seeker-discovery";
+import { ServicePrice } from "../components/service-price";
+import { useCatalogServicesQuery, useProviderQuery } from "../hooks/use-seeker-discovery";
 import { useCreateRequest } from "../hooks/use-seeker-requests";
 import { useSeekerLocation } from "../location/seeker-location-context";
-import type { ServiceCategory } from "../types";
+import type { ProviderProfile, ProviderServiceOffering, ServiceCatalogEntry } from "../types";
 
 import {
   createEmptyDraft,
@@ -38,6 +43,7 @@ import {
   type PreferredTime,
   preferredTimeValues,
   type RequestDraft,
+  type RequestDraftItem,
   requestDraftSchema,
 } from "./request-form";
 import type { RequestAttachment } from "./types";
@@ -62,14 +68,48 @@ function readAsDataUrl(file: File): Promise<string> {
   });
 }
 
+// Groups rows by their category slug, preserving input order (the backend
+// boundary orders offerings and the catalog by the category seed), so a direct
+// provider's or the open catalog's services render category by category.
+function groupByCategory<T extends { categorySlug: string }>(
+  rows: T[],
+  floatCategory?: string,
+): Array<{ categorySlug: string; rows: T[] }> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const existing = groups.get(row.categorySlug);
+    if (existing) {
+      existing.push(row);
+    } else {
+      groups.set(row.categorySlug, [row]);
+    }
+  }
+  const entries = Array.from(groups, ([categorySlug, groupRows]) => ({
+    categorySlug,
+    rows: groupRows,
+  }));
+  if (floatCategory) {
+    entries.sort((a, b) => {
+      if (a.categorySlug === floatCategory) {
+        return -1;
+      }
+      if (b.categorySlug === floatCategory) {
+        return 1;
+      }
+      return 0;
+    });
+  }
+  return entries;
+}
+
 export function SeekerRequestNewPage() {
   const { providerId, category } = routeApi.useSearch();
   const { data: provider, isLoading: providerLoading } = useProviderQuery(providerId ?? "", {
     enabled: Boolean(providerId),
   });
 
-  // Wait for the provider lookup on the direct journey so the draft seeds with
-  // the right category and the header can name the provider.
+  // Wait for the provider lookup on the direct journey so the header can name
+  // the provider and the service step can list their offerings.
   if (providerId && providerLoading) {
     return (
       <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-6">
@@ -79,36 +119,29 @@ export function SeekerRequestNewPage() {
     );
   }
 
-  return (
-    <RequestForm
-      categorySlug={category ?? provider?.primaryCategorySlug ?? ""}
-      providerId={providerId ?? null}
-      providerName={provider?.name ?? null}
-    />
-  );
+  return <RequestForm initialCategory={category ?? null} provider={provider ?? null} />;
 }
 
 function RequestForm({
-  providerId,
-  providerName,
-  categorySlug,
+  provider,
+  initialCategory,
 }: {
-  providerId: string | null;
-  providerName: string | null;
-  categorySlug: string;
+  provider: ProviderProfile | null;
+  initialCategory: string | null;
 }) {
   const { t } = useTranslation(["seeker", "common"]);
   const router = useRouter();
   const locale = useLocale();
   const { location, savedLabel } = useSeekerLocation();
-  const { data: categories } = useCategoriesQuery();
   const createRequest = useCreateRequest();
+
+  const isDirect = provider !== null;
+  const { data: catalog } = useCatalogServicesQuery({ enabled: !isDirect });
 
   const [draft, setDraft] = useState<RequestDraft>(() =>
     createEmptyDraft({
-      type: providerId ? "direct" : "open",
-      providerId,
-      categorySlug,
+      type: isDirect ? "direct" : "open",
+      providerId: provider?.id ?? null,
       locationLabel: location?.label ?? "",
     }),
   );
@@ -118,13 +151,49 @@ function RequestForm({
   const stepName: StepName = STEPS[step];
   const descriptionTrimmed = draft.description.trim();
 
+  const toggleOffering = (offering: ProviderServiceOffering) =>
+    setDraft((prev) => {
+      const exists = prev.items.some((item) => item.offeringId === offering.id);
+      if (exists) {
+        return { ...prev, items: prev.items.filter((item) => item.offeringId !== offering.id) };
+      }
+      const next: RequestDraftItem = {
+        offeringId: offering.id,
+        serviceSlug: offering.serviceSlug,
+        categorySlug: offering.categorySlug,
+        pricingType: offering.pricingType,
+        price: offering.price,
+        priceUnit: offering.priceUnit,
+        note: "",
+      };
+      return { ...prev, items: [...prev.items, next] };
+    });
+
+  const toggleCatalog = (entry: ServiceCatalogEntry) =>
+    setDraft((prev) => {
+      const exists = prev.items.some((item) => item.serviceSlug === entry.slug);
+      if (exists) {
+        return { ...prev, items: prev.items.filter((item) => item.serviceSlug !== entry.slug) };
+      }
+      const next: RequestDraftItem = {
+        offeringId: null,
+        serviceSlug: entry.slug,
+        categorySlug: entry.categorySlug,
+        pricingType: null,
+        price: null,
+        priceUnit: null,
+        note: "",
+      };
+      return { ...prev, items: [...prev.items, next] };
+    });
+
   // Which fields each step is responsible for, so "Continue" only gates on what
   // the current step collects. The final submit validates the whole draft.
   const stepErrors = useMemo(() => {
-    const errors: Partial<Record<keyof RequestDraft | "preferredDate" | "preferredTime", string>> =
+    const errors: Partial<Record<"items" | "description" | "location" | "date" | "time", string>> =
       {};
-    if (stepName === "service" && !draft.categorySlug) {
-      errors.categorySlug = t("seeker:requestForm.errors.category");
+    if (stepName === "service" && draft.items.length === 0) {
+      errors.items = t("seeker:requestForm.errors.items");
     }
     if (stepName === "details") {
       if (descriptionTrimmed.length < MIN_DESCRIPTION_LENGTH) {
@@ -138,10 +207,10 @@ function RequestForm({
     }
     if (stepName === "schedule" && draft.scheduleType === "scheduled") {
       if (!draft.preferredDate) {
-        errors.preferredDate = t("seeker:requestForm.errors.date");
+        errors.date = t("seeker:requestForm.errors.date");
       }
       if (!draft.preferredTime) {
-        errors.preferredTime = t("seeker:requestForm.errors.time");
+        errors.time = t("seeker:requestForm.errors.time");
       }
     }
     return errors;
@@ -165,6 +234,11 @@ function RequestForm({
   const goBack = () => {
     setShowErrors(false);
     setStep((value) => Math.max(value - 1, 0));
+  };
+
+  const goToStep = (target: StepName) => {
+    setShowErrors(false);
+    setStep(STEPS.indexOf(target));
   };
 
   const submit = () => {
@@ -245,11 +319,6 @@ function RequestForm({
       attachments: prev.attachments.filter((item) => item.id !== id),
     }));
 
-  const categoryName = (slug: string): string =>
-    t(`seeker:categories.items.${slug}` as "seeker:categories.items.cleaning", {
-      defaultValue: slug,
-    });
-
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-6 sm:py-10">
       <div className="flex items-center gap-2">
@@ -267,11 +336,11 @@ function RequestForm({
       </div>
 
       <h1 className="mt-3 text-2xl font-semibold tracking-tight">
-        {providerId ? t("seeker:requestForm.directTitle") : t("seeker:requestForm.openTitle")}
+        {isDirect ? t("seeker:requestForm.directTitle") : t("seeker:requestForm.openTitle")}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {providerId && providerName
-          ? t("seeker:requestForm.directSubtitle", { provider: providerName })
+        {isDirect && provider
+          ? t("seeker:requestForm.directSubtitle", { provider: provider.name })
           : t("seeker:requestForm.openSubtitle")}
       </p>
 
@@ -279,12 +348,23 @@ function RequestForm({
 
       <Card className="mt-5 gap-5 p-5 sm:p-6">
         {stepName === "service" ? (
-          <ServiceStep
-            categories={categories ?? []}
-            error={showErrors ? stepErrors.categorySlug : undefined}
-            onSelect={(slug) => update({ categorySlug: slug })}
-            selected={draft.categorySlug}
-          />
+          isDirect && provider ? (
+            <DirectServiceStep
+              error={showErrors ? stepErrors.items : undefined}
+              locale={locale}
+              offerings={provider.offerings}
+              onToggle={toggleOffering}
+              selectedOfferingIds={draft.items.map((item) => item.offeringId)}
+            />
+          ) : (
+            <OpenServiceStep
+              catalog={catalog}
+              error={showErrors ? stepErrors.items : undefined}
+              initialCategory={initialCategory}
+              onToggle={toggleCatalog}
+              selectedSlugs={draft.items.map((item) => item.serviceSlug)}
+            />
+          )
         ) : null}
 
         {stepName === "details" ? (
@@ -310,15 +390,20 @@ function RequestForm({
 
         {stepName === "schedule" ? (
           <ScheduleStep
-            dateError={showErrors ? stepErrors.preferredDate : undefined}
+            dateError={showErrors ? stepErrors.date : undefined}
             draft={draft}
             onChange={update}
-            timeError={showErrors ? stepErrors.preferredTime : undefined}
+            timeError={showErrors ? stepErrors.time : undefined}
           />
         ) : null}
 
         {stepName === "review" ? (
-          <ReviewStep categoryName={categoryName(draft.categorySlug)} draft={draft} />
+          <ReviewStep
+            draft={draft}
+            locale={locale}
+            onEditServices={() => goToStep("service")}
+            providerName={provider?.name ?? null}
+          />
         ) : null}
       </Card>
 
@@ -393,47 +478,198 @@ function StepIndicator({ current }: { current: number }) {
   );
 }
 
-function ServiceStep({
-  categories,
+function CategoryHeading({ slug }: { slug: string }) {
+  const { t } = useTranslation("seeker");
+  return (
+    <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+      {t(`categories.items.${slug}` as "categories.items.cleaning", { defaultValue: slug })}
+    </h3>
+  );
+}
+
+// A selectable service row shared by the direct and open selectors: a toggle
+// button with a check indicator, the localized service name, and optional
+// pricing on the right.
+function ServiceOptionRow({
   selected,
-  onSelect,
+  name,
+  onToggle,
+  pricing,
+}: {
+  selected: boolean;
+  name: string;
+  onToggle: () => void;
+  pricing?: React.ReactNode;
+}) {
+  return (
+    <button
+      aria-pressed={selected}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors",
+        selected ? "border-brand-primary bg-brand-soft/40" : "border-input hover:bg-input/40",
+      )}
+      onClick={onToggle}
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-5 shrink-0 place-items-center rounded-md border transition-colors",
+          selected ? "border-brand-primary bg-brand-primary text-white" : "border-input",
+        )}
+      >
+        {selected ? <Icon className="size-3.5" icon={Tick02Icon} strokeWidth={2.5} /> : null}
+      </span>
+      <span className={cn("min-w-0 flex-1 text-sm font-medium", selected && "text-brand-primary")}>
+        {name}
+      </span>
+      {pricing ? <span className="shrink-0">{pricing}</span> : null}
+    </button>
+  );
+}
+
+function DirectServiceStep({
+  offerings,
+  selectedOfferingIds,
+  onToggle,
+  locale,
   error,
 }: {
-  categories: ServiceCategory[];
-  selected: string;
-  onSelect: (slug: string) => void;
+  offerings: ProviderServiceOffering[];
+  selectedOfferingIds: Array<string | null>;
+  onToggle: (offering: ProviderServiceOffering) => void;
+  locale: Locale;
   error: string | undefined;
 }) {
   const { t } = useTranslation("seeker");
+  const selected = new Set(selectedOfferingIds);
+  const groups = groupByCategory(offerings);
+
   return (
     <fieldset>
       <legend className="text-lg font-semibold tracking-tight">
         {t("requestForm.service.title")}
       </legend>
-      <p className="mt-1 text-sm text-muted-foreground">{t("requestForm.service.help")}</p>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {categories.map((category) => {
-          const active = category.slug === selected;
-          return (
-            <button
-              aria-pressed={active}
-              className={cn(
-                "rounded-2xl border px-3 py-3 text-left text-sm font-medium transition-colors",
-                active
-                  ? "border-brand-primary bg-brand-soft/40 text-brand-primary"
-                  : "border-input hover:bg-input/40",
-              )}
-              key={category.slug}
-              onClick={() => onSelect(category.slug)}
-              type="button"
-            >
-              {t(`categories.items.${category.slug}` as "categories.items.cleaning", {
-                defaultValue: category.slug,
-              })}
-            </button>
-          );
-        })}
+      <p className="mt-1 text-sm text-muted-foreground">{t("requestForm.service.directHelp")}</p>
+
+      {offerings.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">{t("requestForm.service.noOfferings")}</p>
+      ) : (
+        <div className="mt-4 space-y-5">
+          {groups.map((group) => (
+            <div key={group.categorySlug}>
+              <CategoryHeading slug={group.categorySlug} />
+              <div className="space-y-2">
+                {group.rows.map((offering) => (
+                  <ServiceOptionRow
+                    key={offering.id}
+                    name={t(`services.items.${offering.serviceSlug}` as "services.items.wiring", {
+                      defaultValue: offering.serviceSlug,
+                    })}
+                    onToggle={() => onToggle(offering)}
+                    pricing={<ServicePrice locale={locale} pricing={offering} />}
+                    selected={selected.has(offering.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {error ? <FieldError className="mt-3">{error}</FieldError> : null}
+    </fieldset>
+  );
+}
+
+function OpenServiceStep({
+  catalog,
+  selectedSlugs,
+  onToggle,
+  initialCategory,
+  error,
+}: {
+  catalog: ServiceCatalogEntry[] | undefined;
+  selectedSlugs: string[];
+  onToggle: (entry: ServiceCatalogEntry) => void;
+  initialCategory: string | null;
+  error: string | undefined;
+}) {
+  const { t } = useTranslation("seeker");
+  const searchId = useId();
+  const [query, setQuery] = useState("");
+  const selected = new Set(selectedSlugs);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    if (!catalog) {
+      return [];
+    }
+    if (!normalizedQuery) {
+      return catalog;
+    }
+    return catalog.filter((entry) => {
+      const name = t(`services.items.${entry.slug}` as "services.items.wiring", {
+        defaultValue: entry.slug,
+      }).toLowerCase();
+      return name.includes(normalizedQuery) || entry.slug.includes(normalizedQuery);
+    });
+  }, [catalog, normalizedQuery, t]);
+
+  const groups = groupByCategory(filtered, initialCategory ?? undefined);
+
+  return (
+    <fieldset>
+      <legend className="text-lg font-semibold tracking-tight">
+        {t("requestForm.service.title")}
+      </legend>
+      <p className="mt-1 text-sm text-muted-foreground">{t("requestForm.service.openHelp")}</p>
+
+      <div className="relative mt-4">
+        <Icon
+          aria-hidden="true"
+          className="-translate-y-1/2 absolute start-3 top-1/2 size-4 text-muted-foreground"
+          icon={Search01Icon}
+        />
+        <Input
+          aria-label={t("requestForm.service.searchLabel")}
+          className="ps-10"
+          id={searchId}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t("requestForm.service.searchPlaceholder")}
+          type="search"
+          value={query}
+        />
       </div>
+
+      {catalog === undefined ? (
+        <div className="mt-4 space-y-2" aria-busy="true">
+          <Skeleton className="h-12 rounded-2xl" />
+          <Skeleton className="h-12 rounded-2xl" />
+          <Skeleton className="h-12 rounded-2xl" />
+        </div>
+      ) : groups.length === 0 ? (
+        <p className="mt-4 text-sm text-muted-foreground">{t("requestForm.service.noMatches")}</p>
+      ) : (
+        <div className="mt-4 space-y-5">
+          {groups.map((group) => (
+            <div key={group.categorySlug}>
+              <CategoryHeading slug={group.categorySlug} />
+              <div className="space-y-2">
+                {group.rows.map((entry) => (
+                  <ServiceOptionRow
+                    key={entry.id}
+                    name={t(`services.items.${entry.slug}` as "services.items.wiring", {
+                      defaultValue: entry.slug,
+                    })}
+                    onToggle={() => onToggle(entry)}
+                    selected={selected.has(entry.slug)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {error ? <FieldError className="mt-3">{error}</FieldError> : null}
     </fieldset>
   );
@@ -732,7 +968,17 @@ function ScheduleOption({
   );
 }
 
-function ReviewStep({ draft, categoryName }: { draft: RequestDraft; categoryName: string }) {
+function ReviewStep({
+  draft,
+  providerName,
+  locale,
+  onEditServices,
+}: {
+  draft: RequestDraft;
+  providerName: string | null;
+  locale: Locale;
+  onEditServices: () => void;
+}) {
   const { t } = useTranslation("seeker");
 
   const scheduleText =
@@ -749,8 +995,49 @@ function ReviewStep({ draft, categoryName }: { draft: RequestDraft; categoryName
   return (
     <div className="space-y-4">
       <h2 className="text-lg font-semibold tracking-tight">{t("requestForm.review.title")}</h2>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-muted-foreground">
+            {t("requestForm.review.servicesTitle")}
+          </h3>
+          <Button
+            className="h-auto px-0 text-brand-primary"
+            onClick={onEditServices}
+            size="sm"
+            type="button"
+            variant="link"
+          >
+            {t("requestForm.review.editServices")}
+          </Button>
+        </div>
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+          {draft.items.map((item) => (
+            <li
+              className="grid grid-cols-[1fr_auto] items-start gap-x-4 px-4 py-3 sm:px-5"
+              key={item.offeringId ?? item.serviceSlug}
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-medium">
+                  {t(`services.items.${item.serviceSlug}` as "services.items.wiring", {
+                    defaultValue: item.serviceSlug,
+                  })}
+                </p>
+                {item.note.trim() ? (
+                  <p className="mt-0.5 text-sm text-muted-foreground">{item.note.trim()}</p>
+                ) : null}
+              </div>
+              <ServicePrice locale={locale} pricing={item} />
+            </li>
+          ))}
+        </ul>
+        <PricingSummary draft={draft} locale={locale} />
+      </div>
+
       <dl className="divide-y divide-border text-sm">
-        <ReviewRow label={t("requestForm.review.service")} value={categoryName} />
+        {providerName ? (
+          <ReviewRow label={t("requestForm.review.provider")} value={providerName} />
+        ) : null}
         <ReviewRow label={t("requestForm.review.description")} value={draft.description.trim()} />
         {draft.attachments.length > 0 ? (
           <ReviewRow
@@ -768,6 +1055,58 @@ function ReviewStep({ draft, categoryName }: { draft: RequestDraft; categoryName
         />
         <ReviewRow label={t("requestForm.review.schedule")} value={scheduleText} />
       </dl>
+    </div>
+  );
+}
+
+// Summarizes request pricing without a misleading single total: fixed services
+// are summed as a known amount, starting services are summed separately as a
+// minimum, quote-required and not-yet-priced (open) services are counted, and a
+// note explains that starting prices and quotes are confirmed by the provider.
+function PricingSummary({ draft, locale }: { draft: RequestDraft; locale: Locale }) {
+  const { t } = useTranslation("seeker");
+
+  const fixedTotal = draft.items
+    .filter((item) => item.pricingType === "fixed" && item.price !== null)
+    .reduce((sum, item) => sum + (item.price ?? 0), 0);
+  const startingTotal = draft.items
+    .filter((item) => item.pricingType === "starting" && item.price !== null)
+    .reduce((sum, item) => sum + (item.price ?? 0), 0);
+  const quoteCount = draft.items.filter((item) => item.pricingType === "quote").length;
+  const pendingCount = draft.items.filter((item) => item.pricingType === null).length;
+
+  const hasFixed = fixedTotal > 0;
+  const hasStarting = startingTotal > 0;
+
+  return (
+    <div className="rounded-2xl bg-muted/50 px-4 py-3 text-sm">
+      {hasFixed ? (
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground">{t("requestForm.review.fixedTotalLabel")}</span>
+          <span className="font-semibold tabular-nums">{formatTaka(locale, fixedTotal)}</span>
+        </div>
+      ) : null}
+      {hasStarting ? (
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="text-muted-foreground">
+            {t("requestForm.review.startingTotalLabel")}
+          </span>
+          <span className="font-semibold tabular-nums">
+            {t("providers.from", { price: formatTaka(locale, startingTotal) })}
+          </span>
+        </div>
+      ) : null}
+      {quoteCount > 0 ? (
+        <p className="mt-1 text-muted-foreground">
+          {t("requestForm.review.quoteCount", { count: quoteCount })}
+        </p>
+      ) : null}
+      {pendingCount > 0 ? (
+        <p className="mt-1 text-muted-foreground">{t("requestForm.review.openPricingNote")}</p>
+      ) : null}
+      {hasStarting || quoteCount > 0 ? (
+        <p className="mt-2 text-xs text-muted-foreground">{t("requestForm.review.pricingNote")}</p>
+      ) : null}
     </div>
   );
 }

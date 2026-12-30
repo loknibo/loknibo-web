@@ -5,6 +5,8 @@
 // lands. Nothing here fabricates a confirmed booking: a submitted request is
 // "pending" until a provider acts.
 
+import type { PriceUnit, PricingType } from "../types";
+
 export type RequestType = "direct" | "open";
 
 export type RequestStatus =
@@ -42,10 +44,41 @@ export type RequestTimelineEntry = {
   at: string;
 };
 
+// One service line in a request. A single request can contain several. For a
+// direct request each item references a provider offering (`offeringId`) whose
+// pricing is snapshotted at submission, so a later price change never rewrites
+// request history. For an open request no provider is chosen yet, so
+// `offeringId` is null and pricing is not yet applicable (`pricingType` null).
+// `serviceSlug` is the normalized catalog link and resolves to a localized name
+// via i18n, so no single-language name is frozen into the record. The parent
+// request owns its items; the parent/child foreign key is a backend concern.
+export type RequestItem = {
+  id: string;
+  offeringId: string | null;
+  serviceSlug: string;
+  categorySlug: string;
+  pricingType: PricingType | null;
+  price: number | null;
+  priceUnit: PriceUnit | null;
+  note: string | null;
+  // An item-specific quotation, where a provider later quotes a quote-required
+  // item. Null until then; the overall request-level quote lives on the parent.
+  quote: RequestQuote | null;
+};
+
+// What the client sends per item. The backend re-derives category and pricing
+// from the authoritative offering (direct) or catalog entry (open), so the
+// client never sends a price — it cannot be tampered with in transit.
+export type CreateRequestItemInput = {
+  offeringId: string | null;
+  serviceSlug: string;
+  note: string | null;
+};
+
 export type CreateServiceRequestInput = {
   type: RequestType;
   providerId: string | null;
-  categorySlug: string;
+  items: CreateRequestItemInput[];
   description: string;
   attachments: RequestAttachment[];
   location: RequestLocation;
@@ -54,12 +87,15 @@ export type CreateServiceRequestInput = {
   preferredTime: string | null;
 };
 
-export type ServiceRequest = CreateServiceRequestInput & {
+export type ServiceRequest = Omit<CreateServiceRequestInput, "items"> & {
   id: string;
+  items: RequestItem[];
   status: RequestStatus;
   createdAt: string;
   // Populated for direct requests and once an open request is assigned.
   providerName: string | null;
+  // The overall request-level quote (the parent). Individual quote-required
+  // items may also carry their own `quote`.
   quote: RequestQuote | null;
   timeline: RequestTimelineEntry[];
 };
@@ -75,10 +111,18 @@ export type RequestService = {
   confirmCompletion(requestId: string, signal?: AbortSignal): Promise<ServiceRequest>;
 };
 
-export class RequestServiceError extends Error {
-  readonly code: "NOT_FOUND" | "INVALID_TRANSITION" | "UNAVAILABLE";
+export type RequestServiceErrorCode =
+  | "NOT_FOUND"
+  | "INVALID_TRANSITION"
+  | "UNAVAILABLE"
+  // Submission rejected at the backend boundary: no items, an unknown service,
+  // an inactive offering, or an offering not owned by the selected provider.
+  | "INVALID_REQUEST";
 
-  constructor(code: "NOT_FOUND" | "INVALID_TRANSITION" | "UNAVAILABLE", message: string) {
+export class RequestServiceError extends Error {
+  readonly code: RequestServiceErrorCode;
+
+  constructor(code: RequestServiceErrorCode, message: string) {
     super(message);
     this.name = "RequestServiceError";
     this.code = code;

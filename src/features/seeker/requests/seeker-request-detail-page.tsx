@@ -21,8 +21,11 @@ import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
+import { useLocale } from "@/i18n/use-locale";
+import { formatTaka } from "@/utils/locale-formatters";
 
 import { SeekerLink } from "../components/seeker-link";
+import { ServicePrice } from "../components/service-price";
 import {
   useAcceptQuote,
   useCancelRequest,
@@ -85,6 +88,7 @@ export function SeekerRequestDetailsPage() {
 
 function RequestDetail({ request, locale }: { request: ServiceRequest; locale: string }) {
   const { t } = useTranslation(["seeker", "common"]);
+  const appLocale = useLocale();
   const cancelRequest = useCancelRequest();
   const acceptQuote = useAcceptQuote();
   const confirmCompletion = useConfirmCompletion();
@@ -95,10 +99,13 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
   const onActionError = () =>
     toastManager.add({ title: t("seeker:requests.actions.error"), type: "error" });
 
-  const categoryLabel = t(
-    `seeker:categories.items.${request.categorySlug}` as "seeker:categories.items.cleaning",
-    { defaultValue: request.categorySlug },
-  );
+  const firstItem = request.items[0];
+  const heading =
+    request.items.length === 1 && firstItem
+      ? t(`seeker:services.items.${firstItem.serviceSlug}` as "seeker:services.items.wiring", {
+          defaultValue: firstItem.serviceSlug,
+        })
+      : t("seeker:requests.serviceCount", { count: request.items.length });
 
   const scheduleText =
     request.scheduleType === "flexible"
@@ -136,7 +143,7 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
 
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{categoryLabel}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("seeker:requests.card.created", {
               date: new Date(request.createdAt).toLocaleDateString(locale, {
@@ -157,7 +164,7 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
           </p>
           <p className="text-2xl font-semibold text-brand-primary">
             {t("seeker:requests.detail.quoteAmount", {
-              amount: request.quote.amount.toLocaleString(locale),
+              amount: formatTaka(appLocale, request.quote.amount),
             })}
           </p>
           {request.quote.note ? (
@@ -165,6 +172,39 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
           ) : null}
         </Card>
       ) : null}
+
+      <DetailSection title={t("seeker:requests.detail.servicesTitle")}>
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+          {request.items.map((item) => (
+            <li className="px-4 py-3 sm:px-5" key={item.id}>
+              <div className="grid grid-cols-[1fr_auto] items-start gap-x-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">
+                    {t(
+                      `seeker:services.items.${item.serviceSlug}` as "seeker:services.items.wiring",
+                      {
+                        defaultValue: item.serviceSlug,
+                      },
+                    )}
+                  </p>
+                  {item.note ? (
+                    <p className="mt-0.5 text-sm text-muted-foreground">{item.note}</p>
+                  ) : null}
+                </div>
+                <ServicePrice locale={appLocale} pricing={item} />
+              </div>
+              {item.quote ? (
+                <p className="mt-1.5 text-xs text-brand-primary">
+                  {t("seeker:requests.detail.itemQuote", {
+                    amount: formatTaka(appLocale, item.quote.amount),
+                  })}
+                  {item.quote.note ? ` · ${item.quote.note}` : null}
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </DetailSection>
 
       <DetailSection title={t("seeker:requests.detail.descriptionTitle")}>
         <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">

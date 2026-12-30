@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { PriceUnit, PricingType } from "../types";
+
 import type {
   CreateServiceRequestInput,
   RequestAttachment,
@@ -25,13 +27,27 @@ export const MAX_DESCRIPTION_LENGTH = 1000;
 export const preferredTimeValues = ["morning", "afternoon", "evening"] as const;
 export type PreferredTime = (typeof preferredTimeValues)[number];
 
+// A selected service in the draft. Direct-request items carry the offering id
+// and its pricing snapshot (for the review screen); open-request items have no
+// offering or pricing yet. The pricing fields are display-only — the backend
+// re-derives authoritative pricing from the offering at submission.
+export type RequestDraftItem = {
+  offeringId: string | null;
+  serviceSlug: string;
+  categorySlug: string;
+  pricingType: PricingType | null;
+  price: number | null;
+  priceUnit: PriceUnit | null;
+  note: string;
+};
+
 // The in-progress form state. Kept flat and all-optional where the UI collects
 // it step by step, then validated as a whole before submission so a draft is
 // never discarded on a transient failure.
 export type RequestDraft = {
   type: RequestType;
   providerId: string | null;
-  categorySlug: string;
+  items: RequestDraftItem[];
   description: string;
   attachments: RequestAttachment[];
   location: {
@@ -48,13 +64,12 @@ export type RequestDraft = {
 export function createEmptyDraft(options: {
   type: RequestType;
   providerId: string | null;
-  categorySlug: string;
   locationLabel: string;
 }): RequestDraft {
   return {
     type: options.type,
     providerId: options.providerId,
-    categorySlug: options.categorySlug,
+    items: [],
     description: "",
     attachments: [],
     location: {
@@ -81,7 +96,19 @@ export const requestDraftSchema = z
   .object({
     type: z.enum(["direct", "open"]),
     providerId: z.string().nullable(),
-    categorySlug: z.string().min(1, "category"),
+    items: z
+      .array(
+        z.object({
+          offeringId: z.string().nullable(),
+          serviceSlug: z.string().min(1),
+          categorySlug: z.string().min(1),
+          pricingType: z.enum(["fixed", "starting", "quote"]).nullable(),
+          price: z.number().nullable(),
+          priceUnit: z.enum(["visit", "hour", "job"]).nullable(),
+          note: z.string(),
+        }),
+      )
+      .min(1, "items"),
     description: z
       .string()
       .trim()
@@ -123,7 +150,13 @@ export function draftToInput(draft: RequestDraft): CreateServiceRequestInput {
   return {
     type: draft.type,
     providerId: draft.providerId,
-    categorySlug: draft.categorySlug,
+    // Send only the offering/catalog reference and an optional note; the
+    // backend re-derives category and pricing from the authoritative record.
+    items: draft.items.map((item) => ({
+      offeringId: item.offeringId,
+      serviceSlug: item.serviceSlug,
+      note: trimmedOptional(item.note),
+    })),
     description: draft.description.trim(),
     attachments: draft.attachments,
     location: {

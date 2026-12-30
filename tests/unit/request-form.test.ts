@@ -3,31 +3,54 @@ import { describe, expect, it } from "vitest";
 import {
   createEmptyDraft,
   draftToInput,
+  type RequestDraftItem,
   requestDraftSchema,
 } from "@/features/seeker/requests/request-form";
 
+function openItem(serviceSlug: string, categorySlug: string): RequestDraftItem {
+  return {
+    offeringId: null,
+    serviceSlug,
+    categorySlug,
+    pricingType: null,
+    price: null,
+    priceUnit: null,
+    note: "",
+  };
+}
+
 describe("request form", () => {
-  it("seeds a direct draft from provider context", () => {
+  it("seeds a direct draft from provider context with no services selected", () => {
     const draft = createEmptyDraft({
       type: "direct",
       providerId: "prov-ac-01",
-      categorySlug: "ac-cooling",
       locationLabel: "Dhanmondi, Dhaka",
     });
     expect(draft.type).toBe("direct");
     expect(draft.providerId).toBe("prov-ac-01");
-    expect(draft.categorySlug).toBe("ac-cooling");
+    expect(draft.items).toEqual([]);
     expect(draft.location.label).toBe("Dhanmondi, Dhaka");
     expect(draft.scheduleType).toBe("flexible");
+  });
+
+  it("rejects a draft with no selected services", () => {
+    const draft = createEmptyDraft({
+      type: "open",
+      providerId: null,
+      locationLabel: "Mohammadpur",
+    });
+    draft.description = "Please deep clean the whole apartment this weekend.";
+
+    expect(requestDraftSchema.safeParse(draft).success).toBe(false);
   });
 
   it("rejects a draft with too short a description", () => {
     const draft = createEmptyDraft({
       type: "open",
       providerId: null,
-      categorySlug: "cleaning",
       locationLabel: "Mohammadpur",
     });
+    draft.items = [openItem("home-cleaning", "cleaning")];
     draft.description = "too short";
 
     const result = requestDraftSchema.safeParse(draft);
@@ -38,9 +61,9 @@ describe("request form", () => {
     const draft = createEmptyDraft({
       type: "open",
       providerId: null,
-      categorySlug: "cleaning",
       locationLabel: "Mohammadpur",
     });
+    draft.items = [openItem("home-cleaning", "cleaning")];
     draft.description = "Please deep clean the whole apartment this weekend.";
     draft.scheduleType = "scheduled";
 
@@ -52,18 +75,21 @@ describe("request form", () => {
     expect(requestDraftSchema.safeParse(draft).success).toBe(true);
   });
 
-  it("maps a flexible draft to input with null schedule fields and trimmed optionals", () => {
+  it("maps a draft to input with per-item references and trimmed optionals", () => {
     const draft = createEmptyDraft({
       type: "open",
       providerId: null,
-      categorySlug: "cleaning",
       locationLabel: "  Mohammadpur, Dhaka  ",
     });
+    draft.items = [{ ...openItem("home-cleaning", "cleaning"), note: "  top floor  " }];
     draft.description = "  Please deep clean the whole apartment this weekend.  ";
     draft.location.houseNumber = "  ";
     draft.location.roadNumber = "7";
 
     const input = draftToInput(draft);
+    expect(input.items).toEqual([
+      { offeringId: null, serviceSlug: "home-cleaning", note: "top floor" },
+    ]);
     expect(input.preferredDate).toBeNull();
     expect(input.preferredTime).toBeNull();
     expect(input.location.label).toBe("Mohammadpur, Dhaka");

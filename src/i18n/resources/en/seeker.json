@@ -262,7 +262,13 @@
       "title": "What do you need help with?",
       "label": "Service category",
       "placeholder": "Choose a category",
-      "help": "Pick the category that best matches your task."
+      "help": "Pick the category that best matches your task.",
+      "directHelp": "Choose one or more services you need from this provider.",
+      "openHelp": "Choose the services you need. You can pick from more than one category.",
+      "noOfferings": "This provider hasn't listed any services to request yet.",
+      "searchLabel": "Search services",
+      "searchPlaceholder": "Search services…",
+      "noMatches": "No services match your search."
     },
     "details": {
       "title": "Describe the task",
@@ -303,6 +309,14 @@
     "review": {
       "title": "Review your request",
       "service": "Service",
+      "servicesTitle": "Services",
+      "editServices": "Edit",
+      "fixedTotalLabel": "Fixed services",
+      "startingTotalLabel": "Starting services",
+      "quoteCount_one": "{{count}} service needs a quote",
+      "quoteCount_other": "{{count}} services need a quote",
+      "openPricingNote": "Providers will share pricing when they respond to your request.",
+      "pricingNote": "Starting prices and quotes are confirmed by the provider before any work begins.",
       "description": "Description",
       "photos": "Photos",
       "photoCount": "{{count}} photos",
@@ -314,6 +328,7 @@
     },
     "errors": {
       "category": "Choose a service category.",
+      "items": "Choose at least one service.",
       "descriptionShort": "Please add a bit more detail.",
       "descriptionLong": "Please shorten your description.",
       "attachments": "You can add up to {{max}} photos.",
@@ -331,6 +346,11 @@
     "heading": "My requests",
     "subtitle": "Track the service requests you've sent.",
     "new": "New request",
+    "serviceCount_one": "{{count}} service",
+    "serviceCount_other": "{{count}} services",
+    "item": {
+      "pricingPending": "Priced after a provider responds"
+    },
     "retry": "Try again",
     "errorTitle": "Couldn't load your requests",
     "error": "Something went wrong while loading your requests.",
@@ -367,13 +387,15 @@
     "detail": {
       "back": "Back to requests",
       "statusLabel": "Status",
+      "servicesTitle": "Services",
       "descriptionTitle": "Description",
       "photosTitle": "Photos",
       "locationTitle": "Location",
       "scheduleTitle": "Schedule",
       "providerTitle": "Provider",
       "quoteTitle": "Quote",
-      "quoteAmount": "৳{{amount}}",
+      "quoteAmount": "{{amount}}",
+      "itemQuote": "Quoted {{amount}}",
       "timelineTitle": "Activity",
       "viewProvider": "View profile",
       "notFoundTitle": "Request not found",
