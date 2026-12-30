@@ -8,8 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useCategoriesQuery } from "../hooks/use-seeker-discovery";
 
-import { iconForCategory } from "./category-icon";
-import { SeekerLink } from "./seeker-link";
+import { CategoryTile } from "./category-tile";
 
 export function CategoryGrid() {
   const { t } = useTranslation(["seeker", "common"]);
@@ -57,23 +56,7 @@ export function CategoryGrid() {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((category) => (
             <li key={category.id}>
-              <SeekerLink
-                className="flex h-full flex-col gap-2 rounded-2xl border border-border bg-card p-4 outline-none transition-colors hover:border-brand-primary/50 hover:bg-brand-soft/20 focus-visible:border-brand-primary focus-visible:ring-2 focus-visible:ring-ring"
-                to={`/seeker/categories/${category.slug}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-xl bg-brand-soft/50 text-brand-primary"
-                >
-                  <Icon icon={iconForCategory(category.slug)} />
-                </span>
-                <span className="font-medium">
-                  {t(`seeker:categories.items.${category.slug}`, { defaultValue: category.slug })}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {t("seeker:categories.serviceCount", { count: category.serviceCount })}
-                </span>
-              </SeekerLink>
+              <CategoryTile category={category} />
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SeekerCategoriesPage } from "@/features/seeker/pages";
+import { SeekerCategoriesPage } from "@/features/seeker/categories/seeker-categories-page";
 import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/$locale/_authenticated/seeker/categories/")({
