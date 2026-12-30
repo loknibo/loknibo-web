@@ -1,7 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 
 import {
-  Bookmark02Icon,
+  Bookmark01Icon,
   Compass01Icon,
   DashboardSquare02Icon,
   Home09Icon,
@@ -67,7 +67,7 @@ const seekerItems = [
   },
   {
     href: "/seeker/saved",
-    icon: Bookmark02Icon,
+    icon: Bookmark01Icon,
     labelKey: "seeker.saved",
   },
 ] as const satisfies readonly NavigationItem[];
