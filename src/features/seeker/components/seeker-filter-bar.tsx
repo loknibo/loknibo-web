@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import {
   ArrowDown01Icon,
@@ -90,7 +90,6 @@ export function SeekerFilterBar({
   onChange,
   onClear,
 }: SeekerFilterBarProps) {
-  const { t } = useTranslation("seeker");
   const { data: areas } = useServiceAreasQuery();
 
   // Keep the current area selectable even if it is not in the derived list
@@ -103,11 +102,10 @@ export function SeekerFilterBar({
     return labels;
   })();
 
-  const activeFacets = countActiveFacets(search);
-
   return (
     <div className="@container">
-      {/* Mobile: a single Filters trigger (opens the drawer) + Sort. */}
+      {/* Mobile: a single Filters trigger (opens the drawer) + Sort. Clear is
+          omitted here — the drawer header carries it and the badge shows state. */}
       <div className="flex items-center gap-2 @2xl:hidden">
         <FilterDrawer
           areaOptions={areaOptions}
@@ -115,9 +113,8 @@ export function SeekerFilterBar({
           onChange={onChange}
           search={search}
         />
-        {hasFilters ? <ClearButton onClear={onClear} /> : null}
-        <div className="ms-auto">
-          <SortMenu onChange={onChange} search={search} />
+        <div className="ms-auto min-w-0">
+          <SortMenu className="min-w-0 shrink" onChange={onChange} search={search} />
         </div>
       </div>
 
@@ -136,14 +133,6 @@ export function SeekerFilterBar({
           <SortMenu onChange={onChange} search={search} />
         </div>
       </div>
-
-      {/* Screen-reader summary of how many filters are active (mobile badge is
-          aria-hidden). */}
-      {activeFacets > 0 ? (
-        <span aria-live="polite" className="sr-only">
-          {t("search.activeFilters", { count: activeFacets })}
-        </span>
-      ) : null}
     </div>
   );
 }
@@ -163,13 +152,21 @@ function ClearButton({ onClear }: { onClear: () => void }) {
   );
 }
 
-function SortMenu({ search, onChange }: { search: SeekerSearchParams; onChange: FilterChange }) {
+function SortMenu({
+  search,
+  onChange,
+  className,
+}: {
+  search: SeekerSearchParams;
+  onChange: FilterChange;
+  className?: string;
+}) {
   const { t } = useTranslation("seeker");
   const sort = search.sort ?? "relevance";
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={filterPill(Boolean(search.sort))}>
+      <DropdownMenuTrigger className={filterPill(Boolean(search.sort), className)}>
         <span className="min-w-0 truncate">{`${t("search.sortLabel")}: ${t(sortLabelKey(sort))}`}</span>
         <Icon aria-hidden="true" className={filterChevronClassName} icon={ArrowDown01Icon} />
       </DropdownMenuTrigger>
@@ -205,7 +202,9 @@ function RatingMenu({ search, onChange }: { search: SeekerSearchParams; onChange
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56">
         <DropdownMenuRadioGroup
-          onValueChange={(value) => onChange({ rating: value === "0" ? undefined : Number(value) })}
+          onValueChange={(value) =>
+            onChange({ rating: value === "0" ? undefined : value === "4" ? 4 : 4.5 })
+          }
           value={ratingValue}
         >
           {ratingValues.map((value) => (
@@ -268,10 +267,9 @@ function CategoryCombobox({
       }
       value={selected}
     >
-      <ComboboxTrigger
-        aria-label={t("search.categoryLabel")}
-        className={filterPill(selected.length > 0)}
-      >
+      {/* No aria-label: the visible value ("Category" / "Category: Plumbing")
+          is the trigger's accessible name. */}
+      <ComboboxTrigger className={filterPill(selected.length > 0)}>
         <ComboboxValue>
           {(value: string[]) => (
             <span className="min-w-0 truncate">
@@ -323,10 +321,9 @@ function AreaCombobox({
       }
       value={search.area ?? AREA_ALL}
     >
-      <ComboboxTrigger
-        aria-label={t("search.areaLabel")}
-        className={filterPill(Boolean(search.area))}
-      >
+      {/* No aria-label: the visible value ("Area" / "Area: Lalmatia") is the
+          trigger's accessible name. */}
+      <ComboboxTrigger className={filterPill(Boolean(search.area))}>
         <ComboboxValue>
           {(value: string | null) => (
             <span className="min-w-0 truncate">
@@ -366,16 +363,24 @@ function FilterDrawer({
 }) {
   const { t } = useTranslation("seeker");
   const areaList = useScrollFade();
+  const body = useScrollFade();
+  const sectionId = useId();
+  const categoryId = `${sectionId}-category`;
+  const areaId = `${sectionId}-area`;
+  const ratingId = `${sectionId}-rating`;
+  const verifiedId = `${sectionId}-verified`;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>(() => pickDraft(search));
 
   const activeFacets = countActiveFacets(search);
 
   // Preview the result count for the staged (unapplied) draft while the drawer
-  // is open, so the apply button can show how many providers will match.
+  // is open, so the apply button can show how many providers will match. A
+  // background refetch of the same filters is still the real count, so only an
+  // initial load or placeholder (keepPreviousData) counts as pending.
   const previewFilters = toSearchFilters({ ...search, ...draft });
   const preview = useSearchQuery(previewFilters, { enabled: open });
-  const countPending = preview.isFetching || preview.isPlaceholderData;
+  const countPending = preview.isPending || preview.isPlaceholderData;
   const countKnown = !countPending && !preview.isError && preview.data !== undefined;
   const count = preview.data?.providers.length ?? 0;
 
@@ -420,12 +425,17 @@ function FilterDrawer({
             <Icon aria-hidden="true" className="size-4 opacity-80" icon={FilterHorizontalIcon} />
             {t("search.filtersLabel")}
             {activeFacets > 0 ? (
-              <span
-                aria-hidden="true"
-                className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 font-semibold text-primary-foreground text-xs tabular-nums"
-              >
-                {activeFacets}
-              </span>
+              <>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-primary px-1.5 font-semibold text-primary-foreground text-xs tabular-nums"
+                >
+                  {activeFacets}
+                </span>
+                <span className="sr-only">
+                  {`, ${t("search.activeFilters", { count: activeFacets })}`}
+                </span>
+              </>
             ) : null}
           </button>
         }
@@ -444,10 +454,14 @@ function FilterDrawer({
           </Button>
         </DrawerHeader>
 
-        <div className="min-h-0 flex-1 divide-y divide-border/70 overflow-y-auto overscroll-contain px-4">
+        <div
+          className="scroll-fade min-h-0 flex-1 divide-y divide-border/70 overflow-y-auto overscroll-contain px-4"
+          onScroll={body.onScroll}
+          ref={body.ref}
+        >
           {categories.length > 0 ? (
-            <section aria-labelledby="filter-category" className="space-y-3 py-4">
-              <h3 className="font-medium text-sm" id="filter-category">
+            <section aria-labelledby={categoryId} className="space-y-3 py-4">
+              <h3 className="font-medium text-sm" id={categoryId}>
                 {t("search.categoryLabel")}
               </h3>
               <CategoryChips
@@ -460,8 +474,8 @@ function FilterDrawer({
           ) : null}
 
           {areaOptions.length > 0 ? (
-            <section aria-labelledby="filter-area" className="space-y-3 py-4">
-              <h3 className="font-medium text-sm" id="filter-area">
+            <section aria-labelledby={areaId} className="space-y-3 py-4">
+              <h3 className="font-medium text-sm" id={areaId}>
                 {t("search.areaLabel")}
               </h3>
               <Combobox
@@ -478,7 +492,10 @@ function FilterDrawer({
                 value={draft.area ?? AREA_ALL}
               >
                 <div className="rounded-2xl border border-input bg-popover p-1">
-                  <ComboboxInput placeholder={t("search.areaPlaceholder")} />
+                  <ComboboxInput
+                    aria-labelledby={areaId}
+                    placeholder={t("search.areaPlaceholder")}
+                  />
                   <ComboboxEmpty>{t("search.areaEmpty")}</ComboboxEmpty>
                   <ComboboxList
                     className="scroll-fade max-h-56"
@@ -496,11 +513,11 @@ function FilterDrawer({
             </section>
           ) : null}
 
-          <section aria-labelledby="filter-rating" className="space-y-3 py-4">
-            <h3 className="font-medium text-sm" id="filter-rating">
+          <section aria-labelledby={ratingId} className="space-y-3 py-4">
+            <h3 className="font-medium text-sm" id={ratingId}>
               {t("search.ratingLabel")}
             </h3>
-            <SegmentedControl className="w-full">
+            <SegmentedControl aria-labelledby={ratingId} className="w-full" role="group">
               {ratingValues.map((value) => {
                 const active = draftRating === value;
                 return (
@@ -512,7 +529,7 @@ function FilterDrawer({
                     onClick={() =>
                       setDraft((current) => ({
                         ...current,
-                        rating: value === "0" ? undefined : Number(value),
+                        rating: value === "0" ? undefined : value === "4" ? 4 : 4.5,
                       }))
                     }
                   >
@@ -523,9 +540,9 @@ function FilterDrawer({
             </SegmentedControl>
           </section>
 
-          <section aria-labelledby="filter-verified" className="space-y-3 py-4">
-            <h3 className="font-medium text-sm" id="filter-verified">
-              {t("search.verifiedOnly")}
+          <section aria-labelledby={verifiedId} className="space-y-3 py-4">
+            <h3 className="font-medium text-sm" id={verifiedId}>
+              {t("search.verifiedTitle")}
             </h3>
             <button
               aria-pressed={Boolean(draft.verified)}
