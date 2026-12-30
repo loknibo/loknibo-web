@@ -50,6 +50,46 @@
     "locationChange": "Change",
     "locationUnset": "Set your location"
   },
+  "categories": {
+    "sectionTitle": "Popular categories",
+    "exploreAll": "Explore all",
+    "serviceCount": "{{count}} services",
+    "items": {
+      "electrical": "Electrical",
+      "plumbing": "Plumbing",
+      "ac-cooling": "AC & cooling",
+      "appliance-repair": "Appliance repair",
+      "carpentry": "Carpentry",
+      "painting": "Painting",
+      "cleaning": "Cleaning"
+    }
+  },
+  "providers": {
+    "sectionTitle": "Service providers near you",
+    "seeAll": "See all",
+    "reviews": "{{count}} reviews",
+    "noReviews": "No reviews yet",
+    "from": "From ৳{{price}}",
+    "quote": "Request a quote",
+    "verified": "Verified",
+    "save": "Save provider",
+    "saved": "Saved",
+    "unsave": "Remove from saved",
+    "priceUnit": {
+      "visit": "per visit",
+      "hour": "per hour",
+      "job": "per job"
+    }
+  },
+  "states": {
+    "retry": "Try again",
+    "categoriesErrorTitle": "Couldn't load categories",
+    "categoriesError": "Something went wrong while loading service categories.",
+    "categoriesEmpty": "No service categories are available yet.",
+    "providersErrorTitle": "Couldn't load providers",
+    "providersError": "Something went wrong while loading nearby providers.",
+    "providersEmpty": "No providers are available for this location yet."
+  },
   "location": {
     "dialogTitle": "Service location",
     "dialogDescription": "Choose where you need the service. This only changes your discovery results, not your saved address.",
