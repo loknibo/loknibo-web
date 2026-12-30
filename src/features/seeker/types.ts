@@ -45,12 +45,33 @@ export type ProviderSummary = {
   verified: boolean;
 };
 
+export type SearchSort = "relevance" | "rating" | "nearest";
+
+// Discovery filters. All optional; omitted fields do not constrain results.
+// URL search params are the source of truth for these (see features/seeker/
+// search.ts), so a filtered result is always shareable and back/forward safe.
+export type SearchFilters = {
+  query?: string;
+  category?: string;
+  minRating?: number;
+  verifiedOnly?: boolean;
+  sort?: SearchSort;
+};
+
+export type SearchResults = {
+  // Categories whose name matches the query, surfaced as quick entry points.
+  categories: ServiceCategory[];
+  providers: ProviderSummary[];
+};
+
 export type SeekerService = {
   listCategories(signal?: AbortSignal): Promise<ServiceCategory[]>;
+  getCategory(slug: string, signal?: AbortSignal): Promise<ServiceCategory | null>;
   listNearbyProviders(
     input: { location: SeekerLocation | null },
     signal?: AbortSignal,
   ): Promise<ProviderSummary[]>;
+  search(filters: SearchFilters, signal?: AbortSignal): Promise<SearchResults>;
   // Persisted saved-provider state. Ids are the source of truth for the saved
   // toggle; the full summaries back the saved-providers page. `setProviderSaved`
   // is idempotent and returns the updated id set, so repeated save/unsave taps

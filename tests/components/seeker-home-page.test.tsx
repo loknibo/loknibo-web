@@ -27,7 +27,9 @@ vi.mock("@/features/seeker/services/mock-seeker-service", async (importOriginal)
   let inner = actual.createMockSeekerService({ delay: 0 });
   const seekerService: typeof actual.seekerService = {
     listCategories: (signal) => inner.listCategories(signal),
+    getCategory: (slug, signal) => inner.getCategory(slug, signal),
     listNearbyProviders: (input, signal) => inner.listNearbyProviders(input, signal),
+    search: (filters, signal) => inner.search(filters, signal),
     listSavedProviderIds: (signal) => inner.listSavedProviderIds(signal),
     listSavedProviders: (signal) => inner.listSavedProviders(signal),
     setProviderSaved: (id, saved, signal) => inner.setProviderSaved(id, saved, signal),
