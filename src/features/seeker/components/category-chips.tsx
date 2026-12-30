@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ServiceCategory } from "../types";
 
+import { filterPill } from "./filter-pill";
 import { SeekerLink } from "./seeker-link";
 
 type CategoryChipsProps = {
@@ -60,10 +61,17 @@ export function CategoryChips({
         return (
           <button
             aria-pressed={active}
-            className={cn(
-              chipClassName,
-              active && "border-brand-primary bg-brand-soft/40 text-brand-primary",
-            )}
+            // In the filter drawer (wrap) chips share the filter bar's pill
+            // styling so every control matches; the scrolling variant keeps its
+            // own chip style.
+            className={
+              wrap
+                ? filterPill(active)
+                : cn(
+                    chipClassName,
+                    active && "border-brand-primary bg-brand-soft/40 text-brand-primary",
+                  )
+            }
             key={category.id}
             onClick={() => onSelect(category.slug)}
             type="button"
