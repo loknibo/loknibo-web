@@ -7,15 +7,3 @@ export function AccountPage() {
 export function SettingsPage() {
   return <PagePlaceholderContent page="settings" />;
 }
-
-export function AppHomePage() {
-  return <PagePlaceholderContent page="workspace" />;
-}
-
-export function SeekerPage() {
-  return <PagePlaceholderContent page="seeker" />;
-}
-
-export function ProviderPage() {
-  return <PagePlaceholderContent page="provider" />;
-}

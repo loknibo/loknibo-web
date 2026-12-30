@@ -17,6 +17,8 @@ import { Route as LocaleAuthRouteImport } from './routes/$locale/auth'
 import { Route as LocaleOnboardingRouteImport } from './routes/$locale/onboarding'
 import { Route as LocaleAuthenticatedAccountRouteImport } from './routes/$locale/_authenticated/account'
 import { Route as LocaleAuthenticatedProfileRouteImport } from './routes/$locale/_authenticated/profile'
+import { Route as LocaleAuthenticatedProviderRouteImport } from './routes/$locale/_authenticated/provider'
+import { Route as LocaleAuthenticatedSeekerRouteImport } from './routes/$locale/_authenticated/seeker'
 import { Route as LocaleAuthenticatedSettingsRouteImport } from './routes/$locale/_authenticated/settings'
 import { Route as LocalePublicIndexRouteImport } from './routes/$locale/_public/index'
 import { Route as LocalePublicAboutRouteImport } from './routes/$locale/_public/about'
@@ -33,15 +35,20 @@ import { Route as LocaleAuthVerifyRouteImport } from './routes/$locale/auth/veri
 import { Route as LocaleAuthVerifyEmailRouteImport } from './routes/$locale/auth/verify-email'
 import { Route as LocaleOnboardingIndexRouteImport } from './routes/$locale/onboarding/index'
 import { Route as LocaleAuthenticatedAppIndexRouteImport } from './routes/$locale/_authenticated/app/index'
-import { Route as LocaleAuthenticatedAppClientRouteImport } from './routes/$locale/_authenticated/app/client'
-import { Route as LocaleAuthenticatedAppFindWorkRouteImport } from './routes/$locale/_authenticated/app/find-work'
-import { Route as LocaleAuthenticatedAppProviderRouteImport } from './routes/$locale/_authenticated/app/provider'
-import { Route as LocaleAuthenticatedAppSeekerRouteImport } from './routes/$locale/_authenticated/app/seeker'
+import { Route as LocaleAuthenticatedSeekerIndexRouteImport } from './routes/$locale/_authenticated/seeker/index'
+import { Route as LocaleAuthenticatedSeekerSavedRouteImport } from './routes/$locale/_authenticated/seeker/saved'
+import { Route as LocaleAuthenticatedSeekerSearchRouteImport } from './routes/$locale/_authenticated/seeker/search'
 import { Route as LocalePublicJobsIndexRouteImport } from './routes/$locale/_public/jobs/index'
 import { Route as LocalePublicJobsJobIdRouteImport } from './routes/$locale/_public/jobs/$jobId'
 import { Route as LocalePublicLegalPrivacyRouteImport } from './routes/$locale/_public/legal/privacy'
 import { Route as LocalePublicLegalTermsRouteImport } from './routes/$locale/_public/legal/terms'
 import { Route as LocaleAuthGoogleCallbackRouteImport } from './routes/$locale/auth/google/callback'
+import { Route as LocaleAuthenticatedSeekerCategoriesIndexRouteImport } from './routes/$locale/_authenticated/seeker/categories/index'
+import { Route as LocaleAuthenticatedSeekerCategoriesSlugRouteImport } from './routes/$locale/_authenticated/seeker/categories/$slug'
+import { Route as LocaleAuthenticatedSeekerProvidersProviderIdRouteImport } from './routes/$locale/_authenticated/seeker/providers/$providerId'
+import { Route as LocaleAuthenticatedSeekerRequestsIndexRouteImport } from './routes/$locale/_authenticated/seeker/requests/index'
+import { Route as LocaleAuthenticatedSeekerRequestsRequestIdRouteImport } from './routes/$locale/_authenticated/seeker/requests/$requestId'
+import { Route as LocaleAuthenticatedSeekerRequestsNewRouteImport } from './routes/$locale/_authenticated/seeker/requests/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +88,18 @@ const LocaleAuthenticatedProfileRoute =
   LocaleAuthenticatedProfileRouteImport.update({
     id: '/profile',
     path: '/profile',
+    getParentRoute: () => LocaleAuthenticatedRoute,
+  } as any)
+const LocaleAuthenticatedProviderRoute =
+  LocaleAuthenticatedProviderRouteImport.update({
+    id: '/provider',
+    path: '/provider',
+    getParentRoute: () => LocaleAuthenticatedRoute,
+  } as any)
+const LocaleAuthenticatedSeekerRoute =
+  LocaleAuthenticatedSeekerRouteImport.update({
+    id: '/seeker',
+    path: '/seeker',
     getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
 const LocaleAuthenticatedSettingsRoute =
@@ -167,29 +186,23 @@ const LocaleAuthenticatedAppIndexRoute =
     path: '/app/',
     getParentRoute: () => LocaleAuthenticatedRoute,
   } as any)
-const LocaleAuthenticatedAppClientRoute =
-  LocaleAuthenticatedAppClientRouteImport.update({
-    id: '/app/client',
-    path: '/app/client',
-    getParentRoute: () => LocaleAuthenticatedRoute,
+const LocaleAuthenticatedSeekerIndexRoute =
+  LocaleAuthenticatedSeekerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
   } as any)
-const LocaleAuthenticatedAppFindWorkRoute =
-  LocaleAuthenticatedAppFindWorkRouteImport.update({
-    id: '/app/find-work',
-    path: '/app/find-work',
-    getParentRoute: () => LocaleAuthenticatedRoute,
+const LocaleAuthenticatedSeekerSavedRoute =
+  LocaleAuthenticatedSeekerSavedRouteImport.update({
+    id: '/saved',
+    path: '/saved',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
   } as any)
-const LocaleAuthenticatedAppProviderRoute =
-  LocaleAuthenticatedAppProviderRouteImport.update({
-    id: '/app/provider',
-    path: '/app/provider',
-    getParentRoute: () => LocaleAuthenticatedRoute,
-  } as any)
-const LocaleAuthenticatedAppSeekerRoute =
-  LocaleAuthenticatedAppSeekerRouteImport.update({
-    id: '/app/seeker',
-    path: '/app/seeker',
-    getParentRoute: () => LocaleAuthenticatedRoute,
+const LocaleAuthenticatedSeekerSearchRoute =
+  LocaleAuthenticatedSeekerSearchRouteImport.update({
+    id: '/search',
+    path: '/search',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
   } as any)
 const LocalePublicJobsIndexRoute = LocalePublicJobsIndexRouteImport.update({
   id: '/',
@@ -218,6 +231,42 @@ const LocaleAuthGoogleCallbackRoute =
     path: '/google/callback',
     getParentRoute: () => LocaleAuthRoute,
   } as any)
+const LocaleAuthenticatedSeekerCategoriesIndexRoute =
+  LocaleAuthenticatedSeekerCategoriesIndexRouteImport.update({
+    id: '/categories/',
+    path: '/categories/',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
+  } as any)
+const LocaleAuthenticatedSeekerCategoriesSlugRoute =
+  LocaleAuthenticatedSeekerCategoriesSlugRouteImport.update({
+    id: '/categories/$slug',
+    path: '/categories/$slug',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
+  } as any)
+const LocaleAuthenticatedSeekerProvidersProviderIdRoute =
+  LocaleAuthenticatedSeekerProvidersProviderIdRouteImport.update({
+    id: '/providers/$providerId',
+    path: '/providers/$providerId',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
+  } as any)
+const LocaleAuthenticatedSeekerRequestsIndexRoute =
+  LocaleAuthenticatedSeekerRequestsIndexRouteImport.update({
+    id: '/requests/',
+    path: '/requests/',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
+  } as any)
+const LocaleAuthenticatedSeekerRequestsRequestIdRoute =
+  LocaleAuthenticatedSeekerRequestsRequestIdRouteImport.update({
+    id: '/requests/$requestId',
+    path: '/requests/$requestId',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
+  } as any)
+const LocaleAuthenticatedSeekerRequestsNewRoute =
+  LocaleAuthenticatedSeekerRequestsNewRouteImport.update({
+    id: '/requests/new',
+    path: '/requests/new',
+    getParentRoute: () => LocaleAuthenticatedSeekerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -226,6 +275,8 @@ export interface FileRoutesByFullPath {
   '/$locale/onboarding': typeof LocaleOnboardingRouteWithChildren
   '/$locale/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
+  '/$locale/provider': typeof LocaleAuthenticatedProviderRoute
+  '/$locale/seeker': typeof LocaleAuthenticatedSeekerRouteWithChildren
   '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
   '/$locale/about': typeof LocalePublicAboutRoute
   '/$locale/discover': typeof LocalePublicDiscoverRoute
@@ -241,16 +292,21 @@ export interface FileRoutesByFullPath {
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
   '/$locale/': typeof LocalePublicIndexRoute
   '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
-  '/$locale/app/client': typeof LocaleAuthenticatedAppClientRoute
-  '/$locale/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
-  '/$locale/app/provider': typeof LocaleAuthenticatedAppProviderRoute
-  '/$locale/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/seeker/saved': typeof LocaleAuthenticatedSeekerSavedRoute
+  '/$locale/seeker/search': typeof LocaleAuthenticatedSeekerSearchRoute
   '/$locale/jobs/$jobId': typeof LocalePublicJobsJobIdRoute
   '/$locale/legal/privacy': typeof LocalePublicLegalPrivacyRoute
   '/$locale/legal/terms': typeof LocalePublicLegalTermsRoute
   '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
   '/$locale/app/': typeof LocaleAuthenticatedAppIndexRoute
+  '/$locale/seeker/': typeof LocaleAuthenticatedSeekerIndexRoute
   '/$locale/jobs/': typeof LocalePublicJobsIndexRoute
+  '/$locale/seeker/categories/$slug': typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
+  '/$locale/seeker/providers/$providerId': typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
+  '/$locale/seeker/requests/$requestId': typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
+  '/$locale/seeker/requests/new': typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  '/$locale/seeker/categories/': typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
+  '/$locale/seeker/requests/': typeof LocaleAuthenticatedSeekerRequestsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -258,6 +314,7 @@ export interface FileRoutesByTo {
   '/$locale/auth': typeof LocaleAuthRouteWithChildren
   '/$locale/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/profile': typeof LocaleAuthenticatedProfileRoute
+  '/$locale/provider': typeof LocaleAuthenticatedProviderRoute
   '/$locale/settings': typeof LocaleAuthenticatedSettingsRoute
   '/$locale/about': typeof LocalePublicAboutRoute
   '/$locale/discover': typeof LocalePublicDiscoverRoute
@@ -271,16 +328,21 @@ export interface FileRoutesByTo {
   '/$locale/auth/verify': typeof LocaleAuthVerifyRoute
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
   '/$locale/onboarding': typeof LocaleOnboardingIndexRoute
-  '/$locale/app/client': typeof LocaleAuthenticatedAppClientRoute
-  '/$locale/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
-  '/$locale/app/provider': typeof LocaleAuthenticatedAppProviderRoute
-  '/$locale/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/seeker/saved': typeof LocaleAuthenticatedSeekerSavedRoute
+  '/$locale/seeker/search': typeof LocaleAuthenticatedSeekerSearchRoute
   '/$locale/jobs/$jobId': typeof LocalePublicJobsJobIdRoute
   '/$locale/legal/privacy': typeof LocalePublicLegalPrivacyRoute
   '/$locale/legal/terms': typeof LocalePublicLegalTermsRoute
   '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
   '/$locale/app': typeof LocaleAuthenticatedAppIndexRoute
+  '/$locale/seeker': typeof LocaleAuthenticatedSeekerIndexRoute
   '/$locale/jobs': typeof LocalePublicJobsIndexRoute
+  '/$locale/seeker/categories/$slug': typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
+  '/$locale/seeker/providers/$providerId': typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
+  '/$locale/seeker/requests/$requestId': typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
+  '/$locale/seeker/requests/new': typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  '/$locale/seeker/categories': typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
+  '/$locale/seeker/requests': typeof LocaleAuthenticatedSeekerRequestsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -292,6 +354,8 @@ export interface FileRoutesById {
   '/$locale/onboarding': typeof LocaleOnboardingRouteWithChildren
   '/$locale/_authenticated/account': typeof LocaleAuthenticatedAccountRoute
   '/$locale/_authenticated/profile': typeof LocaleAuthenticatedProfileRoute
+  '/$locale/_authenticated/provider': typeof LocaleAuthenticatedProviderRoute
+  '/$locale/_authenticated/seeker': typeof LocaleAuthenticatedSeekerRouteWithChildren
   '/$locale/_authenticated/settings': typeof LocaleAuthenticatedSettingsRoute
   '/$locale/_public/about': typeof LocalePublicAboutRoute
   '/$locale/_public/discover': typeof LocalePublicDiscoverRoute
@@ -307,16 +371,21 @@ export interface FileRoutesById {
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
   '/$locale/_public/': typeof LocalePublicIndexRoute
   '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
-  '/$locale/_authenticated/app/client': typeof LocaleAuthenticatedAppClientRoute
-  '/$locale/_authenticated/app/find-work': typeof LocaleAuthenticatedAppFindWorkRoute
-  '/$locale/_authenticated/app/provider': typeof LocaleAuthenticatedAppProviderRoute
-  '/$locale/_authenticated/app/seeker': typeof LocaleAuthenticatedAppSeekerRoute
+  '/$locale/_authenticated/seeker/saved': typeof LocaleAuthenticatedSeekerSavedRoute
+  '/$locale/_authenticated/seeker/search': typeof LocaleAuthenticatedSeekerSearchRoute
   '/$locale/_public/jobs/$jobId': typeof LocalePublicJobsJobIdRoute
   '/$locale/_public/legal/privacy': typeof LocalePublicLegalPrivacyRoute
   '/$locale/_public/legal/terms': typeof LocalePublicLegalTermsRoute
   '/$locale/auth/google/callback': typeof LocaleAuthGoogleCallbackRoute
   '/$locale/_authenticated/app/': typeof LocaleAuthenticatedAppIndexRoute
+  '/$locale/_authenticated/seeker/': typeof LocaleAuthenticatedSeekerIndexRoute
   '/$locale/_public/jobs/': typeof LocalePublicJobsIndexRoute
+  '/$locale/_authenticated/seeker/categories/$slug': typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
+  '/$locale/_authenticated/seeker/providers/$providerId': typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
+  '/$locale/_authenticated/seeker/requests/$requestId': typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
+  '/$locale/_authenticated/seeker/requests/new': typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  '/$locale/_authenticated/seeker/categories/': typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
+  '/$locale/_authenticated/seeker/requests/': typeof LocaleAuthenticatedSeekerRequestsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -327,6 +396,8 @@ export interface FileRouteTypes {
     | '/$locale/onboarding'
     | '/$locale/account'
     | '/$locale/profile'
+    | '/$locale/provider'
+    | '/$locale/seeker'
     | '/$locale/settings'
     | '/$locale/about'
     | '/$locale/discover'
@@ -342,16 +413,21 @@ export interface FileRouteTypes {
     | '/$locale/auth/verify-email'
     | '/$locale/'
     | '/$locale/onboarding/'
-    | '/$locale/app/client'
-    | '/$locale/app/find-work'
-    | '/$locale/app/provider'
-    | '/$locale/app/seeker'
+    | '/$locale/seeker/saved'
+    | '/$locale/seeker/search'
     | '/$locale/jobs/$jobId'
     | '/$locale/legal/privacy'
     | '/$locale/legal/terms'
     | '/$locale/auth/google/callback'
     | '/$locale/app/'
+    | '/$locale/seeker/'
     | '/$locale/jobs/'
+    | '/$locale/seeker/categories/$slug'
+    | '/$locale/seeker/providers/$providerId'
+    | '/$locale/seeker/requests/$requestId'
+    | '/$locale/seeker/requests/new'
+    | '/$locale/seeker/categories/'
+    | '/$locale/seeker/requests/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -359,6 +435,7 @@ export interface FileRouteTypes {
     | '/$locale/auth'
     | '/$locale/account'
     | '/$locale/profile'
+    | '/$locale/provider'
     | '/$locale/settings'
     | '/$locale/about'
     | '/$locale/discover'
@@ -372,16 +449,21 @@ export interface FileRouteTypes {
     | '/$locale/auth/verify'
     | '/$locale/auth/verify-email'
     | '/$locale/onboarding'
-    | '/$locale/app/client'
-    | '/$locale/app/find-work'
-    | '/$locale/app/provider'
-    | '/$locale/app/seeker'
+    | '/$locale/seeker/saved'
+    | '/$locale/seeker/search'
     | '/$locale/jobs/$jobId'
     | '/$locale/legal/privacy'
     | '/$locale/legal/terms'
     | '/$locale/auth/google/callback'
     | '/$locale/app'
+    | '/$locale/seeker'
     | '/$locale/jobs'
+    | '/$locale/seeker/categories/$slug'
+    | '/$locale/seeker/providers/$providerId'
+    | '/$locale/seeker/requests/$requestId'
+    | '/$locale/seeker/requests/new'
+    | '/$locale/seeker/categories'
+    | '/$locale/seeker/requests'
   id:
     | '__root__'
     | '/'
@@ -392,6 +474,8 @@ export interface FileRouteTypes {
     | '/$locale/onboarding'
     | '/$locale/_authenticated/account'
     | '/$locale/_authenticated/profile'
+    | '/$locale/_authenticated/provider'
+    | '/$locale/_authenticated/seeker'
     | '/$locale/_authenticated/settings'
     | '/$locale/_public/about'
     | '/$locale/_public/discover'
@@ -407,16 +491,21 @@ export interface FileRouteTypes {
     | '/$locale/auth/verify-email'
     | '/$locale/_public/'
     | '/$locale/onboarding/'
-    | '/$locale/_authenticated/app/client'
-    | '/$locale/_authenticated/app/find-work'
-    | '/$locale/_authenticated/app/provider'
-    | '/$locale/_authenticated/app/seeker'
+    | '/$locale/_authenticated/seeker/saved'
+    | '/$locale/_authenticated/seeker/search'
     | '/$locale/_public/jobs/$jobId'
     | '/$locale/_public/legal/privacy'
     | '/$locale/_public/legal/terms'
     | '/$locale/auth/google/callback'
     | '/$locale/_authenticated/app/'
+    | '/$locale/_authenticated/seeker/'
     | '/$locale/_public/jobs/'
+    | '/$locale/_authenticated/seeker/categories/$slug'
+    | '/$locale/_authenticated/seeker/providers/$providerId'
+    | '/$locale/_authenticated/seeker/requests/$requestId'
+    | '/$locale/_authenticated/seeker/requests/new'
+    | '/$locale/_authenticated/seeker/categories/'
+    | '/$locale/_authenticated/seeker/requests/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -480,6 +569,20 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/$locale/profile'
       preLoaderRoute: typeof LocaleAuthenticatedProfileRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
+    }
+    '/$locale/_authenticated/provider': {
+      id: '/$locale/_authenticated/provider'
+      path: '/provider'
+      fullPath: '/$locale/provider'
+      preLoaderRoute: typeof LocaleAuthenticatedProviderRouteImport
+      parentRoute: typeof LocaleAuthenticatedRoute
+    }
+    '/$locale/_authenticated/seeker': {
+      id: '/$locale/_authenticated/seeker'
+      path: '/seeker'
+      fullPath: '/$locale/seeker'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerRouteImport
       parentRoute: typeof LocaleAuthenticatedRoute
     }
     '/$locale/_authenticated/settings': {
@@ -594,33 +697,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthenticatedAppIndexRouteImport
       parentRoute: typeof LocaleAuthenticatedRoute
     }
-    '/$locale/_authenticated/app/client': {
-      id: '/$locale/_authenticated/app/client'
-      path: '/app/client'
-      fullPath: '/$locale/app/client'
-      preLoaderRoute: typeof LocaleAuthenticatedAppClientRouteImport
-      parentRoute: typeof LocaleAuthenticatedRoute
+    '/$locale/_authenticated/seeker/': {
+      id: '/$locale/_authenticated/seeker/'
+      path: '/'
+      fullPath: '/$locale/seeker/'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerIndexRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
     }
-    '/$locale/_authenticated/app/find-work': {
-      id: '/$locale/_authenticated/app/find-work'
-      path: '/app/find-work'
-      fullPath: '/$locale/app/find-work'
-      preLoaderRoute: typeof LocaleAuthenticatedAppFindWorkRouteImport
-      parentRoute: typeof LocaleAuthenticatedRoute
+    '/$locale/_authenticated/seeker/saved': {
+      id: '/$locale/_authenticated/seeker/saved'
+      path: '/saved'
+      fullPath: '/$locale/seeker/saved'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerSavedRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
     }
-    '/$locale/_authenticated/app/provider': {
-      id: '/$locale/_authenticated/app/provider'
-      path: '/app/provider'
-      fullPath: '/$locale/app/provider'
-      preLoaderRoute: typeof LocaleAuthenticatedAppProviderRouteImport
-      parentRoute: typeof LocaleAuthenticatedRoute
-    }
-    '/$locale/_authenticated/app/seeker': {
-      id: '/$locale/_authenticated/app/seeker'
-      path: '/app/seeker'
-      fullPath: '/$locale/app/seeker'
-      preLoaderRoute: typeof LocaleAuthenticatedAppSeekerRouteImport
-      parentRoute: typeof LocaleAuthenticatedRoute
+    '/$locale/_authenticated/seeker/search': {
+      id: '/$locale/_authenticated/seeker/search'
+      path: '/search'
+      fullPath: '/$locale/seeker/search'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerSearchRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
     }
     '/$locale/_public/jobs/': {
       id: '/$locale/_public/jobs/'
@@ -657,28 +753,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthGoogleCallbackRouteImport
       parentRoute: typeof LocaleAuthRoute
     }
+    '/$locale/_authenticated/seeker/categories/': {
+      id: '/$locale/_authenticated/seeker/categories/'
+      path: '/categories'
+      fullPath: '/$locale/seeker/categories/'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerCategoriesIndexRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
+    }
+    '/$locale/_authenticated/seeker/categories/$slug': {
+      id: '/$locale/_authenticated/seeker/categories/$slug'
+      path: '/categories/$slug'
+      fullPath: '/$locale/seeker/categories/$slug'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerCategoriesSlugRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
+    }
+    '/$locale/_authenticated/seeker/providers/$providerId': {
+      id: '/$locale/_authenticated/seeker/providers/$providerId'
+      path: '/providers/$providerId'
+      fullPath: '/$locale/seeker/providers/$providerId'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerProvidersProviderIdRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
+    }
+    '/$locale/_authenticated/seeker/requests/': {
+      id: '/$locale/_authenticated/seeker/requests/'
+      path: '/requests'
+      fullPath: '/$locale/seeker/requests/'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerRequestsIndexRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
+    }
+    '/$locale/_authenticated/seeker/requests/$requestId': {
+      id: '/$locale/_authenticated/seeker/requests/$requestId'
+      path: '/requests/$requestId'
+      fullPath: '/$locale/seeker/requests/$requestId'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerRequestsRequestIdRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
+    }
+    '/$locale/_authenticated/seeker/requests/new': {
+      id: '/$locale/_authenticated/seeker/requests/new'
+      path: '/requests/new'
+      fullPath: '/$locale/seeker/requests/new'
+      preLoaderRoute: typeof LocaleAuthenticatedSeekerRequestsNewRouteImport
+      parentRoute: typeof LocaleAuthenticatedSeekerRoute
+    }
   }
 }
+
+interface LocaleAuthenticatedSeekerRouteChildren {
+  LocaleAuthenticatedSeekerSavedRoute: typeof LocaleAuthenticatedSeekerSavedRoute
+  LocaleAuthenticatedSeekerSearchRoute: typeof LocaleAuthenticatedSeekerSearchRoute
+  LocaleAuthenticatedSeekerIndexRoute: typeof LocaleAuthenticatedSeekerIndexRoute
+  LocaleAuthenticatedSeekerCategoriesSlugRoute: typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
+  LocaleAuthenticatedSeekerProvidersProviderIdRoute: typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
+  LocaleAuthenticatedSeekerRequestsRequestIdRoute: typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
+  LocaleAuthenticatedSeekerRequestsNewRoute: typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  LocaleAuthenticatedSeekerCategoriesIndexRoute: typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
+  LocaleAuthenticatedSeekerRequestsIndexRoute: typeof LocaleAuthenticatedSeekerRequestsIndexRoute
+}
+
+const LocaleAuthenticatedSeekerRouteChildren: LocaleAuthenticatedSeekerRouteChildren =
+  {
+    LocaleAuthenticatedSeekerSavedRoute: LocaleAuthenticatedSeekerSavedRoute,
+    LocaleAuthenticatedSeekerSearchRoute: LocaleAuthenticatedSeekerSearchRoute,
+    LocaleAuthenticatedSeekerIndexRoute: LocaleAuthenticatedSeekerIndexRoute,
+    LocaleAuthenticatedSeekerCategoriesSlugRoute:
+      LocaleAuthenticatedSeekerCategoriesSlugRoute,
+    LocaleAuthenticatedSeekerProvidersProviderIdRoute:
+      LocaleAuthenticatedSeekerProvidersProviderIdRoute,
+    LocaleAuthenticatedSeekerRequestsRequestIdRoute:
+      LocaleAuthenticatedSeekerRequestsRequestIdRoute,
+    LocaleAuthenticatedSeekerRequestsNewRoute:
+      LocaleAuthenticatedSeekerRequestsNewRoute,
+    LocaleAuthenticatedSeekerCategoriesIndexRoute:
+      LocaleAuthenticatedSeekerCategoriesIndexRoute,
+    LocaleAuthenticatedSeekerRequestsIndexRoute:
+      LocaleAuthenticatedSeekerRequestsIndexRoute,
+  }
+
+const LocaleAuthenticatedSeekerRouteWithChildren =
+  LocaleAuthenticatedSeekerRoute._addFileChildren(
+    LocaleAuthenticatedSeekerRouteChildren,
+  )
 
 interface LocaleAuthenticatedRouteChildren {
   LocaleAuthenticatedAccountRoute: typeof LocaleAuthenticatedAccountRoute
   LocaleAuthenticatedProfileRoute: typeof LocaleAuthenticatedProfileRoute
+  LocaleAuthenticatedProviderRoute: typeof LocaleAuthenticatedProviderRoute
+  LocaleAuthenticatedSeekerRoute: typeof LocaleAuthenticatedSeekerRouteWithChildren
   LocaleAuthenticatedSettingsRoute: typeof LocaleAuthenticatedSettingsRoute
-  LocaleAuthenticatedAppClientRoute: typeof LocaleAuthenticatedAppClientRoute
-  LocaleAuthenticatedAppFindWorkRoute: typeof LocaleAuthenticatedAppFindWorkRoute
-  LocaleAuthenticatedAppProviderRoute: typeof LocaleAuthenticatedAppProviderRoute
-  LocaleAuthenticatedAppSeekerRoute: typeof LocaleAuthenticatedAppSeekerRoute
   LocaleAuthenticatedAppIndexRoute: typeof LocaleAuthenticatedAppIndexRoute
 }
 
 const LocaleAuthenticatedRouteChildren: LocaleAuthenticatedRouteChildren = {
   LocaleAuthenticatedAccountRoute: LocaleAuthenticatedAccountRoute,
   LocaleAuthenticatedProfileRoute: LocaleAuthenticatedProfileRoute,
+  LocaleAuthenticatedProviderRoute: LocaleAuthenticatedProviderRoute,
+  LocaleAuthenticatedSeekerRoute: LocaleAuthenticatedSeekerRouteWithChildren,
   LocaleAuthenticatedSettingsRoute: LocaleAuthenticatedSettingsRoute,
-  LocaleAuthenticatedAppClientRoute: LocaleAuthenticatedAppClientRoute,
-  LocaleAuthenticatedAppFindWorkRoute: LocaleAuthenticatedAppFindWorkRoute,
-  LocaleAuthenticatedAppProviderRoute: LocaleAuthenticatedAppProviderRoute,
-  LocaleAuthenticatedAppSeekerRoute: LocaleAuthenticatedAppSeekerRoute,
   LocaleAuthenticatedAppIndexRoute: LocaleAuthenticatedAppIndexRoute,
 }
 

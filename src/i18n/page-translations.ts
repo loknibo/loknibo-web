@@ -71,6 +71,42 @@ export const pageTranslationKeys = {
     title: "profile:seeker.title",
     description: "profile:seeker.description",
   },
+  seekerHome: {
+    title: "seeker:meta.home.title",
+    description: "seeker:meta.home.description",
+  },
+  seekerSearch: {
+    title: "seeker:meta.search.title",
+    description: "seeker:meta.search.description",
+  },
+  seekerCategories: {
+    title: "seeker:meta.categories.title",
+    description: "seeker:meta.categories.description",
+  },
+  seekerCategory: {
+    title: "seeker:meta.category.title",
+    description: "seeker:meta.category.description",
+  },
+  seekerProvider: {
+    title: "seeker:meta.provider.title",
+    description: "seeker:meta.provider.description",
+  },
+  seekerRequests: {
+    title: "seeker:meta.requests.title",
+    description: "seeker:meta.requests.description",
+  },
+  seekerRequestNew: {
+    title: "seeker:meta.requestNew.title",
+    description: "seeker:meta.requestNew.description",
+  },
+  seekerRequestDetails: {
+    title: "seeker:meta.requestDetails.title",
+    description: "seeker:meta.requestDetails.description",
+  },
+  seekerSaved: {
+    title: "seeker:meta.saved.title",
+    description: "seeker:meta.saved.description",
+  },
   settings: {
     title: "settings:title",
     description: "settings:description",
