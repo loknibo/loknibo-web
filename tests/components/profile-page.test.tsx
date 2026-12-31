@@ -79,10 +79,17 @@ function renderProfilePage() {
 }
 
 describe("ProfilePage", () => {
+  // The overview header repeats the name and contact, so field assertions are
+  // scoped to the editable Personal details section.
+  const personalDetails = async () =>
+    within(await screen.findByRole("region", { name: "Personal details" }));
+
   it("renders the profile fields once loaded", async () => {
     renderProfilePage();
 
-    expect(await screen.findByText("Mohammad Rafiqul Islam Chowdhury")).toBeInTheDocument();
+    expect(
+      await (await personalDetails()).findByText("Mohammad Rafiqul Islam Chowdhury"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Profile" })).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
     expect(screen.getByText("Phone number")).toBeInTheDocument();
@@ -92,7 +99,9 @@ describe("ProfilePage", () => {
     renderProfilePage();
 
     // The default seed has an email but no phone number.
-    expect(await screen.findByText("demo.account@gmail.com")).toBeInTheDocument();
+    expect(
+      await (await personalDetails()).findByText("demo.account@gmail.com"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add phone number" })).toBeInTheDocument();
     // A missing contact offers neither verification nor an edit affordance.
     expect(screen.queryByRole("button", { name: "Verify phone" })).toBeNull();
@@ -189,7 +198,7 @@ describe("ProfilePage", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     // Back in the verification panel for the new address, now unverified.
-    expect(await screen.findByText(updatedEmailPattern)).toBeInTheDocument();
+    expect(await (await personalDetails()).findByText(updatedEmailPattern)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(await screen.findByText("Not verified")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Verify email" })).toBeInTheDocument();
@@ -206,7 +215,7 @@ describe("ProfilePage", () => {
     // Blur commits the change and returns to the resting view.
     await user.tab();
 
-    expect(await screen.findByText("Nadia Rahman")).toBeInTheDocument();
+    expect(await (await personalDetails()).findByText("Nadia Rahman")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit full name" })).toBeInTheDocument();
   });
 
