@@ -1,5 +1,5 @@
 import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import {
   ArrowLeft01Icon,
@@ -130,6 +130,21 @@ function RequestForm({
   const [showErrors, setShowErrors] = useState(false);
 
   const stepName: StepName = STEPS[step];
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  // A step can be much taller than the viewport; bring the next one into view
+  // from its heading instead of leaving the user at the old step's footer.
+  useEffect(() => {
+    if (previousStep.current === step) {
+      return;
+    }
+    previousStep.current = step;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    headingRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [step]);
   const descriptionTrimmed = draft.description.trim();
 
   const addItem = (item: RequestDraftItem) =>
@@ -289,7 +304,7 @@ function RequestForm({
     }));
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
       <div className="flex items-center gap-2">
         <LocalizedLink
           aria-label={t("seeker:requestForm.back")}
@@ -303,7 +318,7 @@ function RequestForm({
         </p>
       </div>
 
-      <h1 className="text-app-title mt-3">
+      <h1 className="text-app-title mt-3 scroll-mt-24" ref={headingRef}>
         {isDirect ? t("seeker:requestForm.directTitle") : t("seeker:requestForm.openTitle")}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -312,136 +327,262 @@ function RequestForm({
           : t("seeker:requestForm.openSubtitle")}
       </p>
 
-      <StepIndicator current={step} />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+        <div className="min-w-0">
+          <StepIndicator current={step} onSelect={(index) => goToStep(STEPS[index])} />
 
-      <Card className="mt-5 gap-5 p-5 sm:p-6">
-        <div className="wizard-step" data-direction={direction} key={stepName}>
-          {stepName === "service" ? (
-            <ServiceSelector
-              catalog={isDirect ? undefined : catalog}
-              error={showErrors ? stepErrors.items : undefined}
-              initialCategory={initialCategory}
-              items={draft.items}
-              locale={locale}
-              mode={isDirect ? "direct" : "open"}
-              offerings={provider?.offerings ?? []}
-              onAdd={addItem}
-              onNoteChange={changeNote}
-              onRemove={removeItem}
-              providerName={provider?.name ?? null}
-              showErrors={showErrors}
-            />
+          <Card className="mt-5 gap-5 p-5 sm:p-6">
+            <div className="wizard-step" data-direction={direction} key={stepName}>
+              {stepName === "service" ? (
+                <ServiceSelector
+                  catalog={isDirect ? undefined : catalog}
+                  error={showErrors ? stepErrors.items : undefined}
+                  initialCategory={initialCategory}
+                  items={draft.items}
+                  locale={locale}
+                  mode={isDirect ? "direct" : "open"}
+                  offerings={provider?.offerings ?? []}
+                  onAdd={addItem}
+                  onNoteChange={changeNote}
+                  onRemove={removeItem}
+                  providerName={provider?.name ?? null}
+                  showErrors={showErrors}
+                />
+              ) : null}
+
+              {stepName === "details" ? (
+                <DetailsStep
+                  attachments={draft.attachments}
+                  description={draft.description}
+                  descriptionError={showErrors ? stepErrors.description : undefined}
+                  onAddFiles={(files) => void addAttachments(files)}
+                  onDescriptionChange={(value) => update({ description: value })}
+                  onRemoveAttachment={removeAttachment}
+                  onTitleChange={(value) => update({ title: value })}
+                  title={draft.title}
+                  titleError={showErrors ? stepErrors.title : undefined}
+                />
+              ) : null}
+
+              {stepName === "location" ? (
+                <LocationStep
+                  draft={draft}
+                  error={showErrors ? stepErrors.location : undefined}
+                  onChange={updateLocation}
+                  onUseSaved={() => updateLocation({ label: savedLabel ?? "" })}
+                  savedLabel={savedLabel}
+                />
+              ) : null}
+
+              {stepName === "schedule" ? (
+                <ScheduleStep
+                  dateError={showErrors ? stepErrors.date : undefined}
+                  draft={draft}
+                  onChange={update}
+                  timeError={showErrors ? stepErrors.time : undefined}
+                />
+              ) : null}
+
+              {stepName === "review" ? (
+                <ReviewStep
+                  area={location?.label ?? null}
+                  draft={draft}
+                  isOpen={!isDirect}
+                  locale={locale}
+                  onEditServices={() => goToStep("service")}
+                  onEditTitle={() => goToStep("details")}
+                  providerName={provider?.name ?? null}
+                />
+              ) : null}
+            </div>
+          </Card>
+
+          {createRequest.isError ? (
+            <div className="mt-4">
+              <ErrorState
+                dismissLabel={t("common:dismiss")}
+                message={t("seeker:requestForm.submitError")}
+                onDismiss={() => createRequest.reset()}
+                title={t("seeker:requestForm.submitErrorTitle")}
+              />
+            </div>
           ) : null}
 
-          {stepName === "details" ? (
-            <DetailsStep
-              attachments={draft.attachments}
-              description={draft.description}
-              descriptionError={showErrors ? stepErrors.description : undefined}
-              onAddFiles={(files) => void addAttachments(files)}
-              onDescriptionChange={(value) => update({ description: value })}
-              onRemoveAttachment={removeAttachment}
-              onTitleChange={(value) => update({ title: value })}
-              title={draft.title}
-              titleError={showErrors ? stepErrors.title : undefined}
-            />
-          ) : null}
+          <div className="sticky bottom-0 z-10 -mx-5 mt-5 flex items-center justify-between gap-3 border-t border-border bg-background/90 px-5 py-3 backdrop-blur-sm sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
+            {step > 0 ? (
+              <Button onClick={goBack} type="button" variant="ghost">
+                {t("seeker:requestForm.back")}
+              </Button>
+            ) : (
+              <span />
+            )}
 
-          {stepName === "location" ? (
-            <LocationStep
-              draft={draft}
-              error={showErrors ? stepErrors.location : undefined}
-              onChange={updateLocation}
-              onUseSaved={() => updateLocation({ label: savedLabel ?? "" })}
-              savedLabel={savedLabel}
-            />
-          ) : null}
+            {stepName === "review" ? (
+              <Button isLoading={createRequest.isPending} onClick={submit} type="button">
+                {t("seeker:requestForm.submit")}
+              </Button>
+            ) : (
+              <Button onClick={goNext} type="button">
+                {t("seeker:requestForm.next")}
+              </Button>
+            )}
+          </div>
 
-          {stepName === "schedule" ? (
-            <ScheduleStep
-              dateError={showErrors ? stepErrors.date : undefined}
-              draft={draft}
-              onChange={update}
-              timeError={showErrors ? stepErrors.time : undefined}
-            />
-          ) : null}
-
-          {stepName === "review" ? (
-            <ReviewStep
-              area={location?.label ?? null}
-              draft={draft}
-              isOpen={!isDirect}
-              locale={locale}
-              onEditServices={() => goToStep("service")}
-              onEditTitle={() => goToStep("details")}
-              providerName={provider?.name ?? null}
-            />
-          ) : null}
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            {t("seeker:requestForm.review.disclaimer")}
+          </p>
         </div>
-      </Card>
 
-      {createRequest.isError ? (
-        <div className="mt-4">
-          <ErrorState
-            dismissLabel={t("common:dismiss")}
-            message={t("seeker:requestForm.submitError")}
-            onDismiss={() => createRequest.reset()}
-            title={t("seeker:requestForm.submitErrorTitle")}
-          />
-        </div>
-      ) : null}
-
-      <div className="mt-5 flex items-center justify-between gap-3">
-        {step > 0 ? (
-          <Button onClick={goBack} type="button" variant="ghost">
-            {t("seeker:requestForm.back")}
-          </Button>
-        ) : (
-          <span />
-        )}
-
-        {stepName === "review" ? (
-          <Button isLoading={createRequest.isPending} onClick={submit} type="button">
-            {t("seeker:requestForm.submit")}
-          </Button>
-        ) : (
-          <Button onClick={goNext} type="button">
-            {t("seeker:requestForm.next")}
-          </Button>
-        )}
+        <RequestSummary draft={draft} locale={locale} providerName={provider?.name ?? null} />
       </div>
-
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        {t("seeker:requestForm.review.disclaimer")}
-      </p>
     </div>
   );
 }
 
-function StepIndicator({ current }: { current: number }) {
+// A live summary of the draft beside the form on large screens, so the chosen
+// services and their individual prices stay visible on every step. Small
+// screens rely on the selector's own tray and the review step instead.
+function RequestSummary({
+  draft,
+  locale,
+  providerName,
+}: {
+  draft: RequestDraft;
+  locale: Locale;
+  providerName: string | null;
+}) {
+  const { t } = useTranslation("seeker");
+  const title = draft.title.trim();
+  const locationLabel = draft.location.label.trim();
+  const scheduleDate = draft.preferredDate
+    ? formatDate(locale, new Date(`${draft.preferredDate}T00:00:00`))
+    : "";
+  const scheduleTime = draft.preferredTime ? formatClockTime(locale, draft.preferredTime) : "";
+  const scheduleText =
+    draft.scheduleType === "flexible"
+      ? t("requestForm.review.flexible")
+      : [scheduleDate, scheduleTime].filter(Boolean).join(" · ");
+
+  return (
+    <aside aria-labelledby="request-summary-heading" className="hidden lg:block">
+      <div className="sticky top-24 rounded-3xl bg-card p-6 ring-1 ring-foreground/10">
+        <h2 className="text-card-title" id="request-summary-heading">
+          {t("requestForm.summary.title")}
+        </h2>
+        {title ? <p className="mt-1 text-sm text-muted-foreground">{title}</p> : null}
+
+        {providerName ? (
+          <p className="mt-4 text-sm">
+            <span className="text-muted-foreground">{t("requestForm.review.provider")}: </span>
+            <span className="font-medium">{providerName}</span>
+          </p>
+        ) : null}
+
+        <div className="mt-5 border-t border-border pt-5">
+          <p className="text-sm font-medium text-muted-foreground">
+            {draft.items.length > 0
+              ? t("requestForm.summary.services", { count: draft.items.length })
+              : t("requestForm.review.servicesTitle")}
+          </p>
+          {draft.items.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">{t("requestForm.summary.empty")}</p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {draft.items.map((item) => (
+                <li className="flex flex-col items-start gap-1 [&>*]:text-start" key={item.key}>
+                  <span className="min-w-0 text-sm font-medium">
+                    {item.source === "custom"
+                      ? item.customLabel
+                      : t(`services.items.${item.serviceSlug}` as "services.items.wiring", {
+                          defaultValue: item.serviceSlug,
+                        })}
+                  </span>
+                  {item.source === "custom" ? null : (
+                    <ServicePrice locale={locale} pricing={item} />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {locationLabel || scheduleText ? (
+          <dl className="mt-5 space-y-2 border-t border-border pt-5 text-sm">
+            {locationLabel ? (
+              <div className="flex gap-2">
+                <dt className="w-20 shrink-0 text-muted-foreground">
+                  {t("requestForm.review.location")}
+                </dt>
+                <dd className="min-w-0">{locationLabel}</dd>
+              </div>
+            ) : null}
+            {scheduleText ? (
+              <div className="flex gap-2">
+                <dt className="w-20 shrink-0 text-muted-foreground">
+                  {t("requestForm.review.schedule")}
+                </dt>
+                <dd className="min-w-0">{scheduleText}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
+      </div>
+    </aside>
+  );
+}
+
+function StepIndicator({
+  current,
+  onSelect,
+}: {
+  current: number;
+  onSelect: (index: number) => void;
+}) {
   const { t } = useTranslation("seeker");
   return (
-    <ol className="mt-5 flex items-center gap-1.5" aria-label={t("requestForm.steps.review")}>
+    <ol aria-label={t("requestForm.steps.label")} className="flex items-start gap-1.5">
       {STEPS.map((name, index) => {
         const done = index < current;
         const active = index === current;
+        const label = t(`requestForm.steps.${name}`);
+        const bar = (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "block h-1.5 rounded-full transition-colors",
+              active || done ? "bg-brand-primary" : "bg-muted",
+            )}
+          />
+        );
         return (
-          <li className="flex flex-1 flex-col gap-1.5" key={name}>
-            <span
-              aria-hidden="true"
-              className={cn(
-                "h-1.5 rounded-full transition-colors",
-                active || done ? "bg-brand-primary" : "bg-muted",
-              )}
-            />
-            <span
-              className={cn(
-                "text-xs",
-                active ? "font-medium text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {t(`requestForm.steps.${name}`)}
-            </span>
+          <li aria-current={active ? "step" : undefined} className="flex-1" key={name}>
+            {done ? (
+              // Earlier steps stay reachable; later steps open only through
+              // "Continue" so each step's checks still run in order.
+              <button
+                aria-label={t("requestForm.steps.goTo", { step: label })}
+                className="group flex w-full flex-col gap-1.5 rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => onSelect(index)}
+                type="button"
+              >
+                {bar}
+                <span className="text-xs text-muted-foreground group-hover:text-foreground group-hover:underline">
+                  {label}
+                </span>
+              </button>
+            ) : (
+              <span className="flex flex-col gap-1.5">
+                {bar}
+                <span
+                  className={cn(
+                    "text-xs",
+                    active ? "font-medium text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {label}
+                </span>
+              </span>
+            )}
           </li>
         );
       })}
