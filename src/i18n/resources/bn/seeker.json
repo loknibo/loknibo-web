@@ -88,7 +88,7 @@
     "reportComingBody": "প্রদানকারীর বিরুদ্ধে রিপোর্ট করার সুবিধা এখনও নেই। পরে আবার দেখুন।",
     "close": "বন্ধ করুন",
     "aboutTitle": "পরিচিতি",
-    "servicesTitle": "প্রদত্ত সেবা",
+    "servicesTitle": "আমি যেসব সেবা দিই",
     "coverageTitle": "সেবার এলাকা",
     "reviewsTitle": "রিভিউ",
     "availabilityTitle": "সহজলভ্যতা",
@@ -100,7 +100,7 @@
     "backToSearch": "অনুসন্ধানে ফিরে যান",
     "moreActions": "আরও অপশন",
     "ratingOutOf": "৫-এর মধ্যে",
-    "galleryTitle": "কাজের গ্যালারি",
+    "galleryTitle": "আমার কাজ কাছ থেকে দেখুন",
     "gallery": {
       "filterLabel": "গ্যালারি ফিল্টার করুন",
       "filterAll": "সব",
@@ -109,7 +109,10 @@
       "photoLabel": "ছবি",
       "videoLabel": "ভিডিও",
       "viewItem": "{{title}} দেখুন"
-    }
+    },
+    "reviewsUnavailable": "এই প্রদানকারীর লিখিত রিভিউ এখনও দেখানো যাচ্ছে না।",
+    "relatedTitle": "একই ধরনের আরও পেশাদার",
+    "summaryLabel": "প্রদানকারীর সারসংক্ষেপ"
   },
   "category": {
     "providersTitle": "আপনার কাছের {{category}} প্রদানকারী",

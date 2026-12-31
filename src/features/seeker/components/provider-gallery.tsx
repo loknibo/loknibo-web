@@ -53,9 +53,9 @@ export function ProviderGallery({ items }: { items: ProviderPortfolioItem[] }) {
   };
 
   return (
-    <section aria-labelledby="gallery-heading" className="border-t border-border py-7">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight" id="gallery-heading">
+    <section aria-labelledby="gallery-heading" className="border-t border-border py-10">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-app-section" id="gallery-heading">
           {t("profile.galleryTitle")}
           <span className="ms-1.5 font-normal text-muted-foreground tabular-nums">
             {items.length}
@@ -80,14 +80,14 @@ export function ProviderGallery({ items }: { items: ProviderPortfolioItem[] }) {
         ) : null}
       </div>
 
-      <ul className="gap-3 [column-fill:balance] sm:columns-3 columns-2">
+      <ul className="columns-2 gap-3 [column-fill:balance] sm:gap-4">
         {visible.map((item, index) => {
           const service = serviceName(item);
           return (
-            <li className="mb-3 break-inside-avoid" key={item.id}>
+            <li className="mb-3 break-inside-avoid sm:mb-4" key={item.id}>
               <button
                 aria-label={t("profile.gallery.viewItem", { title: itemLabel(item) })}
-                className="group relative block w-full overflow-hidden rounded-2xl bg-muted outline-2 outline-transparent ring-1 ring-foreground/10 transition-[outline-color] focus-visible:outline-ring"
+                className="group relative block w-full overflow-hidden rounded-3xl bg-muted outline-2 outline-transparent ring-1 ring-foreground/10 transition-[outline-color] focus-visible:outline-ring"
                 onClick={() => setActiveIndex(index)}
                 type="button"
               >
