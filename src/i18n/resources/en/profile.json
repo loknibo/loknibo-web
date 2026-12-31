@@ -84,7 +84,6 @@
       "mapUnavailable": "Map location selection is unavailable. You can still save the address details.",
       "mapPreviewLabel": "Saved address location",
       "save": "Save address",
-      "saving": "Saving address…",
       "cancel": "Cancel",
       "search": {
         "placeholder": "Search for an area in Bangladesh",
@@ -130,7 +129,6 @@
       "confirmHint": "Enter the word delete.",
       "cancel": "Cancel",
       "confirmAction": "Delete account",
-      "deleting": "Deleting…",
       "deleteError": "We couldn't delete your account. Try again."
     },
     "errors": {

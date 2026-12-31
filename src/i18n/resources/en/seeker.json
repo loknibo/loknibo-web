@@ -285,7 +285,6 @@
     "back": "Back",
     "next": "Continue",
     "submit": "Send request",
-    "submitting": "Sending…",
     "service": {
       "title": "What do you need help with?",
       "directTitle": "Choose services from {{provider}}",
@@ -507,7 +506,6 @@
       "keep": "Keep request",
       "acceptQuote": "Accept quote",
       "confirmCompletion": "Confirm completion",
-      "working": "Working…",
       "error": "That action couldn't be completed. Please try again."
     }
   },

@@ -304,9 +304,7 @@ export function AddressSection({ address }: AddressSectionProps) {
                 isLoading={updateAddress.isPending}
                 type="submit"
               >
-                {updateAddress.isPending
-                  ? t("settings.address.saving")
-                  : t("settings.address.save")}
+                {t("settings.address.save")}
               </Button>
             </div>
           </form>

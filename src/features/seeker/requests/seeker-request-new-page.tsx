@@ -394,9 +394,7 @@ function RequestForm({
 
         {stepName === "review" ? (
           <Button isLoading={createRequest.isPending} onClick={submit} type="button">
-            {createRequest.isPending
-              ? t("seeker:requestForm.submitting")
-              : t("seeker:requestForm.submit")}
+            {t("seeker:requestForm.submit")}
           </Button>
         ) : (
           <Button onClick={goNext} type="button">
