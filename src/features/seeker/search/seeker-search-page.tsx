@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorState } from "@/components/common/error-state";
 
 import { CategoryChips } from "../components/category-chips";
+import { CategoryTile } from "../components/category-tile";
 import { ProviderCard } from "../components/provider-card";
 import { ProviderCardSkeleton } from "../components/provider-card-skeleton";
 import { SeekerFilterBar } from "../components/seeker-filter-bar";
@@ -54,16 +55,21 @@ export function SeekerSearchPage() {
   const matchedCategories = data?.categories ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-6 sm:px-6 sm:py-8">
-      <SeekerSearchField onChange={setQueryInput} onSubmit={submitQuery} value={queryInput} />
-
-      <h1 className="mt-6 text-xl font-semibold tracking-tight">
+    <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
+      <h1 className="text-app-title text-balance">
         {search.q
           ? t("seeker:search.resultsFor", { query: search.q })
           : t("seeker:search.allResults")}
       </h1>
 
-      <div className="mt-4">
+      <SeekerSearchField
+        className="mt-6 max-w-3xl"
+        onChange={setQueryInput}
+        onSubmit={submitQuery}
+        value={queryInput}
+      />
+
+      <div className="mt-5">
         <SeekerFilterBar
           categories={categories ?? []}
           hasFilters={hasFilters}
@@ -74,7 +80,7 @@ export function SeekerSearchPage() {
       </div>
 
       {matchedCategories.length > 0 ? (
-        <section aria-labelledby="matched-categories" className="mt-6">
+        <section aria-labelledby="matched-categories" className="mt-8">
           <h2 className="mb-2 text-sm font-medium text-muted-foreground" id="matched-categories">
             {t("seeker:search.categoryMatches")}
           </h2>
@@ -87,7 +93,7 @@ export function SeekerSearchPage() {
         </section>
       ) : null}
 
-      <div className="mt-6">
+      <div className="mt-8">
         {isLoading ? (
           <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
             <span className="sr-only">{t("common:loading")}</span>
@@ -104,13 +110,31 @@ export function SeekerSearchPage() {
             title={t("seeker:search.errorTitle")}
           />
         ) : providers.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border px-4 py-12 text-center">
-            <p className="font-medium">{t("seeker:search.empty")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t("seeker:search.emptyHint")}</p>
+          <div className="rounded-3xl bg-muted/50 px-5 py-10 sm:px-10 sm:py-14">
+            <div className="text-center">
+              <h2 className="text-app-section">{t("seeker:search.empty")}</h2>
+              <p className="mx-auto mt-2 max-w-md text-muted-foreground">
+                {t("seeker:search.emptyHint")}
+              </p>
+            </div>
+            {categories && categories.length > 0 ? (
+              <div className="mt-8">
+                <h3 className="mb-3 text-center text-sm font-medium text-muted-foreground">
+                  {t("seeker:search.emptySuggestions")}
+                </h3>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {categories.map((category) => (
+                    <li key={category.id}>
+                      <CategoryTile category={category} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         ) : (
           <>
-            <p className="mb-3 text-sm text-muted-foreground">
+            <p className="mb-4 text-sm text-muted-foreground">
               {t("seeker:search.resultCount", { count: providers.length })}
             </p>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

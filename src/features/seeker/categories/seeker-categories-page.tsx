@@ -36,14 +36,12 @@ export function SeekerCategoriesPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
       <header>
         <div className="-ms-2 flex flex-wrap items-center gap-2">
           <LocationSelector />
         </div>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-          {t("seeker:explore.title")}
-        </h1>
+        <h1 className="text-app-title mt-5 sm:text-[2.75rem]">{t("seeker:explore.title")}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
           {t("seeker:explore.description")}
         </p>
@@ -71,8 +69,8 @@ function QuickFinds() {
   const { t } = useTranslation("seeker");
 
   return (
-    <section aria-labelledby="explore-quickfinds-heading" className="mt-10">
-      <h2 className="mb-4 text-lg font-semibold tracking-tight" id="explore-quickfinds-heading">
+    <section aria-labelledby="explore-quickfinds-heading" className="mt-14">
+      <h2 className="text-app-section mb-5" id="explore-quickfinds-heading">
         {t("explore.quickFinds.title")}
       </h2>
       <div className="flex flex-wrap gap-2">
@@ -100,8 +98,8 @@ function BrowseCategories() {
   const { data: categories, error, isLoading, refetch } = useCategoriesQuery();
 
   return (
-    <section aria-labelledby="explore-categories-heading" className="mt-10">
-      <h2 className="mb-4 text-lg font-semibold tracking-tight" id="explore-categories-heading">
+    <section aria-labelledby="explore-categories-heading" className="mt-14">
+      <h2 className="text-app-section mb-5" id="explore-categories-heading">
         {t("seeker:explore.categories.title")}
       </h2>
 
@@ -156,9 +154,9 @@ function TopRatedProviders() {
   }
 
   return (
-    <section aria-labelledby="explore-toprated-heading" className="mt-10">
+    <section aria-labelledby="explore-toprated-heading" className="mt-14">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-lg font-semibold tracking-tight" id="explore-toprated-heading">
+        <h2 className="text-app-section" id="explore-toprated-heading">
           {t("seeker:explore.topRated.title")}
         </h2>
         <SeeAllLink to="/seeker/search?sort=rating">

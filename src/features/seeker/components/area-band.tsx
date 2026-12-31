@@ -42,12 +42,12 @@ export function AreaBand() {
   }
 
   return (
-    <section aria-labelledby="explore-areas-heading" className="mt-10">
+    <section aria-labelledby="explore-areas-heading" className="mt-14">
       <div
         className="provider-cover rounded-2xl border border-border p-4 sm:p-5"
         data-accent="teal"
       >
-        <h2 className="text-lg font-semibold tracking-tight" id="explore-areas-heading">
+        <h2 className="text-app-section" id="explore-areas-heading">
           {t("seeker:explore.areas.title")}
         </h2>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">

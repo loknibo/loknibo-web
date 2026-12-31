@@ -124,7 +124,8 @@
     "related": "Related categories",
     "notFoundTitle": "Category not found",
     "notFound": "This service category isn't available.",
-    "browseAll": "Browse all categories"
+    "browseAll": "Browse all categories",
+    "servicesTitle": "Services in this category"
   },
   "search": {
     "resultsFor": "Results for “{{query}}”",
@@ -157,10 +158,11 @@
     "sortRelevance": "Relevance",
     "sortRating": "Top rated",
     "sortNearest": "Nearest",
-    "empty": "No providers match your search.",
-    "emptyHint": "Try removing a filter or searching for something else.",
+    "empty": "We couldn't find an exact match.",
+    "emptyHint": "Try a different search or explore related services nearby.",
     "errorTitle": "Couldn't load results",
-    "error": "Something went wrong while searching. Please try again."
+    "error": "Something went wrong while searching. Please try again.",
+    "emptySuggestions": "Browse a category instead"
   },
   "categories": {
     "sectionTitle": "Popular categories",
