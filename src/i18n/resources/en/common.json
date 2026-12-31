@@ -30,5 +30,39 @@
     "en": "English",
     "bn": "বাংলা",
     "switch": "Switch language"
+  },
+  "photos": {
+    "electrician-outlet": "An electrician fitting a wall socket",
+    "carpenter-hands": "A carpenter shaping wood by hand",
+    "painter-wall": "A painter painting an interior wall",
+    "painter-wall-roller": "A painter rolling paint onto a wall",
+    "electrical-panel": "An open electrical distribution panel",
+    "electrical-breakers": "A row of circuit breakers",
+    "electrician-panel": "An electrician working on a distribution panel",
+    "electrician-wiring": "An electrician connecting wires",
+    "brass-taps": "Brass water taps on a tiled wall",
+    "bathroom-sink": "A bathroom sink and tap",
+    "washing-machine": "A front-loading washing machine",
+    "floor-mopping": "Someone mopping a floor",
+    "paint-roller": "A paint roller and tray",
+    "woodwork-measuring": "A woodworker measuring a plank",
+    "hand-plane": "A hand plane smoothing wood",
+    "workbench-drill": "A drill on a workbench",
+    "tool-wall": "Tools hanging on a workshop wall",
+    "room-renovation": "A room being renovated",
+    "craftsman-apron": "A craftsperson in a work apron",
+    "woodworker-bench": "A woodworker at a bench",
+    "workwear-tools": "Work tools laid out on a surface",
+    "artisan-workshop": "An artisan in a workshop",
+    "street-tailor": "A tailor sewing at a street-side machine"
+  },
+  "mediaViewer": {
+    "title": "Media viewer",
+    "counter": "{{current}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "close": "Close"
   }
 }
