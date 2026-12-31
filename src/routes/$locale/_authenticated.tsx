@@ -4,8 +4,8 @@ import { AuthenticatedAppShell } from "@/features/account/components/authenticat
 import { requireAuthenticatedSession } from "@/features/auth/authorization";
 
 export const Route = createFileRoute("/$locale/_authenticated")({
-  beforeLoad: ({ context }) => {
-    requireAuthenticatedSession(context.authSession, context.locale);
+  beforeLoad: ({ context, location }) => {
+    requireAuthenticatedSession(context.authSession, context.locale, location.href);
   },
   component: AuthenticatedLayout,
 });

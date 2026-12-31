@@ -3,6 +3,9 @@ import { expect, type Page, test } from "@playwright/test";
 const preferenceKey = "loknibo:last-auth-method";
 const sessionKey = "loknibo:mock-auth-session";
 const appUrlPattern = /\/en\/seeker$/;
+const searchLoginPattern =
+  /\/en\/auth\/login\?reason=authentication-required&redirect=%2Fseeker%2Fsearch%3Fq%3Dplumber%26area%3DMirpur$/;
+const searchResultsPattern = /\/en\/seeker\/search\?q=plumber&area=Mirpur$/;
 const onboardingUrlPattern = /\/en\/onboarding$/;
 const verifyPhonePattern = /\/en\/auth\/verify\?method=phone&purpose=(login|register)$/;
 const verifyEmailLoginPattern = /\/en\/auth\/verify\?method=email&purpose=login$/;
@@ -516,4 +519,19 @@ test("keeps the login keyboard order and focus management predictable", async ({
   await expect(page.getByRole("button", { name: "Sign in with mobile number" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Create an account" })).toBeFocused();
+});
+
+test("returns an anonymous search to its results after sign-in", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByLabel("What service do you need?").fill("plumber");
+  await page.getByLabel("Where do you need it?").fill("Mirpur");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(page).toHaveURL(searchLoginPattern);
+  await page.getByLabel("Mobile number").fill("01712345678");
+  await page.getByLabel("Password", { exact: true }).fill("Password1");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await verifyCode(page);
+
+  await expect(page).toHaveURL(searchResultsPattern);
 });

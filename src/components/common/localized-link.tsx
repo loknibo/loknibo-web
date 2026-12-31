@@ -18,12 +18,33 @@ export type LocalizedLinkPath =
 
 type LocalizedLinkProps = Omit<ComponentProps<"a">, "href"> & {
   to: LocalizedLinkPath;
+  // Extra query parameters merged into `to`, for values only known at runtime.
+  search?: Readonly<Record<string, string>>;
 };
 
-export function LocalizedLink({ to, ...props }: LocalizedLinkProps) {
+function mergeSearch(path: string, search: Readonly<Record<string, string>> | undefined) {
+  if (!search) {
+    return path;
+  }
+
+  const hashIndex = path.indexOf("#");
+  const base = hashIndex >= 0 ? path.slice(0, hashIndex) : path;
+  const hash = hashIndex >= 0 ? path.slice(hashIndex) : "";
+  const searchIndex = base.indexOf("?");
+  const pathname = searchIndex >= 0 ? base.slice(0, searchIndex) : base;
+  const params = new URLSearchParams(searchIndex >= 0 ? base.slice(searchIndex) : "");
+  for (const [key, value] of Object.entries(search)) {
+    params.set(key, value);
+  }
+  const query = params.toString();
+
+  return `${pathname}${query ? `?${query}` : ""}${hash}`;
+}
+
+export function LocalizedLink({ to, search, ...props }: LocalizedLinkProps) {
   const locale = useLocale();
   const router = useRouter();
-  const href = getLocalizedPath(to, locale);
+  const href = getLocalizedPath(mergeSearch(to, search), locale);
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     props.onClick?.(event);
 

@@ -51,7 +51,7 @@ export function OnboardingPage() {
   // Skipped once completed, when the draft is cleared and the URL no longer matters.
   useEffect(() => {
     if (!completed && step !== requestedStep) {
-      void navigate({ search: { step }, replace: true });
+      void navigate({ search: (previous) => ({ ...previous, step }), replace: true });
     }
   }, [completed, navigate, requestedStep, step]);
 
@@ -71,7 +71,7 @@ export function OnboardingPage() {
 
   const go = (next: OnboardingStepId) => {
     directionRef.current = getStepIndex(next) >= stepIndex ? 1 : -1;
-    void navigate({ search: { step: next } });
+    void navigate({ search: (previous) => ({ ...previous, step: next }) });
   };
 
   const noop = () => undefined;

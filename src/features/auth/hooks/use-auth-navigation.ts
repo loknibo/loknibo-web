@@ -5,12 +5,14 @@ import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
 import { writeAuthMethodPreference } from "../auth-method-preference";
+import { resolvePostAuthPath, useReturnTo } from "../return-to";
 import { authService } from "../services/mock-auth-service";
 import type { AuthMethod } from "../types";
 
 export function useAuthNavigation() {
   const locale = useLocale();
   const router = useRouter();
+  const returnTo = useReturnTo();
 
   return useCallback(
     async (path: string) => {
@@ -18,9 +20,12 @@ export function useAuthNavigation() {
         ...router.options.context,
         authSession: authService.getStoredSession(),
       };
-      await router.navigate({ href: getLocalizedPath(path, locale), replace: true });
+      await router.navigate({
+        href: getLocalizedPath(resolvePostAuthPath(path, returnTo), locale),
+        replace: true,
+      });
     },
-    [locale, router],
+    [locale, returnTo, router],
   );
 }
 
