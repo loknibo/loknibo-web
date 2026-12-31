@@ -5,6 +5,7 @@ import { CheckmarkBadge01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
+import { SeeAllLink } from "@/components/common/see-all-link";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLocalizedPath } from "@/i18n/locale-utils";
@@ -160,12 +161,9 @@ function TopRatedProviders() {
         <h2 className="text-lg font-semibold tracking-tight" id="explore-toprated-heading">
           {t("seeker:explore.topRated.title")}
         </h2>
-        <SeekerLink
-          className="text-sm font-medium text-brand-primary hover:underline"
-          to="/seeker/search?sort=rating"
-        >
+        <SeeAllLink to="/seeker/search?sort=rating">
           {t("seeker:explore.topRated.seeAll")}
-        </SeekerLink>
+        </SeeAllLink>
       </div>
 
       {isLoading ? (

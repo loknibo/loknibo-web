@@ -22,7 +22,7 @@ import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { useLocale } from "@/i18n/use-locale";
-import { formatTaka } from "@/utils/locale-formatters";
+import { formatClockTime, formatTaka } from "@/utils/locale-formatters";
 
 import { SeekerLink } from "../components/seeker-link";
 import { ServicePrice } from "../components/service-price";
@@ -121,9 +121,7 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
                 year: "numeric",
               })
             : "",
-          time: request.preferredTime
-            ? t(`seeker:requests.time.${request.preferredTime}` as "seeker:requests.time.morning")
-            : "",
+          time: request.preferredTime ? formatClockTime(appLocale, request.preferredTime) : "",
         });
 
   const locationParts = [

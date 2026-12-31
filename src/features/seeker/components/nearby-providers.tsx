@@ -1,9 +1,7 @@
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
-import { LocalizedLink } from "@/components/common/localized-link";
-import { Icon } from "@/components/ui/icon";
+import { SeeAllLink } from "@/components/common/see-all-link";
 
 import { useNearbyProvidersQuery } from "../hooks/use-seeker-discovery";
 import { useSeekerLocation } from "../location/seeker-location-context";
@@ -22,13 +20,7 @@ export function NearbyProviders() {
         <h2 className="text-lg font-semibold tracking-tight" id="nearby-heading">
           {t("seeker:providers.sectionTitle")}
         </h2>
-        <LocalizedLink
-          className="inline-flex items-center gap-1 text-sm font-medium text-brand-primary hover:underline"
-          to="/seeker/search"
-        >
-          {t("seeker:providers.seeAll")}
-          <Icon aria-hidden="true" className="size-4" icon={ArrowRight01Icon} />
-        </LocalizedLink>
+        <SeeAllLink to="/seeker/search">{t("seeker:providers.seeAll")}</SeeAllLink>
       </div>
 
       {isLoading ? (

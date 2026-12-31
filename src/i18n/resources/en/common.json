@@ -22,6 +22,10 @@
     "switchToDark": "Switch to dark theme",
     "switchToLight": "Switch to light theme"
   },
+  "calendar": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
   "locale": {
     "en": "English",
     "bn": "বাংলা",

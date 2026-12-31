@@ -19,7 +19,10 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -918,11 +921,15 @@ function CustomServiceForm({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="">{t("requestForm.service.customCategoryUnsure")}</SelectItem>
-              {categorySlugs.map((slug) => (
-                <SelectItem key={slug} value={slug}>
-                  {categoryName(slug)}
-                </SelectItem>
-              ))}
+              <SelectSeparator />
+              <SelectGroup>
+                <SelectLabel>{t("requestForm.service.customCategoryGroup")}</SelectLabel>
+                {categorySlugs.map((slug) => (
+                  <SelectItem key={slug} value={slug}>
+                    {categoryName(slug)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>

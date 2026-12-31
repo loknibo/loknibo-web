@@ -7,6 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLocale } from "@/i18n/use-locale";
+import { formatClockTime } from "@/utils/locale-formatters";
 
 import { SeekerLink } from "../components/seeker-link";
 import { useRequestsQuery } from "../hooks/use-seeker-requests";
@@ -102,6 +104,7 @@ function RequestGroups({ requests, locale }: { requests: ServiceRequest[]; local
 
 function RequestListItem({ request, locale }: { request: ServiceRequest; locale: string }) {
   const { t } = useTranslation(["seeker", "common"]);
+  const appLocale = useLocale();
 
   const scheduleText =
     request.scheduleType === "flexible"
@@ -113,9 +116,7 @@ function RequestListItem({ request, locale }: { request: ServiceRequest; locale:
                 day: "numeric",
               })
             : "",
-          time: request.preferredTime
-            ? t(`seeker:requests.time.${request.preferredTime}` as "seeker:requests.time.morning")
-            : "",
+          time: request.preferredTime ? formatClockTime(appLocale, request.preferredTime) : "",
         });
 
   const firstItem = request.items[0];

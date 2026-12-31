@@ -318,6 +318,7 @@
       "customLabelPlaceholder": "যেমন সিসিটিভি ক্যামেরা সেটআপ",
       "customCategoryLabel": "নিকটতম ক্যাটাগরি (ঐচ্ছিক)",
       "customCategoryUnsure": "নিশ্চিত নই",
+      "customCategoryGroup": "ক্যাটাগরি",
       "customAdd": "অনুরোধে যোগ করুন",
       "customCancel": "বাতিল",
       "noteAdd": "একটি নোট যোগ করুন",
@@ -372,7 +373,10 @@
       "scheduled": "তারিখ ও সময় বেছে নিন",
       "scheduledHint": "আপনি কখন সেবা চান তা বেছে নিন।",
       "dateLabel": "পছন্দের তারিখ",
+      "datePlaceholder": "তারিখ বেছে নিন",
       "timeLabel": "পছন্দের সময়",
+      "timePlaceholder": "সময় বেছে নিন",
+      "timeBucketHint": "{{bucket}} হিসেবে গণ্য হবে।",
       "time": {
         "morning": "সকাল",
         "afternoon": "দুপুর",
@@ -473,11 +477,6 @@
     "schedule": {
       "flexible": "নমনীয় সময়",
       "scheduledOn": "{{date}} · {{time}}"
-    },
-    "time": {
-      "morning": "সকাল",
-      "afternoon": "দুপুর",
-      "evening": "সন্ধ্যা"
     },
     "detail": {
       "back": "অনুরোধে ফিরে যান",
