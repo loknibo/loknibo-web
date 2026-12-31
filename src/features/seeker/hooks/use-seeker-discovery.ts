@@ -7,6 +7,8 @@ export const seekerCategoriesQueryKey = ["seeker", "categories"] as const;
 
 export const seekerCatalogServicesQueryKey = ["seeker", "catalog-services"] as const;
 
+export const seekerWorkHighlightsQueryKey = ["seeker", "work-highlights"] as const;
+
 export const seekerServiceAreasQueryKey = ["seeker", "areas"] as const;
 
 export function seekerNearbyProvidersQueryKey(locationLabel: string | null) {
@@ -99,5 +101,13 @@ export function useNearbyProvidersQuery(location: SeekerLocation | null) {
     queryKey: seekerNearbyProvidersQueryKey(location?.label ?? null),
     queryFn: ({ signal }) => seekerService.listNearbyProviders({ location }, signal),
     staleTime: 60 * 1000,
+  });
+}
+
+export function useWorkHighlightsQuery() {
+  return useQuery({
+    queryKey: seekerWorkHighlightsQueryKey,
+    queryFn: ({ signal }) => seekerService.listWorkHighlights(signal),
+    staleTime: 5 * 60 * 1000,
   });
 }

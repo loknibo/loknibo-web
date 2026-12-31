@@ -161,6 +161,8 @@ export type ProviderPortfolioItem = {
   updatedAt: string;
 };
 
+export type WorkHighlight = ProviderPortfolioItem & { providerName: string };
+
 // The public-facing provider profile customers see. Extends the summary with
 // only publicly shareable detail; it never exposes private residential
 // coordinates — coverage is a list of public service-area labels. The profile
@@ -252,6 +254,9 @@ export type SeekerService = {
     input: { location: SeekerLocation | null },
     signal?: AbortSignal,
   ): Promise<ProviderSummary[]>;
+  // Published portfolio photos across providers, each attributed to its
+  // provider, for the public work gallery.
+  listWorkHighlights(signal?: AbortSignal): Promise<WorkHighlight[]>;
   getProvider(providerId: string, signal?: AbortSignal): Promise<ProviderProfile | null>;
   search(filters: SearchFilters, signal?: AbortSignal): Promise<SearchResults>;
   // Matches providers to an open request's selected services (and optional

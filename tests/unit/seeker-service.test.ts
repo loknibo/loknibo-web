@@ -157,6 +157,21 @@ describe("mock seeker service — provider portfolio (gallery)", () => {
     });
   });
 
+  it("lists published photo highlights across providers, attributed to each", async () => {
+    const highlights = await service().listWorkHighlights();
+    const ids = highlights.map((item) => item.id);
+
+    expect(highlights.length).toBeGreaterThan(0);
+    expect(highlights.length).toBeLessThanOrEqual(8);
+    expect(ids).not.toContain("pf-ac-01-draft");
+    expect(ids).not.toContain("pf-multi-01-hidden");
+    expect(highlights.every((item) => item.mediaType === "image")).toBe(true);
+    expect(highlights.every((item) => item.providerName.length > 0)).toBe(true);
+    // Round-robin: the first round holds at most one item per provider.
+    const firstRound = highlights.slice(0, new Set(highlights.map((i) => i.providerId)).size);
+    expect(new Set(firstRound.map((item) => item.providerId)).size).toBe(firstRound.length);
+  });
+
   it("returns an empty portfolio for a provider with no seeded media", async () => {
     const provider = await service().getProvider("prov-plumb-01");
     expect(provider?.portfolio).toEqual([]);
