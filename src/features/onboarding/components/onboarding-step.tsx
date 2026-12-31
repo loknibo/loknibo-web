@@ -23,14 +23,14 @@ export function OnboardingStep({ title, description, children, onSubmit }: Onboa
       <div className="mb-8">
         <h2
           aria-describedby={descriptionId}
-          className="scroll-mt-24 text-xl leading-8 font-semibold tracking-tight text-balance outline-none sm:text-[1.75rem] sm:leading-9 [&:lang(bn)]:tracking-normal"
+          className="scroll-mt-24 text-[1.75rem] leading-9 font-semibold tracking-tight text-balance outline-none sm:text-[2rem] sm:leading-10 [&:lang(bn)]:leading-normal [&:lang(bn)]:tracking-normal"
           id={headingId}
           ref={headingRef}
           tabIndex={-1}
         >
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground" id={descriptionId}>
+        <p className="mt-2 leading-7 text-pretty text-muted-foreground" id={descriptionId}>
           {description}
         </p>
       </div>

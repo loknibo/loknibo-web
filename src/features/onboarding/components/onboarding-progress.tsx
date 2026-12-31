@@ -8,7 +8,8 @@ type OnboardingProgressProps = {
 };
 
 export function OnboardingProgress({ currentIndex }: OnboardingProgressProps) {
-  const { t } = useTranslation("auth");
+  const { t, i18n } = useTranslation("auth");
+  const formatNumber = new Intl.NumberFormat(i18n.language);
 
   return (
     <div className="mb-6 flex items-center gap-3 lg:hidden">
@@ -25,8 +26,8 @@ export function OnboardingProgress({ currentIndex }: OnboardingProgressProps) {
       </div>
       <p className="text-xs font-medium tabular-nums text-muted-foreground">
         {t("onboarding.progress.stepOf", {
-          current: currentIndex + 1,
-          total: onboardingStepOrder.length,
+          current: formatNumber.format(currentIndex + 1),
+          total: formatNumber.format(onboardingStepOrder.length),
         })}
       </p>
     </div>
