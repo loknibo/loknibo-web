@@ -94,7 +94,12 @@ export function MarketingSearch({ className }: { className?: string }) {
           />
         </div>
       </div>
-      <Button className="h-12 px-6 sm:ms-1 sm:me-1.5" disabled={!ready} size="lg" type="submit">
+      <Button
+        className="h-12 px-6 sm:ms-1 sm:h-auto sm:self-stretch sm:rounded-xl sm:before:rounded-xl"
+        disabled={!ready}
+        size="lg"
+        type="submit"
+      >
         <Icon aria-hidden="true" data-icon="inline-start" icon={Search01Icon} />
         {t("search.submit")}
       </Button>
