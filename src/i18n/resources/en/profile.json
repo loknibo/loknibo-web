@@ -147,6 +147,24 @@
       "retry": "Try again",
       "loadTitle": "Couldn't load your profile",
       "load": "Something went wrong while loading your profile, try again"
+    },
+    "completeness": {
+      "title": "Profile completeness",
+      "progress": "{{done}} of {{total}} done",
+      "complete": "Your profile is complete.",
+      "items": {
+        "photo": "Add a profile picture",
+        "email": "Verify your email",
+        "phone": "Add and verify a phone number",
+        "address": "Add your address"
+      }
+    },
+    "nav": {
+      "label": "Profile sections",
+      "personal": "Personal details",
+      "address": "Address",
+      "workspace": "Workspace",
+      "danger": "Delete account"
     }
   }
 }

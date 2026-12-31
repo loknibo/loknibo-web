@@ -81,9 +81,9 @@ export function WorkspaceSection() {
   };
 
   return (
-    <section aria-labelledby="workspace-heading" className="mt-8">
+    <section aria-labelledby="workspace-heading" className="mt-12">
       <div className="mb-3">
-        <h2 className="text-lg font-semibold tracking-tight" id="workspace-heading">
+        <h2 className="text-app-section" id="workspace-heading">
           {t("workspace.title")}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t("workspace.description")}</p>
