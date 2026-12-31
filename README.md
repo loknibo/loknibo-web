@@ -35,13 +35,12 @@ The repository has only two permanent application environments: development and 
 
 ## Environment variables
 
-| Variable                      | Exposure    | Purpose                                                     |
-| ----------------------------- | ----------- | ----------------------------------------------------------- |
-| `VITE_LOKNIBO_ENV`            | Browser     | Allowed environment: `development` or `production`          |
-| `VITE_APP_URL`                | Browser     | Canonical public application URL                            |
-| `VITE_API_BASE_URL`           | Browser     | Backend API base URL                                        |
-| `VITE_GOOGLE_CLIENT_ID`       | Browser     | Public Google OAuth client ID; leave empty until configured |
-| `LOKNIBO_SESSION_COOKIE_NAME` | Server-only | Expected backend session cookie name                        |
+| Variable                      | Exposure    | Purpose                                            |
+| ----------------------------- | ----------- | -------------------------------------------------- |
+| `VITE_LOKNIBO_ENV`            | Browser     | Allowed environment: `development` or `production` |
+| `VITE_APP_URL`                | Browser     | Canonical public application URL                   |
+| `VITE_API_BASE_URL`           | Browser     | Backend API base URL                               |
+| `LOKNIBO_SESSION_COOKIE_NAME` | Server-only | Expected backend session cookie name               |
 
 Only `VITE_*` variables may enter browser bundles. Keep secrets and private credentials server-side.
 
