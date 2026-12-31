@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Empty,
   EmptyContent,
@@ -55,9 +55,12 @@ export function SeekerSavedPage() {
               <EmptyDescription>{t("seeker:saved.empty.body")}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button size="default" render={<LocalizedLink to="/seeker/categories" />}>
+              <LocalizedLink
+                className={buttonVariants({ size: "default" })}
+                to="/seeker/categories"
+              >
                 {t("seeker:saved.empty.cta")}
-              </Button>
+              </LocalizedLink>
             </EmptyContent>
           </Empty>
         ) : (

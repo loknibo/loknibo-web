@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
 import { Icon } from "@/components/ui/icon";
 
@@ -43,13 +43,12 @@ export function SeekerCategoryPage() {
           {t("seeker:category.notFoundTitle")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("seeker:category.notFound")}</p>
-        <Button
-          className="mt-6"
-          render={<LocalizedLink to="/seeker/categories" />}
-          variant="outline"
+        <LocalizedLink
+          className={buttonVariants({ className: "mt-6", size: "lg", variant: "outline" })}
+          to="/seeker/categories"
         >
           {t("seeker:category.browseAll")}
-        </Button>
+        </LocalizedLink>
       </div>
     );
   }
@@ -63,12 +62,12 @@ export function SeekerCategoryPage() {
             {t("seeker:meta.category.description", { category: categoryName })}
           </p>
         </div>
-        <Button
-          className="shrink-0"
-          render={<LocalizedLink to={`/seeker/requests/new?category=${slug}`} />}
+        <LocalizedLink
+          className={buttonVariants({ className: "shrink-0", size: "lg" })}
+          to={`/seeker/requests/new?category=${slug}`}
         >
           {t("seeker:category.requestCta")}
-        </Button>
+        </LocalizedLink>
       </header>
 
       {related.length > 0 ? (
