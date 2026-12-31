@@ -100,8 +100,19 @@ environment modes.
 - Keep `.env.development.local` and `.env.production.local` ignored and secret-free.
 - Validate environments with `pnpm check:env:dev` and `pnpm check:env:prod`.
 - Fail clearly when required variables are invalid or absent.
-- `start:prod` currently exits because no provider adapter is selected. Do not replace it with a
-  generic SPA preview or an unreviewed custom server. Add an official provider adapter first.
+- `start:prod` still exits by design: no long-running Node server is configured. Do not replace it
+  with a generic SPA preview or an unreviewed custom server; add an official Node adapter first if a
+  self-hosted server is ever needed.
+- Deployment targets two serverless hosts, Vercel and Cloudflare Workers, both via official
+  integrations. A single `vite.config.ts` selects the host plugin from the `DEPLOY_TARGET`
+  environment variable (`vercel` → `nitro/vite`; `cloudflare` → `@cloudflare/vite-plugin`); unset
+  (local dev and the default `build:prod`) keeps the portable output with no host plugin. Do not
+  make either host plugin unconditional — they conflict with each other and change local dev.
+- Build/deploy with `pnpm build:vercel` (Vercel runs it via `vercel.json`) and
+  `pnpm deploy:cloudflare` (builds, then `cf deploy --prebuilt` using `cloudflare.config.ts`). Keep
+  `wrangler.jsonc` out of the repo — the current `@cloudflare/vite-plugin` reads
+  `cloudflare.config.ts` instead. `VITE_*` values are build-time; server-only values are host
+  runtime config/secrets, never committed.
 
 ## Formatting and linting
 

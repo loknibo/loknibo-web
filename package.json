@@ -12,6 +12,9 @@
     "dev": "vite dev --mode development --host 127.0.0.1 --port 3000",
     "build:dev": "pnpm check:env:dev && vite build --mode development",
     "build:prod": "pnpm check:env:prod && vite build --mode production",
+    "build:vercel": "cross-env DEPLOY_TARGET=vercel pnpm build:prod",
+    "build:cloudflare": "cross-env DEPLOY_TARGET=cloudflare pnpm build:prod",
+    "deploy:cloudflare": "pnpm build:cloudflare && cf deploy --prebuilt",
     "start:dev": "vite dev --mode development --host 127.0.0.1 --port 3000",
     "start:prod": "node scripts/start-production.mjs",
     "check:env:dev": "tsx scripts/check-env.ts development",
@@ -63,6 +66,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@cloudflare/vite-plugin": "2.2.3",
     "@playwright/test": "1.66.1",
     "@tanstack/devtools-vite": "0.8.8",
     "@tanstack/router-cli": "1.168.2",
@@ -74,10 +78,14 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "cf": "1.4.0",
+    "cross-env": "10.1.0",
     "jsdom": "31.3.0",
+    "nitro": "3.0.26123000",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vite": "8.4.5",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
   }
 }
