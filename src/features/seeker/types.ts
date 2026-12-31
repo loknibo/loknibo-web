@@ -33,14 +33,28 @@ export type PriceUnit = "visit" | "hour" | "job";
 // `price`; "quote" has no advertised price and `price` is always null.
 export type PricingType = "fixed" | "starting" | "quote";
 
+// Locale-keyed free-text search aids for a catalog service: colloquial names,
+// Banglish spellings, and common synonyms a seeker might type. Never shown as
+// UI; used only to match a query to a service. Backend-owned in production (the
+// search index), simulated here in the mock.
+export type ServiceSearchKeywords = {
+  en: string[];
+  bn: string[];
+};
+
 // A shared catalog service. One catalog entry can be offered by many providers;
 // one category contains many services. Like categories, the display name is
 // localized via i18n (`seeker:services.items.<slug>`) rather than stored in one
 // language, so no single-language production catalog is fabricated here.
+// `subcategorySlug` is an optional second taxonomy level (localized via
+// `seeker:subcategories.items.<slug>`), null when the category has no
+// subdivision; it lets the selector group long categories as the catalog grows.
 export type ServiceCatalogEntry = {
   id: string;
   slug: string;
   categorySlug: string;
+  subcategorySlug: string | null;
+  keywords: ServiceSearchKeywords;
 };
 
 // A provider's offering of a catalog service. Pricing is defined per offering,
