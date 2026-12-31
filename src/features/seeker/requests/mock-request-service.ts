@@ -46,12 +46,39 @@ function buildItems(input: CreateServiceRequestInput, requestId: string): Reques
     );
   }
 
-  if (input.type === "direct") {
-    if (!input.providerId) {
-      throw new RequestServiceError("INVALID_REQUEST", "A direct request must name a provider.");
+  if (input.type === "direct" && !input.providerId) {
+    throw new RequestServiceError("INVALID_REQUEST", "A direct request must name a provider.");
+  }
+
+  return input.items.map((item, index): RequestItem => {
+    const id = `${requestId}-item-${index + 1}`;
+
+    // A custom item is the seeker's own words; it references no offering or
+    // catalog entry, so it is never validated against or priced from a record.
+    if (item.source === "custom") {
+      const label = item.customLabel?.trim();
+      if (!label) {
+        throw new RequestServiceError(
+          "INVALID_REQUEST",
+          "A custom service must include a description.",
+        );
+      }
+      return {
+        id,
+        source: "custom",
+        offeringId: null,
+        serviceSlug: "",
+        categorySlug: item.categorySlug ?? "",
+        customLabel: label,
+        pricingType: null,
+        price: null,
+        priceUnit: null,
+        note: item.note,
+        quote: null,
+      };
     }
 
-    return input.items.map((item, index) => {
+    if (input.type === "direct") {
       if (!item.offeringId) {
         throw new RequestServiceError(
           "INVALID_REQUEST",
@@ -77,31 +104,33 @@ function buildItems(input: CreateServiceRequestInput, requestId: string): Reques
       }
 
       return {
-        id: `${requestId}-item-${index + 1}`,
+        id,
+        source: "offering",
         offeringId: offering.id,
         serviceSlug: offering.serviceSlug,
         categorySlug: offering.categorySlug,
+        customLabel: null,
         pricingType: offering.pricingType,
         price: offering.price,
         priceUnit: offering.priceUnit,
         note: item.note,
         quote: null,
       };
-    });
-  }
+    }
 
-  // Open request: no provider yet, so pricing is not applicable until one is
-  // matched. Items reference catalog services only.
-  return input.items.map((item, index) => {
+    // Open request: no provider yet, so pricing is not applicable until one is
+    // matched. Items reference catalog services only.
     const catalog = findCatalogServiceBySlug(item.serviceSlug);
     if (!catalog) {
       throw new RequestServiceError("INVALID_REQUEST", "A selected service no longer exists.");
     }
     return {
-      id: `${requestId}-item-${index + 1}`,
+      id,
+      source: "catalog",
       offeringId: null,
       serviceSlug: catalog.slug,
       categorySlug: catalog.categorySlug,
+      customLabel: null,
       pricingType: null,
       price: null,
       priceUnit: null,
@@ -122,12 +151,15 @@ function seedRequests(): ServiceRequest[] {
       type: "direct",
       providerId: "prov-ac-01",
       providerName: "Rafiqul Islam",
+      title: "Bedroom AC not cooling",
       items: [
         {
           id: "req-1001-item-1",
+          source: "offering",
           offeringId: "off-ac-01-servicing",
           serviceSlug: "ac-servicing",
           categorySlug: "ac-cooling",
+          customLabel: null,
           pricingType: "fixed",
           price: 600,
           priceUnit: "visit",
@@ -136,9 +168,11 @@ function seedRequests(): ServiceRequest[] {
         },
         {
           id: "req-1001-item-2",
+          source: "offering",
           offeringId: "off-ac-01-repair",
           serviceSlug: "ac-repair",
           categorySlug: "ac-cooling",
+          customLabel: null,
           pricingType: "quote",
           price: null,
           priceUnit: null,
@@ -171,12 +205,15 @@ function seedRequests(): ServiceRequest[] {
       type: "open",
       providerId: null,
       providerName: null,
+      title: "Full apartment deep clean before guests",
       items: [
         {
           id: "req-1000-item-1",
+          source: "catalog",
           offeringId: null,
           serviceSlug: "home-cleaning",
           categorySlug: "cleaning",
+          customLabel: null,
           pricingType: null,
           price: null,
           priceUnit: null,
@@ -185,9 +222,11 @@ function seedRequests(): ServiceRequest[] {
         },
         {
           id: "req-1000-item-2",
+          source: "catalog",
           offeringId: null,
           serviceSlug: "kitchen-cleaning",
           categorySlug: "cleaning",
+          customLabel: null,
           pricingType: null,
           price: null,
           priceUnit: null,
@@ -276,6 +315,7 @@ export function createMockRequestService({
       const request: ServiceRequest = {
         type: input.type,
         providerId: input.providerId,
+        title: input.title,
         items,
         description: input.description,
         attachments: clone(input.attachments),

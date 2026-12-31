@@ -2,15 +2,58 @@ import { describe, expect, it } from "vitest";
 
 import { createMockRequestService } from "@/features/seeker/requests/mock-request-service";
 import {
+  type CreateRequestItemInput,
   type CreateServiceRequestInput,
   RequestServiceError,
 } from "@/features/seeker/requests/types";
+
+function catalogItem(serviceSlug: string, note: string | null = null): CreateRequestItemInput {
+  return {
+    source: "catalog",
+    offeringId: null,
+    serviceSlug,
+    customLabel: null,
+    categorySlug: null,
+    note,
+  };
+}
+
+function offeringItem(
+  offeringId: string,
+  serviceSlug: string,
+  note: string | null = null,
+): CreateRequestItemInput {
+  return {
+    source: "offering",
+    offeringId,
+    serviceSlug,
+    customLabel: null,
+    categorySlug: null,
+    note,
+  };
+}
+
+function customItem(
+  label: string,
+  categorySlug: string | null = null,
+  note: string | null = null,
+): CreateRequestItemInput {
+  return {
+    source: "custom",
+    offeringId: null,
+    serviceSlug: "",
+    customLabel: label,
+    categorySlug,
+    note,
+  };
+}
 
 function baseInput(overrides: Partial<CreateServiceRequestInput> = {}): CreateServiceRequestInput {
   return {
     type: "open",
     providerId: null,
-    items: [{ offeringId: null, serviceSlug: "home-cleaning", note: null }],
+    title: "Deep clean before guests",
+    items: [catalogItem("home-cleaning")],
     description: "Need a deep clean of a two-bedroom flat before guests arrive.",
     attachments: [],
     location: { label: "Mohammadpur, Dhaka", houseNumber: null, roadNumber: null, landmark: null },
@@ -28,6 +71,7 @@ describe("mock request service", () => {
 
     expect(created.status).toBe("pending");
     expect(created.id.startsWith("req-")).toBe(true);
+    expect(created.title).toBe("Deep clean before guests");
     expect(created.providerName).toBeNull();
     expect(created.quote).toBeNull();
     expect(created.timeline).toEqual([expect.objectContaining({ status: "pending" })]);
@@ -49,8 +93,8 @@ describe("mock request service", () => {
         type: "direct",
         providerId: "prov-ac-01",
         items: [
-          { offeringId: "off-ac-01-servicing", serviceSlug: "ac-servicing", note: null },
-          { offeringId: "off-ac-01-repair", serviceSlug: "ac-repair", note: "Rattling noise." },
+          offeringItem("off-ac-01-servicing", "ac-servicing"),
+          offeringItem("off-ac-01-repair", "ac-repair", "Rattling noise."),
         ],
       }),
     );
@@ -62,6 +106,7 @@ describe("mock request service", () => {
     expect(created.items).toHaveLength(2);
     // Pricing is snapshotted from the authoritative offering, not the client.
     expect(created.items[0]).toMatchObject({
+      source: "offering",
       offeringId: "off-ac-01-servicing",
       serviceSlug: "ac-servicing",
       pricingType: "fixed",
@@ -74,10 +119,7 @@ describe("mock request service", () => {
     const service = createMockRequestService({ delay: 0, seed: false });
     const created = await service.createRequest(
       baseInput({
-        items: [
-          { offeringId: null, serviceSlug: "home-cleaning", note: null },
-          { offeringId: null, serviceSlug: "kitchen-cleaning", note: null },
-        ],
+        items: [catalogItem("home-cleaning"), catalogItem("kitchen-cleaning")],
       }),
     );
     expect(created.items.map((item) => item.serviceSlug)).toEqual([
@@ -91,6 +133,33 @@ describe("mock request service", () => {
     expect(created.items.every((item) => item.pricingType === null && item.price === null)).toBe(
       true,
     );
+  });
+
+  it("creates a custom item without touching the catalog", async () => {
+    const service = createMockRequestService({ delay: 0, seed: false });
+    const created = await service.createRequest(
+      baseInput({
+        items: [customItem("CCTV camera setup", "electrical", "Four cameras.")],
+      }),
+    );
+    expect(created.items).toHaveLength(1);
+    expect(created.items[0]).toMatchObject({
+      source: "custom",
+      offeringId: null,
+      serviceSlug: "",
+      customLabel: "CCTV camera setup",
+      categorySlug: "electrical",
+      note: "Four cameras.",
+      pricingType: null,
+      price: null,
+    });
+  });
+
+  it("rejects a custom item with an empty label", async () => {
+    const service = createMockRequestService({ delay: 0, seed: false });
+    await expect(
+      service.createRequest(baseInput({ items: [customItem("   ")] })),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
   });
 
   it("rejects a request with no items", async () => {
@@ -107,7 +176,7 @@ describe("mock request service", () => {
         baseInput({
           type: "direct",
           providerId: "prov-plumb-01",
-          items: [{ offeringId: "off-ac-01-servicing", serviceSlug: "ac-servicing", note: null }],
+          items: [offeringItem("off-ac-01-servicing", "ac-servicing")],
         }),
       ),
     ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
@@ -121,7 +190,7 @@ describe("mock request service", () => {
           type: "direct",
           providerId: "prov-elec-01",
           // off-elec-01-switch is seeded inactive.
-          items: [{ offeringId: "off-elec-01-switch", serviceSlug: "switch-repair", note: null }],
+          items: [offeringItem("off-elec-01-switch", "switch-repair")],
         }),
       ),
     ).rejects.toMatchObject({ code: "INVALID_REQUEST" });

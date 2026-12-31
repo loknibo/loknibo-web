@@ -1,10 +1,16 @@
 import { z } from "zod";
 
-import type { PriceUnit, PricingType } from "../types";
+import type {
+  PriceUnit,
+  PricingType,
+  ProviderServiceOffering,
+  ServiceCatalogEntry,
+} from "../types";
 
 import type {
   CreateServiceRequestInput,
   RequestAttachment,
+  RequestItemSource,
   RequestType,
   ScheduleType,
 } from "./types";
@@ -23,23 +29,108 @@ export const MAX_ATTACHMENTS = 4;
 export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 export const MIN_DESCRIPTION_LENGTH = 20;
 export const MAX_DESCRIPTION_LENGTH = 1000;
+export const MIN_TITLE_LENGTH = 6;
+export const MAX_TITLE_LENGTH = 80;
+export const TITLE_COUNTER_THRESHOLD = 60;
+export const MAX_NOTE_LENGTH = 300;
+export const NOTE_COUNTER_THRESHOLD = 250;
+export const MIN_CUSTOM_LABEL_LENGTH = 3;
+export const MAX_CUSTOM_LABEL_LENGTH = 60;
+// Request-level limits (proposed, pending SRS sign-off): a request holds a
+// bounded number of services, and only a few of those may be free-text custom
+// items. Enforced at the form boundary and documented as a backend gap.
+export const MAX_ITEMS = 10;
+export const MAX_CUSTOM_ITEMS = 3;
 
 export const preferredTimeValues = ["morning", "afternoon", "evening"] as const;
 export type PreferredTime = (typeof preferredTimeValues)[number];
 
-// A selected service in the draft. Direct-request items carry the offering id
-// and its pricing snapshot (for the review screen); open-request items have no
-// offering or pricing yet. The pricing fields are display-only — the backend
-// re-derives authoritative pricing from the offering at submission.
+// Grapheme-accurate length. Bengali conjuncts span several code units, so a
+// `.length` check would reject valid short input; segment by grapheme instead.
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+export function countGraphemes(value: string): number {
+  if (graphemeSegmenter) {
+    return Array.from(graphemeSegmenter.segment(value)).length;
+  }
+  return Array.from(value).length;
+}
+
+// A selected service in the draft. `key` is a stable client id used for React
+// keys and to key the per-item note draft, since custom items have neither an
+// offering id nor a slug. Direct-request items carry the offering id and its
+// pricing snapshot (for the review screen); open-request items have no offering
+// or pricing yet; custom items carry the seeker's `customLabel`. The pricing
+// fields are display-only — the backend re-derives authoritative pricing.
 export type RequestDraftItem = {
+  key: string;
+  source: RequestItemSource;
   offeringId: string | null;
   serviceSlug: string;
   categorySlug: string;
+  customLabel: string | null;
   pricingType: PricingType | null;
   price: number | null;
   priceUnit: PriceUnit | null;
   note: string;
 };
+
+let itemKeyCounter = 0;
+function nextItemKey(): string {
+  itemKeyCounter += 1;
+  return `draft-item-${itemKeyCounter}`;
+}
+
+export function createOfferingItem(offering: ProviderServiceOffering): RequestDraftItem {
+  return {
+    key: nextItemKey(),
+    source: "offering",
+    offeringId: offering.id,
+    serviceSlug: offering.serviceSlug,
+    categorySlug: offering.categorySlug,
+    customLabel: null,
+    pricingType: offering.pricingType,
+    price: offering.price,
+    priceUnit: offering.priceUnit,
+    note: "",
+  };
+}
+
+export function createCatalogItem(entry: ServiceCatalogEntry): RequestDraftItem {
+  return {
+    key: nextItemKey(),
+    source: "catalog",
+    offeringId: null,
+    serviceSlug: entry.slug,
+    categorySlug: entry.categorySlug,
+    customLabel: null,
+    pricingType: null,
+    price: null,
+    priceUnit: null,
+    note: "",
+  };
+}
+
+export function createCustomItem(input: {
+  label: string;
+  categorySlug: string | null;
+}): RequestDraftItem {
+  return {
+    key: nextItemKey(),
+    source: "custom",
+    offeringId: null,
+    serviceSlug: "",
+    categorySlug: input.categorySlug ?? "",
+    customLabel: input.label,
+    pricingType: null,
+    price: null,
+    priceUnit: null,
+    note: "",
+  };
+}
 
 // The in-progress form state. Kept flat and all-optional where the UI collects
 // it step by step, then validated as a whole before submission so a draft is
@@ -47,6 +138,7 @@ export type RequestDraftItem = {
 export type RequestDraft = {
   type: RequestType;
   providerId: string | null;
+  title: string;
   items: RequestDraftItem[];
   description: string;
   attachments: RequestAttachment[];
@@ -69,6 +161,7 @@ export function createEmptyDraft(options: {
   return {
     type: options.type,
     providerId: options.providerId,
+    title: "",
     items: [],
     description: "",
     attachments: [],
@@ -91,24 +184,31 @@ const trimmedOptional = (value: string): string | null => {
 
 // Validates a draft into the backend input shape. Error messages are i18n keys
 // under `requestForm.errors`, resolved by the form so validation stays
-// localized without threading `t` through this module.
+// localized without threading `t` through this module. Length checks that must
+// be grapheme-accurate (title, note, custom label) run in the superRefine where
+// `countGraphemes` is available.
 export const requestDraftSchema = z
   .object({
     type: z.enum(["direct", "open"]),
     providerId: z.string().nullable(),
+    title: z.string(),
     items: z
       .array(
         z.object({
+          key: z.string(),
+          source: z.enum(["catalog", "offering", "custom"]),
           offeringId: z.string().nullable(),
-          serviceSlug: z.string().min(1),
-          categorySlug: z.string().min(1),
+          serviceSlug: z.string(),
+          categorySlug: z.string(),
+          customLabel: z.string().nullable(),
           pricingType: z.enum(["fixed", "starting", "quote"]).nullable(),
           price: z.number().nullable(),
           priceUnit: z.enum(["visit", "hour", "job"]).nullable(),
           note: z.string(),
         }),
       )
-      .min(1, "items"),
+      .min(1, "items")
+      .max(MAX_ITEMS, "itemsMax"),
     description: z
       .string()
       .trim()
@@ -135,6 +235,48 @@ export const requestDraftSchema = z
     preferredTime: z.string(),
   })
   .superRefine((draft, ctx) => {
+    const titleLength = countGraphemes(draft.title.trim());
+    if (titleLength === 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "titleRequired", path: ["title"] });
+    } else if (titleLength < MIN_TITLE_LENGTH) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "titleShort", path: ["title"] });
+    } else if (titleLength > MAX_TITLE_LENGTH) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "titleLong", path: ["title"] });
+    }
+
+    let customCount = 0;
+    draft.items.forEach((item, index) => {
+      if (item.source === "custom") {
+        customCount += 1;
+        const label = item.customLabel?.trim() ?? "";
+        const labelLength = countGraphemes(label);
+        if (labelLength < MIN_CUSTOM_LABEL_LENGTH || labelLength > MAX_CUSTOM_LABEL_LENGTH) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "customLabel",
+            path: ["items", index, "customLabel"],
+          });
+        }
+      } else if (item.serviceSlug.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "items",
+          path: ["items", index, "serviceSlug"],
+        });
+      }
+      if (countGraphemes(item.note.trim()) > MAX_NOTE_LENGTH) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "noteLong",
+          path: ["items", index, "note"],
+        });
+      }
+    });
+
+    if (customCount > MAX_CUSTOM_ITEMS) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "customMax", path: ["items"] });
+    }
+
     if (draft.scheduleType === "scheduled") {
       if (!draft.preferredDate) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: "date", path: ["preferredDate"] });
@@ -150,11 +292,16 @@ export function draftToInput(draft: RequestDraft): CreateServiceRequestInput {
   return {
     type: draft.type,
     providerId: draft.providerId,
-    // Send only the offering/catalog reference and an optional note; the
-    // backend re-derives category and pricing from the authoritative record.
+    title: draft.title.trim(),
+    // Send only the offering/catalog reference (or the custom label) and an
+    // optional note; the backend re-derives category and pricing from the
+    // authoritative record. A custom item carries its label and a category hint.
     items: draft.items.map((item) => ({
+      source: item.source,
       offeringId: item.offeringId,
       serviceSlug: item.serviceSlug,
+      customLabel: item.source === "custom" ? (item.customLabel?.trim() ?? null) : null,
+      categorySlug: item.source === "custom" ? item.categorySlug || null : null,
       note: trimmedOptional(item.note),
     })),
     description: draft.description.trim(),

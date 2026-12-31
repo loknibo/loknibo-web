@@ -44,19 +44,33 @@ export type RequestTimelineEntry = {
   at: string;
 };
 
+// Where a request item came from. "offering" is a direct request's provider
+// offering (priced); "catalog" is an open request's shared-catalog service
+// (unpriced until a provider responds); "custom" is a free-text service the
+// seeker described because the catalog/offerings had no match. A custom item
+// has no catalog slug or offering, so it is never priced from a record and is
+// excluded from catalog-based provider matching. The custom line contract is a
+// documented backend gap — the real backend owns how these are triaged.
+export type RequestItemSource = "catalog" | "offering" | "custom";
+
 // One service line in a request. A single request can contain several. For a
 // direct request each item references a provider offering (`offeringId`) whose
 // pricing is snapshotted at submission, so a later price change never rewrites
 // request history. For an open request no provider is chosen yet, so
 // `offeringId` is null and pricing is not yet applicable (`pricingType` null).
 // `serviceSlug` is the normalized catalog link and resolves to a localized name
-// via i18n, so no single-language name is frozen into the record. The parent
-// request owns its items; the parent/child foreign key is a backend concern.
+// via i18n, so no single-language name is frozen into the record. A custom item
+// has an empty `serviceSlug` and carries the seeker's `customLabel` verbatim
+// (never localized). The parent request owns its items; the parent/child
+// foreign key is a backend concern.
 export type RequestItem = {
   id: string;
+  source: RequestItemSource;
   offeringId: string | null;
   serviceSlug: string;
   categorySlug: string;
+  // The seeker's own words for a custom item; null for catalog/offering items.
+  customLabel: string | null;
   pricingType: PricingType | null;
   price: number | null;
   priceUnit: PriceUnit | null;
@@ -68,16 +82,25 @@ export type RequestItem = {
 
 // What the client sends per item. The backend re-derives category and pricing
 // from the authoritative offering (direct) or catalog entry (open), so the
-// client never sends a price — it cannot be tampered with in transit.
+// client never sends a price — it cannot be tampered with in transit. A custom
+// item sends its `customLabel` and an optional `categorySlug` hint ("closest
+// category", null when the seeker is unsure); its `serviceSlug` is empty.
 export type CreateRequestItemInput = {
+  source: RequestItemSource;
   offeringId: string | null;
   serviceSlug: string;
+  customLabel: string | null;
+  categorySlug: string | null;
   note: string | null;
 };
 
 export type CreateServiceRequestInput = {
   type: RequestType;
   providerId: string | null;
+  // A short, seeker-written headline so providers grasp the request at a glance.
+  // Required at the form boundary; the backend owns the authoritative length
+  // rule (a documented gap — the client counts graphemes).
+  title: string;
   items: CreateRequestItemInput[];
   description: string;
   attachments: RequestAttachment[];

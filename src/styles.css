@@ -88,6 +88,10 @@
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+  /* Strong custom easings for UI motion (Emil Kowalski's curves). Not locale-
+     or theme-dependent, so defined once here. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: light;
 }
 
@@ -469,6 +473,131 @@
       transparent 100%
     );
   }
+
+  /*
+   * Request wizard motion. CSS-only (no Motion library); transform/opacity
+   * only; strong custom easings; gentler (opacity-only) under reduced motion,
+   * overridden at the end of this file. Each element remounts when it should
+   * animate, so a mount animation fires exactly once per appearance.
+   */
+  .wizard-step {
+    animation: wizard-step-in 240ms var(--ease-out) both;
+  }
+  .wizard-step[data-direction="forward"] {
+    --wizard-dir: 1;
+  }
+  .wizard-step[data-direction="back"] {
+    --wizard-dir: -1;
+  }
+  [dir="rtl"] .wizard-step[data-direction="forward"] {
+    --wizard-dir: -1;
+  }
+  [dir="rtl"] .wizard-step[data-direction="back"] {
+    --wizard-dir: 1;
+  }
+
+  /* First-mount stagger for a step's tiles/rows; per-item delay set inline via
+     --stagger-delay and capped by the component. */
+  .stagger-item {
+    animation: stagger-in 200ms var(--ease-out) both;
+    animation-delay: var(--stagger-delay, 0ms);
+  }
+
+  /* A per-service note region appearing when its row is selected or restored. */
+  .note-reveal {
+    animation: note-reveal 150ms var(--ease-out) both;
+  }
+
+  /* The inline "describe it" custom form replacing its trigger in place. */
+  .form-reveal {
+    animation: form-reveal 200ms var(--ease-out) both;
+  }
+
+  /* A field error message, drawing attention without alarm. */
+  .error-reveal {
+    animation: error-reveal 150ms var(--ease-out) both;
+  }
+
+  /* The selected-items tray appearing when the first item is added. */
+  .tray-reveal {
+    animation: tray-reveal 200ms var(--ease-out) both;
+  }
+
+  /* A tray chip confirming an add. */
+  .chip-add {
+    animation: chip-add 160ms var(--ease-out) both;
+  }
+}
+
+@keyframes wizard-step-in {
+  from {
+    opacity: 0;
+    translate: calc(12px * var(--wizard-dir, 1)) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes note-reveal {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes form-reveal {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes error-reveal {
+  from {
+    opacity: 0;
+    translate: 0 -2px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes tray-reveal {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes chip-add {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -479,5 +608,28 @@
     transition-duration: 0.01ms;
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
+  }
+
+  /* Gentler, not zero: the wizard's mount animations keep a short opacity fade
+     for comprehension but drop all movement and scale. Class selectors here
+     outrank the `*` reset above, and this block is last, so these win. */
+  .wizard-step,
+  .stagger-item,
+  .note-reveal,
+  .form-reveal,
+  .error-reveal,
+  .tray-reveal,
+  .chip-add {
+    animation: reduced-fade-in 150ms ease both;
+    animation-delay: 0ms;
+  }
+}
+
+@keyframes reduced-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
