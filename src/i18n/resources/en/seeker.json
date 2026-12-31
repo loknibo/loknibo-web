@@ -108,14 +108,7 @@
       "filterVideos": "Videos",
       "photoLabel": "Photo",
       "videoLabel": "Video",
-      "viewItem": "View {{title}}",
-      "viewerTitle": "Gallery viewer",
-      "counter": "{{current}} of {{total}}",
-      "previous": "Previous",
-      "next": "Next",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "close": "Close"
+      "viewItem": "View {{title}}"
     }
   },
   "category": {
@@ -127,7 +120,7 @@
     "browseAll": "Browse all categories"
   },
   "search": {
-    "resultsFor": "Results for \u201c{{query}}\u201d",
+    "resultsFor": "Results for “{{query}}”",
     "allResults": "All services",
     "resultCount": "{{count}} providers",
     "categoryMatches": "Matching categories",

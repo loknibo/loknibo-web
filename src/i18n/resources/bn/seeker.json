@@ -108,14 +108,7 @@
       "filterVideos": "ভিডিও",
       "photoLabel": "ছবি",
       "videoLabel": "ভিডিও",
-      "viewItem": "{{title}} দেখুন",
-      "viewerTitle": "গ্যালারি ভিউয়ার",
-      "counter": "{{total}}-এর মধ্যে {{current}}",
-      "previous": "আগের",
-      "next": "পরের",
-      "zoomIn": "জুম ইন",
-      "zoomOut": "জুম আউট",
-      "close": "বন্ধ করুন"
+      "viewItem": "{{title}} দেখুন"
     }
   },
   "category": {
@@ -127,7 +120,7 @@
     "browseAll": "সব ক্যাটাগরি দেখুন"
   },
   "search": {
-    "resultsFor": "\u201c{{query}}\u201d এর ফলাফল",
+    "resultsFor": "“{{query}}” এর ফলাফল",
     "allResults": "সব সেবা",
     "resultCount": "{{count}}জন প্রদানকারী",
     "categoryMatches": "মিলে যাওয়া ক্যাটাগরি",
