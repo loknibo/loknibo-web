@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
+import { Photo } from "@/components/common/photo";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
@@ -10,6 +11,9 @@ import { CategoryGrid } from "../components/category-grid";
 import { LocationSelector } from "../components/location-selector";
 import { NearbyProviders } from "../components/nearby-providers";
 import { SeekerSearchField } from "../components/seeker-search-field";
+import { WorkStrip } from "../components/work-strip";
+
+import { ActiveRequests } from "./active-requests";
 
 function greetingKey(hour: number): "greetingMorning" | "greetingAfternoon" | "greetingEvening" {
   if (hour < 12) {
@@ -38,24 +42,29 @@ export function SeekerHomePage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-6 sm:py-10">
-      <header className="-ms-2 flex flex-wrap items-center gap-2">
-        <LocationSelector />
-      </header>
+    <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
+      <section className="overflow-hidden rounded-3xl bg-card ring-1 ring-foreground/10 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="rise-in p-6 sm:p-10">
+          <div className="-ms-2">
+            <LocationSelector />
+          </div>
+          <h1 className="text-app-title mt-5 sm:text-[2.75rem]">{greeting}</h1>
+          <p className="text-lead mt-2 text-muted-foreground">{t("home.prompt")}</p>
+          <SeekerSearchField
+            className="mt-7 max-w-2xl"
+            onChange={setQuery}
+            onSubmit={submitSearch}
+            value={query}
+          />
+        </div>
+        <div className="photo-frame photo-reveal hidden lg:block">
+          <Photo decorative name="artisan-workshop" priority sizes="384px" />
+        </div>
+      </section>
 
-      <div className="mt-4 max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{greeting}</h1>
-        <p className="mt-2 text-lg text-muted-foreground">{t("home.prompt")}</p>
-      </div>
-
-      <SeekerSearchField
-        className="mt-6 max-w-2xl"
-        onChange={setQuery}
-        onSubmit={submitSearch}
-        value={query}
-      />
-
+      <ActiveRequests />
       <CategoryGrid />
+      <WorkStrip />
       <NearbyProviders />
     </div>
   );

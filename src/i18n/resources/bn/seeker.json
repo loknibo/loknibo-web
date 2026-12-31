@@ -48,7 +48,11 @@
     "searchSubmit": "খুঁজুন",
     "locationLabel": "সেবার অবস্থান",
     "locationChange": "পরিবর্তন",
-    "locationUnset": "আপনার অবস্থান নির্ধারণ করুন"
+    "locationUnset": "আপনার অবস্থান নির্ধারণ করুন",
+    "activeRequestsTitle": "আপনার চলমান অনুরোধ",
+    "allRequests": "সব দেখুন",
+    "workTitle": "স্থানীয় পেশাদারদের সাম্প্রতিক কাজ",
+    "workBy": "{{name}}-এর কাজ"
   },
   "explore": {
     "title": "অন্বেষণ",

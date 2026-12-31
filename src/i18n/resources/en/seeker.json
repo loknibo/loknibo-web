@@ -48,7 +48,11 @@
     "searchSubmit": "Search",
     "locationLabel": "Service location",
     "locationChange": "Change",
-    "locationUnset": "Set your location"
+    "locationUnset": "Set your location",
+    "activeRequestsTitle": "Your active requests",
+    "allRequests": "View all",
+    "workTitle": "Recent work from local professionals",
+    "workBy": "by {{name}}"
   },
   "explore": {
     "title": "Explore",
