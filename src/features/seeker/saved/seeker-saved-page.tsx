@@ -23,9 +23,16 @@ export function SeekerSavedPage() {
   const { data: providers, error, isLoading, refetch } = useSavedProviders();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
+      <h1 className="text-app-title">{t("seeker:saved.heading")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("seeker:saved.subtitle")}</p>
+
       {isLoading ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2" aria-busy="true" role="status">
+        <div
+          className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          aria-busy="true"
+          role="status"
+        >
           <span className="sr-only">{t("common:loading")}</span>
           <ProviderCardSkeleton />
           <ProviderCardSkeleton />
@@ -33,7 +40,7 @@ export function SeekerSavedPage() {
       ) : null}
 
       {error ? (
-        <div className="mt-6">
+        <div className="mt-8">
           <ErrorState
             action={{ label: t("seeker:saved.retry"), onClick: () => void refetch() }}
             dismissLabel={t("common:dismiss")}
@@ -46,7 +53,7 @@ export function SeekerSavedPage() {
 
       {providers && !error ? (
         providers.length === 0 ? (
-          <Empty>
+          <Empty className="mt-8 rounded-3xl bg-muted/50 py-14">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <Icon icon={Bookmark01Icon} />
@@ -64,17 +71,13 @@ export function SeekerSavedPage() {
             </EmptyContent>
           </Empty>
         ) : (
-          <>
-            <h1 className="text-2xl font-semibold tracking-tight">{t("seeker:saved.heading")}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t("seeker:saved.subtitle")}</p>
-            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-              {providers.map((provider) => (
-                <li key={provider.id}>
-                  <ProviderCard provider={provider} />
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {providers.map((provider) => (
+              <li key={provider.id}>
+                <ProviderCard provider={provider} />
+              </li>
+            ))}
+          </ul>
         )
       ) : null}
     </div>
