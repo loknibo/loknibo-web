@@ -61,6 +61,14 @@ mode switching.
 - Keep wrappers in `src/components/ui`.
 - Extend existing wrappers before importing Base UI primitives into pages.
 - Do not mix Base UI and Radix composition props. Use Base UI's `render` API where applicable.
+- When a `Button` (or any control it backs, e.g. `AlertDialogAction`) uses `isLoading`, keep its
+  label text constant. The button reserves width by keeping its children mounted-but-invisible and
+  overlays a spinner, so swapping the label to a different-length string (e.g. "Save" → "Saving…")
+  changes the reserved width and makes the button resize when it enters the loading state. The
+  spinner plus `aria-busy` already convey loading; do not also swap the label. For a navigational
+  link styled as a button, render a real link with `buttonVariants()` classes rather than
+  `<Button render={<Link/>}>`, so it keeps link semantics and does not trigger Base UI's
+  `nativeButton` warning.
 - Use semantic color tokens, consistent radii, responsive mobile-first layouts, visible focus
   states, and keyboard-accessible interactions.
 - Do not infer the unavailable Palette 01 or logo direction beyond the current neutral foundation.
