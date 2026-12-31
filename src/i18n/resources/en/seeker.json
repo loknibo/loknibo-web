@@ -284,7 +284,9 @@
       "details": "Details",
       "location": "Location",
       "schedule": "Schedule",
-      "review": "Review"
+      "review": "Review",
+      "label": "Request progress",
+      "goTo": "Go back to {{step}}"
     },
     "back": "Back",
     "next": "Continue",
@@ -443,7 +445,13 @@
     },
     "submitErrorTitle": "Couldn't send your request",
     "submitError": "Something went wrong while sending your request. Your details are saved — please try again.",
-    "successToast": "Request sent"
+    "successToast": "Request sent",
+    "summary": {
+      "title": "Your request",
+      "empty": "Services you choose will appear here.",
+      "services_one": "{{count}} service",
+      "services_other": "{{count}} services"
+    }
   },
   "requests": {
     "heading": "My requests",
