@@ -289,7 +289,7 @@ function RequestForm({
     }));
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-10">
       <div className="flex items-center gap-2">
         <LocalizedLink
           aria-label={t("seeker:requestForm.back")}
@@ -303,7 +303,7 @@ function RequestForm({
         </p>
       </div>
 
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight">
+      <h1 className="text-app-title mt-3">
         {isDirect ? t("seeker:requestForm.directTitle") : t("seeker:requestForm.openTitle")}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
