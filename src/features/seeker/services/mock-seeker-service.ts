@@ -60,27 +60,150 @@ const categorySeed: ServiceCategory[] = [
 const categoryOrder = new Map(categorySeed.map((category, index) => [category.slug, index]));
 
 // The shared service catalog. Names resolve from `seeker:services.items.<slug>`.
-// One category contains many services; providers reference these by slug.
+// One category contains many services; providers reference these by slug. A
+// `subcategorySlug` adds an optional second level (localized via
+// `seeker:subcategories.items.<slug>`), demonstrated on the larger categories
+// and left null where a category needs no subdivision. `keywords` are backend-
+// owned search aids (Banglish/colloquial), simulated here; never rendered.
 const serviceCatalogSeed: ServiceCatalogEntry[] = [
-  { id: "svc-wiring", slug: "wiring", categorySlug: "electrical" },
-  { id: "svc-switch-repair", slug: "switch-repair", categorySlug: "electrical" },
-  { id: "svc-light-installation", slug: "light-installation", categorySlug: "electrical" },
-  { id: "svc-leak-repair", slug: "leak-repair", categorySlug: "plumbing" },
-  { id: "svc-tap-installation", slug: "tap-installation", categorySlug: "plumbing" },
-  { id: "svc-ac-servicing", slug: "ac-servicing", categorySlug: "ac-cooling" },
-  { id: "svc-ac-installation", slug: "ac-installation", categorySlug: "ac-cooling" },
-  { id: "svc-ac-repair", slug: "ac-repair", categorySlug: "ac-cooling" },
-  { id: "svc-refrigerator-repair", slug: "refrigerator-repair", categorySlug: "appliance-repair" },
+  {
+    id: "svc-wiring",
+    slug: "wiring",
+    categorySlug: "electrical",
+    subcategorySlug: "wiring",
+    keywords: {
+      en: ["wiring", "house wiring", "electric line", "taar"],
+      bn: ["তার", "বৈদ্যুতিক লাইন"],
+    },
+  },
+  {
+    id: "svc-switch-repair",
+    slug: "switch-repair",
+    categorySlug: "electrical",
+    subcategorySlug: "fixtures",
+    keywords: {
+      en: ["switch", "socket", "board repair", "switch thik"],
+      bn: ["সুইচ", "সকেট", "বোর্ড"],
+    },
+  },
+  {
+    id: "svc-light-installation",
+    slug: "light-installation",
+    categorySlug: "electrical",
+    subcategorySlug: "fixtures",
+    keywords: { en: ["light", "bulb", "led", "light lagano"], bn: ["লাইট", "বাল্ব", "এলইডি"] },
+  },
+  {
+    id: "svc-leak-repair",
+    slug: "leak-repair",
+    categorySlug: "plumbing",
+    subcategorySlug: "leaks",
+    keywords: {
+      en: ["leak", "pipe leak", "water leak", "pani leak"],
+      bn: ["লিক", "পাইপ লিক", "পানি পড়া"],
+    },
+  },
+  {
+    id: "svc-tap-installation",
+    slug: "tap-installation",
+    categorySlug: "plumbing",
+    subcategorySlug: "fittings",
+    keywords: { en: ["tap", "faucet", "basin", "tap lagano"], bn: ["কল", "ট্যাপ", "বেসিন"] },
+  },
+  {
+    id: "svc-ac-servicing",
+    slug: "ac-servicing",
+    categorySlug: "ac-cooling",
+    subcategorySlug: "maintenance",
+    keywords: {
+      en: ["ac service", "ac cleaning", "gas refill", "ac thik"],
+      bn: ["এসি সার্ভিস", "এসি পরিষ্কার", "গ্যাস"],
+    },
+  },
+  {
+    id: "svc-ac-installation",
+    slug: "ac-installation",
+    categorySlug: "ac-cooling",
+    subcategorySlug: "installation",
+    keywords: { en: ["ac install", "ac setup", "ac lagano"], bn: ["এসি ইনস্টল", "এসি লাগানো"] },
+  },
+  {
+    id: "svc-ac-repair",
+    slug: "ac-repair",
+    categorySlug: "ac-cooling",
+    subcategorySlug: "maintenance",
+    keywords: {
+      en: ["ac repair", "ac not cooling", "ac thik kora"],
+      bn: ["এসি মেরামত", "এসি ঠান্ডা হচ্ছে না"],
+    },
+  },
+  {
+    id: "svc-refrigerator-repair",
+    slug: "refrigerator-repair",
+    categorySlug: "appliance-repair",
+    subcategorySlug: null,
+    keywords: {
+      en: ["fridge", "refrigerator", "freezer", "fridge thik"],
+      bn: ["ফ্রিজ", "রেফ্রিজারেটর"],
+    },
+  },
   {
     id: "svc-washing-machine-repair",
     slug: "washing-machine-repair",
     categorySlug: "appliance-repair",
+    subcategorySlug: null,
+    keywords: {
+      en: ["washing machine", "washer", "washing machine thik"],
+      bn: ["ওয়াশিং মেশিন", "কাপড় ধোয়ার মেশিন"],
+    },
   },
-  { id: "svc-furniture-repair", slug: "furniture-repair", categorySlug: "carpentry" },
-  { id: "svc-custom-shelving", slug: "custom-shelving", categorySlug: "carpentry" },
-  { id: "svc-interior-painting", slug: "interior-painting", categorySlug: "painting" },
-  { id: "svc-home-cleaning", slug: "home-cleaning", categorySlug: "cleaning" },
-  { id: "svc-kitchen-cleaning", slug: "kitchen-cleaning", categorySlug: "cleaning" },
+  {
+    id: "svc-furniture-repair",
+    slug: "furniture-repair",
+    categorySlug: "carpentry",
+    subcategorySlug: null,
+    keywords: {
+      en: ["furniture", "chair", "table repair", "furniture thik"],
+      bn: ["ফার্নিচার", "আসবাব", "চেয়ার"],
+    },
+  },
+  {
+    id: "svc-custom-shelving",
+    slug: "custom-shelving",
+    categorySlug: "carpentry",
+    subcategorySlug: null,
+    keywords: {
+      en: ["shelf", "shelving", "cabinet", "almari"],
+      bn: ["শেলফ", "তাক", "ক্যাবিনেট", "আলমারি"],
+    },
+  },
+  {
+    id: "svc-interior-painting",
+    slug: "interior-painting",
+    categorySlug: "painting",
+    subcategorySlug: null,
+    keywords: { en: ["paint", "wall paint", "color", "rong"], bn: ["রং", "পেইন্ট", "দেয়াল রং"] },
+  },
+  {
+    id: "svc-home-cleaning",
+    slug: "home-cleaning",
+    categorySlug: "cleaning",
+    subcategorySlug: "residential",
+    keywords: {
+      en: ["cleaning", "deep clean", "house cleaning", "porishkar"],
+      bn: ["পরিষ্কার", "ঘর পরিষ্কার"],
+    },
+  },
+  {
+    id: "svc-kitchen-cleaning",
+    slug: "kitchen-cleaning",
+    categorySlug: "cleaning",
+    subcategorySlug: "residential",
+    keywords: {
+      en: ["kitchen cleaning", "kitchen clean", "rannaghor porishkar"],
+      bn: ["রান্নাঘর পরিষ্কার", "কিচেন ক্লিনিং"],
+    },
+  },
 ];
 
 const catalogBySlug = new Map(serviceCatalogSeed.map((entry) => [entry.slug, entry]));
