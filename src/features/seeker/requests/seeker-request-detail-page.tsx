@@ -291,9 +291,7 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
             onClick={() => acceptQuote.mutate(request.id, { onError: onActionError })}
             disabled={busy}
           >
-            {acceptQuote.isPending
-              ? t("seeker:requests.actions.working")
-              : t("seeker:requests.actions.acceptQuote")}
+            {t("seeker:requests.actions.acceptQuote")}
           </Button>
         ) : null}
 
@@ -303,9 +301,7 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
             onClick={() => confirmCompletion.mutate(request.id, { onError: onActionError })}
             disabled={busy}
           >
-            {confirmCompletion.isPending
-              ? t("seeker:requests.actions.working")
-              : t("seeker:requests.actions.confirmCompletion")}
+            {t("seeker:requests.actions.confirmCompletion")}
           </Button>
         ) : null}
 

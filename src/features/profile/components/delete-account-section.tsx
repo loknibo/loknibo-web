@@ -143,9 +143,7 @@ export function DeleteAccountSection() {
               }}
               variant="destructive"
             >
-              {isPending
-                ? t("settings.deleteAccount.deleting")
-                : t("settings.deleteAccount.confirmAction")}
+              {t("settings.deleteAccount.confirmAction")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
