@@ -74,6 +74,23 @@ mode switching.
 - Do not infer the unavailable Palette 01 or logo direction beyond the current neutral foundation.
   Replace the temporary letter mark only when approved assets exist.
 
+## Design consistency
+
+A recurring UI pattern must look and behave the same everywhere. Enforce this early (shift left):
+before building or restyling a repeated element, check whether a shared component or token already
+covers it, and extend that instead of hand-rolling a one-off.
+
+- Reuse shared components for repeated patterns rather than re-styling inline. If a pattern appears
+  in two or more places, promote it to a single component (prefer `src/components/common`, or the
+  feature's `components` folder when it is domain-specific) and use it everywhere.
+- Section "See all" / "Explore all" links must use the shared `SeeAllLink`
+  (`src/components/common/see-all-link.tsx`): a brand-colored label with a trailing arrow icon. Do
+  not write a bare text link for this affordance.
+- When a dropdown/`Select` lists more than a few options, group them under a labeled `SelectGroup`
+  (and separate any "none"/"unsure" choice with a `SelectSeparator`) so the list is scannable.
+- Keep spacing, radii, and semantic color tokens aligned with existing equivalents; match the
+  closest existing component before introducing new values.
+
 ## Environments
 
 Only development and production are permanent environments. Do not add staging, QA, or preview

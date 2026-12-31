@@ -42,8 +42,46 @@ export const MAX_CUSTOM_LABEL_LENGTH = 60;
 export const MAX_ITEMS = 10;
 export const MAX_CUSTOM_ITEMS = 3;
 
-export const preferredTimeValues = ["morning", "afternoon", "evening"] as const;
-export type PreferredTime = (typeof preferredTimeValues)[number];
+// Coarse time-of-day labels. The seeker no longer picks one directly; it is
+// derived from the exact preferred time so the label is never vaguer than the
+// time itself.
+export const timeOfDayBuckets = ["morning", "afternoon", "evening"] as const;
+export type TimeOfDayBucket = (typeof timeOfDayBuckets)[number];
+
+// Selectable preferred times (local wall-clock "HH:mm"), on the half hour across
+// a sensible service window. Kept here so the form and its tests agree.
+export const scheduleTimeOptions: string[] = (() => {
+  const slots: string[] = [];
+  for (let minutes = 6 * 60; minutes <= 21 * 60 + 30; minutes += 30) {
+    const hour = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    slots.push(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+  }
+  return slots;
+})();
+
+const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
+
+// Derives the time-of-day bucket from an exact "HH:mm" time: morning before
+// noon, afternoon until 17:00, evening after. Returns null for an unset/invalid
+// time so callers can omit the label.
+export function timeOfDayBucket(time: string): TimeOfDayBucket | null {
+  const match = TIME_PATTERN.exec(time);
+  if (!match) {
+    return null;
+  }
+  const hour = Number(match[1]);
+  if (hour < 0 || hour > 23) {
+    return null;
+  }
+  if (hour < 12) {
+    return "morning";
+  }
+  if (hour < 17) {
+    return "afternoon";
+  }
+  return "evening";
+}
 
 // Grapheme-accurate length. Bengali conjuncts span several code units, so a
 // `.length` check would reject valid short input; segment by grapheme instead.
@@ -150,7 +188,9 @@ export type RequestDraft = {
   };
   scheduleType: ScheduleType;
   preferredDate: string;
-  preferredTime: PreferredTime | "";
+  // Exact wall-clock time as "HH:mm", or "" when unset. The time-of-day bucket
+  // (morning/afternoon/evening) is derived from this, never chosen separately.
+  preferredTime: string;
 };
 
 export function createEmptyDraft(options: {

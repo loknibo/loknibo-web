@@ -190,7 +190,7 @@ function seedRequests(): ServiceRequest[] {
       },
       scheduleType: "scheduled",
       preferredDate: "2026-12-24",
-      preferredTime: "morning",
+      preferredTime: "10:00",
       status: "quoted",
       quote: { amount: 1800, note: "Includes servicing and compressor repair." },
       createdAt: "2026-12-20T09:00:00.000Z",

@@ -318,6 +318,7 @@
       "customLabelPlaceholder": "e.g. CCTV camera setup",
       "customCategoryLabel": "Closest category (optional)",
       "customCategoryUnsure": "Not sure",
+      "customCategoryGroup": "Categories",
       "customAdd": "Add to request",
       "customCancel": "Cancel",
       "noteAdd": "Add a note",
@@ -372,11 +373,14 @@
       "scheduled": "Pick a date and time",
       "scheduledHint": "Choose when you'd like the service.",
       "dateLabel": "Preferred date",
+      "datePlaceholder": "Select a date",
       "timeLabel": "Preferred time",
+      "timePlaceholder": "Select a time",
+      "timeBucketHint": "Counts as {{bucket}}.",
       "time": {
-        "morning": "Morning",
-        "afternoon": "Afternoon",
-        "evening": "Evening"
+        "morning": "morning",
+        "afternoon": "afternoon",
+        "evening": "evening"
       }
     },
     "review": {
@@ -473,11 +477,6 @@
     "schedule": {
       "flexible": "Flexible timing",
       "scheduledOn": "{{date}} · {{time}}"
-    },
-    "time": {
-      "morning": "Morning",
-      "afternoon": "Afternoon",
-      "evening": "Evening"
     },
     "detail": {
       "back": "Back to requests",

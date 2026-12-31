@@ -22,6 +22,10 @@
     "switchToDark": "ডার্ক থিম চালু করুন",
     "switchToLight": "লাইট থিম চালু করুন"
   },
+  "calendar": {
+    "previousMonth": "আগের মাস",
+    "nextMonth": "পরের মাস"
+  },
   "locale": {
     "en": "English",
     "bn": "বাংলা",

@@ -9,6 +9,7 @@ import {
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
+import { DatePicker } from "@/components/common/date-picker";
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,13 +18,20 @@ import { FieldError } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import type { Locale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/use-locale";
-import { formatTaka } from "@/utils/locale-formatters";
+import { formatClockTime, formatDate, formatTaka } from "@/utils/locale-formatters";
 
 import { ServicePrice } from "../components/service-price";
 import { useCatalogServicesQuery, useProviderQuery } from "../hooks/use-seeker-discovery";
@@ -43,12 +51,12 @@ import {
   MAX_TITLE_LENGTH,
   MIN_DESCRIPTION_LENGTH,
   MIN_TITLE_LENGTH,
-  type PreferredTime,
-  preferredTimeValues,
   type RequestDraft,
   type RequestDraftItem,
   requestDraftSchema,
+  scheduleTimeOptions,
   TITLE_COUNTER_THRESHOLD,
+  timeOfDayBucket,
 } from "./request-form";
 import { ServiceSelector } from "./service-selector";
 import type { RequestAttachment } from "./types";
@@ -681,8 +689,15 @@ function ScheduleStep({
   timeError: string | undefined;
 }) {
   const { t } = useTranslation("seeker");
+  const locale = useLocale();
   const dateId = useId();
+  const timeId = useId();
   const today = new Date().toISOString().slice(0, 10);
+  const bucket = timeOfDayBucket(draft.preferredTime);
+  const timeItems = scheduleTimeOptions.map((slot) => ({
+    label: formatClockTime(locale, slot),
+    value: slot,
+  }));
 
   return (
     <div className="space-y-5">
@@ -709,30 +724,49 @@ function ScheduleStep({
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor={dateId}>{t("requestForm.schedule.dateLabel")}</Label>
-            <Input
-              aria-invalid={dateError ? true : undefined}
+            <DatePicker
               id={dateId}
+              invalid={Boolean(dateError)}
+              locale={locale}
               min={today}
-              onChange={(event) => onChange({ preferredDate: event.target.value })}
-              type="date"
+              onChange={(value) => onChange({ preferredDate: value })}
+              placeholder={t("requestForm.schedule.datePlaceholder")}
               value={draft.preferredDate}
             />
             {dateError ? <FieldError className="error-reveal">{dateError}</FieldError> : null}
           </div>
 
           <div className="space-y-1.5">
-            <Label>{t("requestForm.schedule.timeLabel")}</Label>
-            <SegmentedControl>
-              {preferredTimeValues.map((value) => (
-                <SegmentedControlItem
-                  aria-current={draft.preferredTime === value ? "page" : undefined}
-                  key={value}
-                  onClick={() => onChange({ preferredTime: value as PreferredTime })}
-                >
-                  {t(`requestForm.schedule.time.${value}`)}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
+            <Label htmlFor={timeId}>{t("requestForm.schedule.timeLabel")}</Label>
+            <Select
+              items={timeItems}
+              onValueChange={(value) => onChange({ preferredTime: value ?? "" })}
+              value={draft.preferredTime}
+            >
+              <SelectTrigger
+                aria-invalid={timeError ? true : undefined}
+                className="w-full"
+                id={timeId}
+              >
+                <SelectValue placeholder={t("requestForm.schedule.timePlaceholder")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {timeItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            {bucket ? (
+              <p className="text-xs text-muted-foreground">
+                {t("requestForm.schedule.timeBucketHint", {
+                  bucket: t(`requestForm.schedule.time.${bucket}`),
+                })}
+              </p>
+            ) : null}
             {timeError ? <FieldError className="error-reveal">{timeError}</FieldError> : null}
           </div>
         </div>
@@ -790,10 +824,14 @@ function ReviewStep({
   const description = draft.description.trim();
   const descriptionLong = description.length > 220;
 
+  const scheduleDate = draft.preferredDate
+    ? formatDate(locale, new Date(`${draft.preferredDate}T00:00:00`))
+    : "";
+  const scheduleTime = draft.preferredTime ? formatClockTime(locale, draft.preferredTime) : "";
   const scheduleText =
     draft.scheduleType === "flexible"
       ? t("requestForm.review.flexible")
-      : `${draft.preferredDate} · ${t(`requestForm.schedule.time.${draft.preferredTime || "morning"}`)}`;
+      : [scheduleDate, scheduleTime].filter(Boolean).join(" · ");
 
   const locationParts = [
     draft.location.houseNumber.trim(),

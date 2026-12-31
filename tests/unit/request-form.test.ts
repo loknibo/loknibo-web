@@ -113,7 +113,7 @@ describe("request form", () => {
     expect(missing.success).toBe(false);
 
     draft.preferredDate = "2027-01-10";
-    draft.preferredTime = "morning";
+    draft.preferredTime = "10:00";
     expect(requestDraftSchema.safeParse(draft).success).toBe(true);
   });
 

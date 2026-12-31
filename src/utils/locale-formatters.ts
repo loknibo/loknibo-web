@@ -5,6 +5,8 @@ const numberLocale = {
   bn: "bn-BD",
 } as const satisfies Record<Locale, string>;
 
+const CLOCK_TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
+
 export function formatDate(
   locale: Locale,
   value: Date | number,
@@ -23,6 +25,19 @@ export function formatTime(
   return new Intl.DateTimeFormat(numberLocale[locale], options ?? { timeStyle: "short" }).format(
     value,
   );
+}
+
+// Formats a wall-clock time stored as "HH:mm" (24-hour) for display, honoring
+// the locale's 12/24-hour convention and numeral system. Returns the raw input
+// if it is not a valid "HH:mm" string.
+export function formatClockTime(locale: Locale, time: string) {
+  const match = CLOCK_TIME_PATTERN.exec(time);
+  if (!match) {
+    return time;
+  }
+  const date = new Date();
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  return formatTime(locale, date);
 }
 
 export function formatNumber(locale: Locale, value: number, options?: Intl.NumberFormatOptions) {
