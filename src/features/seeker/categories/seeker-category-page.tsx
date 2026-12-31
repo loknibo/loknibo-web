@@ -1,10 +1,13 @@
 import { getRouteApi } from "@tanstack/react-router";
 
+import { UserRemove02FreeIcons } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
+import { Icon } from "@/components/ui/icon";
 
 import { CategoryChips } from "../components/category-chips";
 import { ProviderCard } from "../components/provider-card";
@@ -103,9 +106,14 @@ export function SeekerCategoryPage() {
             title={t("seeker:states.providersErrorTitle")}
           />
         ) : providers.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-4 py-12 text-center text-sm text-muted-foreground">
-            {t("seeker:states.providersEmpty")}
-          </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon icon={UserRemove02FreeIcons} />
+              </EmptyMedia>
+              <EmptyDescription>{t("seeker:states.providersEmpty")}</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {providers.map((provider) => (
