@@ -8,7 +8,6 @@ describe("apiRequest", () => {
     vi.stubEnv("VITE_LOKNIBO_ENV", "development");
     vi.stubEnv("VITE_APP_URL", "http://localhost:3000");
     vi.stubEnv("VITE_API_BASE_URL", "https://api.example.test");
-    vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "");
   });
 
   afterEach(() => {
