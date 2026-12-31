@@ -15,9 +15,9 @@ export function NearbyProviders() {
   const { data: providers, error, isLoading, refetch } = useNearbyProvidersQuery(location);
 
   return (
-    <section aria-labelledby="nearby-heading" className="mt-10">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight" id="nearby-heading">
+    <section aria-labelledby="nearby-heading" className="mt-14">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-app-section" id="nearby-heading">
           {t("seeker:providers.sectionTitle")}
         </h2>
         <SeeAllLink to="/seeker/search">{t("seeker:providers.seeAll")}</SeeAllLink>

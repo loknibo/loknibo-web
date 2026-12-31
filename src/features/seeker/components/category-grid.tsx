@@ -13,9 +13,9 @@ export function CategoryGrid() {
   const { data: categories, error, isLoading, refetch } = useCategoriesQuery();
 
   return (
-    <section aria-labelledby="categories-heading" className="mt-10">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight" id="categories-heading">
+    <section aria-labelledby="categories-heading" className="mt-14">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-app-section" id="categories-heading">
           {t("seeker:categories.sectionTitle")}
         </h2>
         <SeeAllLink to="/seeker/categories">{t("seeker:categories.exploreAll")}</SeeAllLink>
@@ -29,7 +29,7 @@ export function CategoryGrid() {
         >
           <span className="sr-only">{t("common:loading")}</span>
           {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
-            <Skeleton className="h-24 rounded-2xl" key={item} />
+            <Skeleton className="h-19 rounded-2xl" key={item} />
           ))}
         </div>
       ) : error ? (
