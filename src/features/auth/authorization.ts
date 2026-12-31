@@ -3,6 +3,8 @@ import { redirect } from "@tanstack/react-router";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import type { Locale } from "@/i18n/locales";
 
+import { parseReturnPath, withReturnTo } from "./return-to";
+
 export type AccountMode = "seeker" | "provider";
 
 export type AuthSession = Readonly<{
@@ -44,13 +46,19 @@ export function workspacePathForMode(mode: AccountMode): "/seeker" | "/provider"
   return mode === "seeker" ? "/seeker" : "/provider";
 }
 
+// `attemptedHref` is the URL that was refused. It rides along to sign-in so the
+// visitor comes back to it (and keeps its query, e.g. search terms) afterwards.
 export function requireAuthenticatedSession(
   session: AuthSession | null,
   locale: Locale = "en",
+  attemptedHref?: string,
 ): AuthSession {
   if (!isAuthenticated(session)) {
     throw redirect({
-      href: getLocalizedPath("/auth/login?reason=authentication-required", locale),
+      href: getLocalizedPath(
+        withReturnTo("/auth/login?reason=authentication-required", parseReturnPath(attemptedHref)),
+        locale,
+      ),
     });
   }
 

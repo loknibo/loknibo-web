@@ -8,6 +8,7 @@ import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
 import { useAuthReady } from "../hooks/use-auth-ready";
+import { useReturnTo, withReturnTo } from "../return-to";
 
 type GoogleAuthButtonProps = {
   disabled?: boolean;
@@ -27,6 +28,7 @@ export function GoogleAuthButton({
   const router = useRouter();
   const ready = useAuthReady();
   const [pending, setPending] = useState(false);
+  const returnTo = useReturnTo();
 
   return (
     <Button
@@ -40,7 +42,10 @@ export function GoogleAuthButton({
         try {
           await router.navigate({
             href: getLocalizedPath(
-              `/auth/google/callback?scenario=${encodeURIComponent(scenario)}`,
+              withReturnTo(
+                `/auth/google/callback?scenario=${encodeURIComponent(scenario)}`,
+                returnTo,
+              ),
               locale,
             ),
           });

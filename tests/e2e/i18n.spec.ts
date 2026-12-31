@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required$/;
+const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required&redirect=%2Fapp$/;
 const banglaClassPattern = /দৈনন্দিন মেরামত থেকে পেশাদার/;
 const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
 const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;

@@ -8,6 +8,7 @@ import { LocalizedLink } from "@/components/common/localized-link";
 import { Photo } from "@/components/common/photo";
 import { Icon } from "@/components/ui/icon";
 
+import { useReturnToSearch } from "../return-to";
 import type { AuthServiceError } from "../services/mock-auth-service";
 import type { AuthMethod } from "../types";
 
@@ -145,11 +146,14 @@ type AuthFooterLinkProps = {
 };
 
 export function AuthFooterLink({ children, prompt, to }: AuthFooterLinkProps) {
+  const returnSearch = useReturnToSearch();
+
   return (
     <p>
       {prompt}{" "}
       <LocalizedLink
         className="font-medium text-primary underline-offset-4 hover:underline"
+        search={returnSearch}
         to={to}
       >
         {children}

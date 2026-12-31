@@ -35,6 +35,7 @@ import { AuthFooterLink, AuthPageShell, useAuthErrorMessage } from "./components
 import { GoogleAuthButton } from "./components/google-auth-button";
 import { useAuthNavigation, useCompleteAuthentication } from "./hooks/use-auth-navigation";
 import { useAuthReady } from "./hooks/use-auth-ready";
+import { useReturnTo, useReturnToSearch, withReturnTo } from "./return-to";
 import {
   type ForgotPasswordFormValues,
   forgotPasswordSchema,
@@ -62,6 +63,7 @@ type LoginPageProps = {
 };
 
 export function LoginPage({ method: searchMethod }: LoginPageProps) {
+  const returnTo = useReturnTo();
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const ready = useAuthReady();
   const preference = useAuthMethodPreference();
@@ -77,7 +79,10 @@ export function LoginPage({ method: searchMethod }: LoginPageProps) {
       setPending(true);
       void router
         .navigate({
-          href: getLocalizedPath("/auth/google/callback?scenario=success", locale),
+          href: getLocalizedPath(
+            withReturnTo("/auth/google/callback?scenario=success", returnTo),
+            locale,
+          ),
         })
         .finally(() => setPending(false));
       return;
@@ -165,6 +170,7 @@ function CredentialLoginForm({
   onIdentifierFocused,
   onPendingChange,
 }: CredentialLoginFormProps) {
+  const returnTo = useReturnTo();
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
@@ -209,7 +215,10 @@ function CredentialLoginForm({
       });
       await router.navigate({
         href: getLocalizedPath(
-          `/auth/verify?method=${challenge.method}&purpose=${challenge.purpose}`,
+          withReturnTo(
+            `/auth/verify?method=${challenge.method}&purpose=${challenge.purpose}`,
+            returnTo,
+          ),
           locale,
         ),
         state: { authVerification: challenge },
@@ -287,6 +296,7 @@ type RegisterPageProps = {
 };
 
 export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
+  const returnTo = useReturnTo();
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
@@ -351,7 +361,10 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
       });
       await router.navigate({
         href: getLocalizedPath(
-          `/auth/verify?method=${challenge.method}&purpose=${challenge.purpose}`,
+          withReturnTo(
+            `/auth/verify?method=${challenge.method}&purpose=${challenge.purpose}`,
+            returnTo,
+          ),
           locale,
         ),
         state: { authVerification: challenge },
@@ -367,7 +380,10 @@ export function RegisterPage({ method: requestedMethod }: RegisterPageProps) {
       setGooglePending(true);
       void router
         .navigate({
-          href: getLocalizedPath("/auth/google/callback?scenario=success", locale),
+          href: getLocalizedPath(
+            withReturnTo("/auth/google/callback?scenario=success", returnTo),
+            locale,
+          ),
         })
         .finally(() => setGooglePending(false));
       return;
@@ -512,6 +528,7 @@ function VerificationLoadingSkeleton() {
 }
 
 function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
+  const returnSearch = useReturnToSearch();
   const { t } = useTranslation(["auth", "common", "errors", "validation"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const getValidationErrorMessage = useValidationErrorMessage();
@@ -602,6 +619,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
       footer={
         <LocalizedLink
           className="inline-flex items-center py-2 font-medium text-primary underline-offset-4 hover:underline"
+          search={returnSearch}
           to={`/auth/${challenge.purpose === "login" ? "login" : "register"}?method=${challenge.method}`}
         >
           {challenge.method === "phone"
@@ -701,6 +719,7 @@ function VerificationForm({ challenge }: { challenge: VerificationChallenge }) {
 }
 
 function VerificationRecovery({ method, purpose }: VerifyPageProps) {
+  const returnSearch = useReturnToSearch();
   const { t } = useTranslation("auth");
   const hasCompleteSearch = Boolean(method && purpose);
 
@@ -710,6 +729,7 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
         {hasCompleteSearch ? (
           <LocalizedLink
             className={buttonVariants({ className: "w-full", size: "lg" })}
+            search={returnSearch}
             to={`/auth/${purpose === "register" ? "register" : "login"}?method=${method}`}
           >
             {purpose === "register" ? t("verify.backToRegister") : t("shared.backToLogin")}
@@ -718,6 +738,7 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
           <>
             <LocalizedLink
               className={buttonVariants({ className: "w-full", size: "lg" })}
+              search={returnSearch}
               to={method ? `/auth/login?method=${method}` : "/auth/login"}
             >
               {t("shared.backToLogin")}
@@ -728,6 +749,7 @@ function VerificationRecovery({ method, purpose }: VerifyPageProps) {
                 size: "lg",
                 variant: "outline",
               })}
+              search={returnSearch}
               to={method ? `/auth/register?method=${method}` : "/auth/register"}
             >
               {t("verify.backToRegister")}
@@ -922,6 +944,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
 }
 
 export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScenario }) {
+  const returnSearch = useReturnToSearch();
   const { t } = useTranslation(["auth", "common", "errors"]);
   const getAuthErrorMessage = useAuthErrorMessage();
   const navigateAfterAuth = useAuthNavigation();
@@ -990,11 +1013,16 @@ export function GoogleCallbackPage({ scenario }: { scenario: GoogleCallbackScena
             <div className="grid gap-3 sm:grid-cols-2">
               <LocalizedLink
                 className={buttonVariants()}
+                search={returnSearch}
                 to="/auth/google/callback?scenario=success"
               >
                 {t("auth:googleCallback.retry")}
               </LocalizedLink>
-              <LocalizedLink className={buttonVariants({ variant: "outline" })} to="/auth/login">
+              <LocalizedLink
+                className={buttonVariants({ variant: "outline" })}
+                search={returnSearch}
+                to="/auth/login"
+              >
                 {t("auth:googleCallback.back")}
               </LocalizedLink>
             </div>
