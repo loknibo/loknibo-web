@@ -5,20 +5,30 @@ import { CheckmarkBadge01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
+import { LocalizedLink } from "@/components/common/localized-link";
 import { SeeAllLink } from "@/components/common/see-all-link";
+import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
+import { NumberedSteps } from "../../marketing/components/numbered-steps";
 import { AreaBand } from "../components/area-band";
+import { CategoryCard } from "../components/category-card";
 import { CategoryTile } from "../components/category-tile";
 import { LocationSelector } from "../components/location-selector";
 import { ProviderCard } from "../components/provider-card";
 import { ProviderCardSkeleton } from "../components/provider-card-skeleton";
 import { SeekerLink } from "../components/seeker-link";
 import { SeekerSearchField } from "../components/seeker-search-field";
-import { useCategoriesQuery, useSearchQuery } from "../hooks/use-seeker-discovery";
+import { WorkStrip } from "../components/work-strip";
+import {
+  useCatalogServicesQuery,
+  useCategoriesQuery,
+  useSearchQuery,
+  useServiceAreasQuery,
+} from "../hooks/use-seeker-discovery";
 
 const quickFindPillClassName =
   "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-input px-3 py-1.5 text-sm font-medium outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring";
@@ -54,13 +64,19 @@ export function SeekerCategoriesPage() {
         value={query}
       />
 
-      <AreaBand />
-
       <QuickFinds />
+
+      <ExploreStats />
 
       <BrowseCategories />
 
+      <MultiServiceRequestBand />
+
+      <AreaBand />
+
       <TopRatedProviders />
+
+      <WorkStrip />
     </div>
   );
 }
@@ -69,8 +85,8 @@ function QuickFinds() {
   const { t } = useTranslation("seeker");
 
   return (
-    <section aria-labelledby="explore-quickfinds-heading" className="mt-14">
-      <h2 className="text-app-section mb-5" id="explore-quickfinds-heading">
+    <section aria-labelledby="explore-quickfinds-heading" className="mt-5">
+      <h2 className="sr-only" id="explore-quickfinds-heading">
         {t("explore.quickFinds.title")}
       </h2>
       <div className="flex flex-wrap gap-2">
@@ -96,22 +112,26 @@ function QuickFinds() {
 function BrowseCategories() {
   const { t } = useTranslation(["seeker", "common"]);
   const { data: categories, error, isLoading, refetch } = useCategoriesQuery();
+  const { data: catalog } = useCatalogServicesQuery();
 
   return (
     <section aria-labelledby="explore-categories-heading" className="mt-14">
-      <h2 className="text-app-section mb-5" id="explore-categories-heading">
+      <h2 className="text-app-section" id="explore-categories-heading">
         {t("seeker:explore.categories.title")}
       </h2>
+      <p className="mt-2 mb-6 max-w-2xl text-muted-foreground">
+        {t("seeker:explore.categories.description")}
+      </p>
 
       {isLoading ? (
         <div
           aria-busy="true"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           role="status"
         >
           <span className="sr-only">{t("common:loading")}</span>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
-            <Skeleton className="h-24 rounded-2xl" key={item} />
+          {[0, 1, 2].map((item) => (
+            <Skeleton className="h-72 rounded-3xl" key={item} />
           ))}
         </div>
       ) : error ? (
@@ -127,13 +147,28 @@ function BrowseCategories() {
           {t("seeker:states.categoriesEmpty")}
         </p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {categories.map((category) => (
-            <li key={category.id}>
-              <CategoryTile category={category} />
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Phones get the compact tiles; the full cards need the width. */}
+          <ul className="grid grid-cols-2 gap-3 sm:hidden">
+            {categories.map((category) => (
+              <li key={category.id}>
+                <CategoryTile category={category} />
+              </li>
+            ))}
+          </ul>
+          <ul className="hidden grid-cols-2 gap-4 sm:grid lg:grid-cols-3">
+            {categories.map((category) => (
+              <li key={category.id}>
+                <CategoryCard
+                  category={category}
+                  services={(catalog ?? []).filter(
+                    (service) => service.categorySlug === category.slug,
+                  )}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );
@@ -192,6 +227,84 @@ function TopRatedProviders() {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+// Counts derived from the same discovery boundary the page lists, never typed
+// in: providers and verified providers from an unfiltered search, plus the
+// category and area lists. Hidden until every figure is available, so a
+// partial or failed load never shows a misleading zero.
+function ExploreStats() {
+  const { t, i18n } = useTranslation("seeker");
+  const { data: results } = useSearchQuery({});
+  const { data: categories } = useCategoriesQuery();
+  const { data: areas } = useServiceAreasQuery();
+
+  if (!results || !categories || !areas || results.providers.length === 0) {
+    return null;
+  }
+
+  const number = new Intl.NumberFormat(i18n.language);
+  const stats = [
+    { id: "providers", label: t("explore.stats.providers"), value: results.providers.length },
+    {
+      id: "verified",
+      label: t("explore.stats.verified"),
+      value: results.providers.filter((provider) => provider.verified).length,
+    },
+    { id: "categories", label: t("explore.stats.categories"), value: categories.length },
+    { id: "areas", label: t("explore.stats.areas"), value: areas.length },
+  ];
+
+  return (
+    <section aria-labelledby="explore-stats-heading" className="mt-10">
+      <h2 className="sr-only" id="explore-stats-heading">
+        {t("explore.stats.label")}
+      </h2>
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border ring-1 ring-border lg:grid-cols-4">
+        {stats.map((stat) => (
+          <div className="flex flex-col-reverse gap-1 bg-card px-5 py-5 sm:px-6" key={stat.id}>
+            <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+            <dd className="text-3xl font-semibold tracking-tight tabular-nums">
+              {number.format(stat.value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// The multi-service request is the product's main differentiator, so Explore
+// explains it in place with a direct way in.
+function MultiServiceRequestBand() {
+  const { t } = useTranslation("seeker");
+
+  return (
+    <section
+      aria-labelledby="explore-request-heading"
+      className="mt-14 grid gap-8 rounded-3xl bg-muted/50 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12"
+    >
+      <div>
+        <h2 className="text-app-section text-balance" id="explore-request-heading">
+          {t("explore.request.title")}
+        </h2>
+        <p className="mt-3 max-w-md leading-7 text-muted-foreground">{t("explore.request.body")}</p>
+        <LocalizedLink
+          className={buttonVariants({ className: "mt-6", size: "lg" })}
+          to="/seeker/requests/new"
+        >
+          {t("explore.request.cta")}
+        </LocalizedLink>
+      </div>
+      <NumberedSteps
+        steps={(["choose", "describe", "compare"] as const).map((id) => ({
+          id,
+          title: t(`explore.request.steps.${id}.title`),
+          description: t(`explore.request.steps.${id}.body`),
+        }))}
+      />
     </section>
   );
 }

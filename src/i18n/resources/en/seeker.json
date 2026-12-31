@@ -75,11 +75,38 @@
       "topRated": "Top rated"
     },
     "categories": {
-      "title": "Browse by category"
+      "title": "Browse by category",
+      "description": "Each category lists the individual services providers offer, priced one by one."
     },
     "topRated": {
       "title": "Top-rated providers",
       "seeAll": "See all"
+    },
+    "stats": {
+      "label": "At a glance",
+      "providers": "Providers listed",
+      "verified": "Verified providers",
+      "categories": "Service categories",
+      "areas": "Areas covered"
+    },
+    "request": {
+      "title": "Need several things done at once?",
+      "body": "Put them in one request. Each service keeps its own price, and nearby providers respond with what they can take on.",
+      "cta": "Post a request",
+      "steps": {
+        "choose": {
+          "title": "Choose the services",
+          "body": "Pick one or more, across categories."
+        },
+        "describe": {
+          "title": "Describe the job",
+          "body": "Add details, photos, your area and a time."
+        },
+        "compare": {
+          "title": "Review responses",
+          "body": "Nothing is booked until you accept."
+        }
+      }
     }
   },
   "profile": {
