@@ -17,29 +17,42 @@ export function MarketingHeading({
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-      <h1 className="text-[clamp(2.75rem,7vw,5rem)] leading-[0.98] font-semibold tracking-[-0.055em] text-balance [&:lang(bn)]:tracking-normal">
-        {title}
-      </h1>
-      <p className="mt-7 text-lg leading-8 text-muted-foreground sm:text-xl">{description}</p>
+      <h1 className="text-page-title text-balance">{title}</h1>
+      <p className="mt-6 text-lead text-pretty text-muted-foreground">{description}</p>
     </div>
   );
 }
 
 export function SectionHeading({
+  action,
+  align = "left",
   description,
+  id,
   title,
 }: {
+  action?: ReactNode;
+  align?: "left" | "center";
   description?: ReactNode;
+  id?: string;
   title: ReactNode;
 }) {
   return (
-    <div className="max-w-3xl">
-      <h2 className="text-3xl leading-tight font-semibold tracking-[-0.04em] text-balance sm:text-5xl sm:leading-[1.05] [&:lang(bn)]:tracking-normal">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">{description}</p>
-      )}
+    <div
+      className={
+        align === "center"
+          ? "mx-auto max-w-3xl text-center"
+          : "flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-10"
+      }
+    >
+      <div className="max-w-2xl">
+        <h2 className="text-section-title text-balance" id={id}>
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-4 text-lead text-pretty text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
     </div>
   );
 }

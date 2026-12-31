@@ -216,7 +216,9 @@
       "visit": "প্রতি ভিজিট",
       "hour": "প্রতি ঘণ্টা",
       "job": "প্রতি কাজ"
-    }
+    },
+    "serviceCount_one": "{{count}}টি সেবা",
+    "serviceCount_other": "{{count}}টি সেবা"
   },
   "states": {
     "retry": "আবার চেষ্টা করুন",

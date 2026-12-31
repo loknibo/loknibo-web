@@ -47,7 +47,16 @@ function cheapestPriced(offerings: ProviderCardOffering[]): ProviderCardOffering
   }, null);
 }
 
-export function ProviderCard({ provider }: { provider: ProviderSummary }) {
+// "showcase" is the public-site presentation: no save toggle (saving needs an
+// account) and a service count instead of a single headline price, since one
+// provider's services are priced individually.
+export function ProviderCard({
+  provider,
+  variant = "app",
+}: {
+  provider: ProviderSummary;
+  variant?: "app" | "showcase";
+}) {
   const { t, i18n } = useTranslation("seeker");
   const locale = useLocale();
   const { data: savedIds } = useSavedProviderIds();
@@ -71,25 +80,27 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
     >
       <ProviderCover categorySlug={provider.primaryCategorySlug} className="h-20" />
 
-      <Button
-        aria-label={isSaved ? t("providers.unsave") : t("providers.save")}
-        aria-pressed={isSaved}
-        className={cn(
-          "absolute inset-e-2.5 top-2.5 z-10 bg-card/85 ring-1 ring-foreground/10 backdrop-blur-sm hover:bg-card",
-          isSaved && "text-brand-primary",
-        )}
-        disabled={toggleSaved.isPending}
-        onClick={() => toggleSaved.mutate({ providerId: provider.id, saved: !isSaved })}
-        size="icon-sm"
-        type="button"
-        variant="ghost"
-      >
-        <Icon
-          aria-hidden="true"
-          className={cn(isSaved && "fill-current opacity-100")}
-          icon={Bookmark01Icon}
-        />
-      </Button>
+      {variant === "app" ? (
+        <Button
+          aria-label={isSaved ? t("providers.unsave") : t("providers.save")}
+          aria-pressed={isSaved}
+          className={cn(
+            "absolute inset-e-2.5 top-2.5 z-10 bg-card/85 ring-1 ring-foreground/10 backdrop-blur-sm hover:bg-card",
+            isSaved && "text-brand-primary",
+          )}
+          disabled={toggleSaved.isPending}
+          onClick={() => toggleSaved.mutate({ providerId: provider.id, saved: !isSaved })}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          <Icon
+            aria-hidden="true"
+            className={cn(isSaved && "fill-current opacity-100")}
+            icon={Bookmark01Icon}
+          />
+        </Button>
+      ) : null}
 
       <div className="flex flex-1 flex-col px-4 pb-4">
         <span
@@ -155,7 +166,11 @@ export function ProviderCard({ provider }: { provider: ProviderSummary }) {
             )}
           </span>
           <span className="shrink-0 text-sm">
-            {fromOffering === null || fromOffering.price === null ? (
+            {variant === "showcase" ? (
+              <span className="text-muted-foreground">
+                {t("providers.serviceCount", { count: provider.offerings.length })}
+              </span>
+            ) : fromOffering === null || fromOffering.price === null ? (
               <span className="text-muted-foreground">{t("providers.quote")}</span>
             ) : (
               <>
