@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Location01Icon, MapPinpoint01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { APIProvider } from "@vis.gl/react-google-maps";
 import { type UseFormRegisterReturn, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -200,43 +200,28 @@ export function AddressSection({ address }: AddressSectionProps) {
     );
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="mt-8 rounded-2xl border border-border bg-card p-5 sm:p-6"
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-base font-semibold text-foreground" id={headingId}>
+    <section aria-labelledby={headingId} className="mt-12">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-app-section" id={headingId}>
             {t("settings.address.heading")}
           </h2>
-          <p className="max-w-prose text-sm text-muted-foreground">
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
             {t("settings.address.description")}
           </p>
         </div>
-
-        {!isEditing &&
-          (address ? (
-            <Button
-              aria-label={t("settings.address.edit")}
-              className="shrink-0 text-muted-foreground"
-              onClick={startEditing}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <Icon aria-hidden="true" icon={PencilEdit02Icon} />
-            </Button>
-          ) : (
-            <Button className="shrink-0" onClick={startEditing} type="button" variant="outline">
-              {t("settings.address.add")}
-            </Button>
-          ))}
+        {!isEditing && address ? (
+          <Button className="shrink-0" onClick={startEditing} type="button" variant="outline">
+            <Icon aria-hidden="true" icon={PencilEdit02Icon} />
+            {t("settings.address.edit")}
+          </Button>
+        ) : null}
       </div>
 
-      <div className="mt-5 border-t border-border pt-5">
+      <div className="rounded-2xl bg-card ring-1 ring-foreground/10">
         {isEditing ? (
           <form
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-4 p-5 sm:p-6"
             id={formId}
             noValidate
             onSubmit={handleSubmit(onValid)}
@@ -262,7 +247,6 @@ export function AddressSection({ address }: AddressSectionProps) {
                 label={t("settings.address.area")}
                 register={register("area")}
                 required
-                requiredLabel={t("settings.address.required")}
               />
               <AddressField
                 error={cityError}
@@ -270,7 +254,6 @@ export function AddressSection({ address }: AddressSectionProps) {
                 label={t("settings.address.city")}
                 register={register("city")}
                 required
-                requiredLabel={t("settings.address.required")}
               />
               <AddressField
                 error={postalError}
@@ -316,7 +299,18 @@ export function AddressSection({ address }: AddressSectionProps) {
             mapsLanguage={mapsLanguage}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">{t("settings.address.empty")}</p>
+          <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
+            <span
+              aria-hidden="true"
+              className="grid size-12 place-items-center rounded-2xl bg-muted text-muted-foreground"
+            >
+              <Icon icon={Location01Icon} />
+            </span>
+            <p className="text-sm text-muted-foreground">{t("settings.address.empty")}</p>
+            <Button onClick={startEditing} type="button" variant="outline">
+              {t("settings.address.add")}
+            </Button>
+          </div>
         )}
       </div>
     </section>
@@ -330,34 +324,52 @@ type AddressSummaryProps = {
   mapsLanguage: string;
 };
 
+// Reads like an address on an envelope: the area and city first, then the
+// house and road, then the pinned map location when one was saved.
 function AddressSummary({ address, mapsEnabled, mapsKey, mapsLanguage }: AddressSummaryProps) {
   const { t } = useTranslation("profile");
-
-  const rows: Array<{ key: string; label: string; value: string }> = [];
-  const push = (key: string, label: string, value: string | null) => {
-    if (value) {
-      rows.push({ key, label, value });
-    }
-  };
-
-  push("housePlotNumber", t("settings.address.housePlotNumber"), address.housePlotNumber);
-  push("roadNumber", t("settings.address.roadNumber"), address.roadNumber);
-  push("area", t("settings.address.area"), address.area);
-  push("city", t("settings.address.city"), address.city);
-  push("postalCode", t("settings.address.postalCode"), address.postalCode);
-
+  const streetParts = [
+    address.housePlotNumber
+      ? t("settings.address.houseValue", { value: address.housePlotNumber })
+      : null,
+    address.roadNumber ? t("settings.address.roadValue", { value: address.roadNumber }) : null,
+  ].filter((part): part is string => part !== null);
   const geoPoint = address.geoPoint;
 
   return (
-    <div className="flex flex-col gap-4">
-      <dl className="grid gap-x-6 gap-y-1.5 sm:grid-cols-[auto_1fr]">
-        {rows.map((row) => (
-          <div className="grid gap-0.5 sm:col-span-2 sm:grid-cols-subgrid" key={row.key}>
-            <dt className="text-xs text-muted-foreground sm:text-sm">{row.label}</dt>
-            <dd className="text-sm font-medium wrap-break-word text-foreground">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className="flex flex-col gap-5 p-5 sm:p-6">
+      <div className="flex items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft/60 text-brand-primary"
+        >
+          <Icon icon={Location01Icon} />
+        </span>
+        <address className="min-w-0 not-italic">
+          <p className="font-medium wrap-break-word text-foreground">
+            <span>{address.area}</span>, <span>{address.city}</span>
+            {address.postalCode ? <span> {address.postalCode}</span> : null}
+          </p>
+          {streetParts.length > 0 ? (
+            <p className="mt-0.5 text-sm wrap-break-word text-muted-foreground">
+              {streetParts.join(" · ")}
+            </p>
+          ) : null}
+          {geoPoint?.address ? (
+            <p className="mt-2 inline-flex items-start gap-1.5 text-xs text-muted-foreground">
+              <Icon
+                aria-hidden="true"
+                className="mt-px size-3.5 shrink-0"
+                icon={MapPinpoint01Icon}
+              />
+              <span>
+                <span className="sr-only">{t("settings.address.pinned")}: </span>
+                {geoPoint.address}
+              </span>
+            </p>
+          ) : null}
+        </address>
+      </div>
 
       {geoPoint && mapsEnabled && mapsKey ? (
         <APIProvider apiKey={mapsKey} language={mapsLanguage} region={BANGLADESH_REGION_CODE}>
@@ -379,29 +391,18 @@ type AddressFieldProps = {
   register: UseFormRegisterReturn;
   error?: string;
   required?: boolean;
-  requiredLabel?: string;
   optionalLabel?: string;
 };
 
-function AddressField({
-  id,
-  label,
-  register,
-  error,
-  required,
-  requiredLabel,
-  optionalLabel,
-}: AddressFieldProps) {
+function AddressField({ id, label, register, error, required, optionalLabel }: AddressFieldProps) {
   const errorId = `${id}-error`;
 
   return (
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>
         {label}
-        {required ? (
-          <span className="text-muted-foreground"> ({requiredLabel})</span>
-        ) : optionalLabel ? (
-          <span className="text-muted-foreground"> ({optionalLabel})</span>
+        {!required && optionalLabel ? (
+          <span className="font-normal text-muted-foreground">({optionalLabel})</span>
         ) : null}
       </FieldLabel>
       <Input

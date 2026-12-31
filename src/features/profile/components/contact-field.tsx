@@ -115,6 +115,7 @@ export function ContactField({
         ) : null}
         {isView && hasValue && !verified ? (
           <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">{copy.unverified}</span>
             <Button onClick={() => setMode("verify")} size="xs" type="button" variant="outline">
               {copy.verify}
             </Button>
