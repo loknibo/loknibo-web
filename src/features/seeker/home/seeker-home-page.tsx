@@ -57,8 +57,10 @@ export function SeekerHomePage() {
             value={query}
           />
         </div>
-        <div className="photo-frame photo-reveal hidden lg:block">
-          <Photo decorative name="artisan-workshop" priority sizes="384px" />
+        <div className="relative hidden lg:block">
+          <div className="photo-frame photo-reveal absolute inset-0">
+            <Photo decorative name="artisan-workshop" priority sizes="384px" />
+          </div>
         </div>
       </section>
 

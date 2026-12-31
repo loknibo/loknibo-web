@@ -77,8 +77,10 @@ export function SeekerCategoryPage() {
           </LocalizedLink>
         </div>
         {photo ? (
-          <div className="photo-frame photo-reveal hidden sm:block">
-            <Photo decorative name={photo} priority sizes="(min-width: 1024px) 384px, 256px" />
+          <div className="relative hidden sm:block">
+            <div className="photo-frame photo-reveal absolute inset-0">
+              <Photo decorative name={photo} priority sizes="(min-width: 1024px) 384px, 256px" />
+            </div>
           </div>
         ) : (
           <ProviderCover

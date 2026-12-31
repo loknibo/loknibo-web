@@ -696,7 +696,7 @@ function ServiceRow({
         aria-describedby={descId}
         aria-pressed={selected}
         className={cn(
-          "flex w-full items-start gap-3 px-4 py-3 text-start transition-colors",
+          "flex w-full items-start gap-3 rounded-[calc(var(--radius-2xl)-1px)] px-4 py-3 text-start transition-colors",
           !selected && !disabled && "hover:bg-input/40",
           disabled && "cursor-not-allowed opacity-50",
         )}
