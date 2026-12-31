@@ -6,7 +6,9 @@ const clientEnvironmentShape = {
   VITE_LOKNIBO_ENV: z.enum(["development", "production"]),
   VITE_APP_URL: z.url(),
   VITE_API_BASE_URL: z.url(),
-  VITE_GOOGLE_CLIENT_ID: z.string(),
+  // Optional: when absent Google sign-in is disabled (googleClientId resolves to
+  // null), so it need not be set just to deploy.
+  VITE_GOOGLE_CLIENT_ID: z.string().optional().default(""),
   // Browser-safe Maps key. Optional: when absent the onboarding location step
   // degrades to a plain text area input instead of the Google Maps picker.
   VITE_GOOGLE_MAPS_API_KEY: z.string().optional().default(""),
