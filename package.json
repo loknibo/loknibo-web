@@ -27,6 +27,7 @@
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:changed": "vitest run --since-last-run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },

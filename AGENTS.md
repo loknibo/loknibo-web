@@ -135,12 +135,47 @@ verify `biome check --write` produces the expected grouping.
 
 ## Testing
 
-- Add focused Vitest tests for domain logic, API boundaries, and route authorization.
-- Add React Testing Library component tests for meaningful interaction and accessibility behavior.
-- Add Playwright coverage for critical public and authenticated marketplace paths.
-- Do not claim a check passed unless it was run successfully.
-- Run the smallest relevant test set while editing, then run `pnpm check`, `pnpm test`, browser tests,
-  and the affected build before committing.
+### What to test
+
+Add tests only where they earn their keep. Do not pad the suite — every test is import,
+transform, and setup cost on every affected run, so an unfocused suite is slow and token-heavy.
+
+- Add focused Vitest tests for domain logic, API boundaries, and route authorization — the places
+  where a regression is silent and costly.
+- Add React Testing Library component tests only for meaningful interaction and accessibility
+  behavior (state changes, validation, keyboard/focus, ARIA), not for static markup or styling.
+- Add Playwright coverage only for critical public and authenticated marketplace paths.
+- Prefer one clear test over several overlapping ones. Do not re-assert what a shared component's
+  own test already covers; test the integration, not the primitive again.
+- Delete or fold in redundant tests when you touch the area; a smaller, sharper suite is the goal.
+
+### How to run tests (performance)
+
+Running the whole suite on every edit is too slow and burns tokens. Scope to what changed, and
+confirm the whole suite only once at the end.
+
+- While editing, run only the affected tests:
+
+  ```bash
+  pnpm test:changed    # vitest run --since-last-run
+  ```
+
+  This runs only tests whose recorded dependencies changed since the last run, plus any that failed
+  last run. The first run after a clean checkout records dependencies and so runs everything once;
+  every run after that is scoped and fast.
+- Run `pnpm check` (Biome + `tsc`) and `pnpm check:i18n` as you go — these are fast and catch most
+  issues before any test runs.
+- Before you finish a unit of work (and before committing), run the full suite once to catch
+  anything the scoped run missed:
+
+  ```bash
+  pnpm test            # vitest run — full suite, run once at the end
+  ```
+
+- Run Playwright (`pnpm test:e2e`) and the affected build only when the change warrants it
+  (critical-path, routing, or build-affecting work), not on every edit.
+- Do not claim a check or test passed unless it was run successfully. If a test is a known
+  pre-existing failure unrelated to your change, say so explicitly rather than implying green.
 - Install Playwright Chromium locally with `pnpm exec playwright install chromium`.
 
 ## Security and privacy
