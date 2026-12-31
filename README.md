@@ -69,12 +69,44 @@ pnpm test:e2e
 `dev` and `start:dev` run TanStack Start with development configuration on port 3000. `build:dev`
 and `build:prod` validate their environment before building.
 
-## Production runtime
+## Deployment
 
-The current scaffold emits TanStack Start client and server bundles, but no hosting provider or
-deployment adapter has been selected. `pnpm start:prod` intentionally exits with a clear error
-instead of pretending a provider-specific runtime exists. Select an adapter, configure its official
-TanStack Start integration, then replace that script with the provider's supported start command.
+The app targets two serverless hosts. A single `vite.config.ts` serves both: the host plugin is
+selected per build by the `DEPLOY_TARGET` environment variable, so local `dev` and the default
+`build:prod` stay portable (no host plugin). `pnpm start:prod` still exits with an error because no
+long-running Node server is configured; the serverless hosts deploy with their own commands.
+
+Set the production environment variables (see `.env.example`) in each host's dashboard before
+deploying. `VITE_*` values are inlined at build time, so they must be present when the host builds.
+Server-only values (e.g. `LOKNIBO_SESSION_COOKIE_NAME`) are runtime values: on Cloudflare set them
+in `cloudflare.config.ts` `worker.env` (secrets via `cf secret`), on Vercel in the project's
+environment variables.
+
+### Vercel
+
+Nitro (`nitro/vite`) produces the Vercel build output and is enabled only when `DEPLOY_TARGET=vercel`.
+`vercel.json` pins the install and build commands.
+
+```bash
+pnpm build:vercel   # local verification; Vercel runs this via vercel.json
+```
+
+Connect the repository in Vercel (or run the `vercel` CLI). Vercel runs `pnpm build:vercel`; Nitro
+detects the Vercel environment automatically and emits `.vercel/output`.
+
+### Cloudflare Workers
+
+The `@cloudflare/vite-plugin` (enabled only when `DEPLOY_TARGET=cloudflare`) reads
+`cloudflare.config.ts` and emits a Build Output under `.cloudflare/output`. Deploy with the `cf` CLI:
+
+```bash
+pnpm dlx cf login     # once, to authenticate
+pnpm deploy:cloudflare  # builds with DEPLOY_TARGET=cloudflare, then `cf deploy --prebuilt`
+```
+
+> Local note: `workerd` can crash on some Windows machines (outdated Visual C++ Redistributable), so
+> build-time Worker type generation is disabled in `vite.config.ts`. The build and deploy work on
+> Linux/CI and Cloudflare's builders regardless.
 
 Before deployment, also provide approved legal content, the brand Palette 01/logo assets, Google
 OAuth configuration, and the backend OpenAPI or API contract.
