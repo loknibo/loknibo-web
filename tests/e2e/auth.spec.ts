@@ -479,9 +479,10 @@ test("keeps the real verification form usable at 320px", async ({ page }) => {
   await expect(page.getByLabel("Verification code")).toBeVisible();
   await expect(page.getByLabel("Verification code")).toBeFocused();
   await expect(page.getByRole("button", { name: "Verify and sign in" })).toBeVisible();
+  // Buttons are 40px tall below the sm breakpoint for comfortable touch targets.
   await expect(page.getByRole("button", { name: resendCountdownPattern })).toHaveCSS(
     "height",
-    "36px",
+    "40px",
   );
   const hasOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

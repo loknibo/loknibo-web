@@ -39,7 +39,7 @@ export function AuthOtherOptions({
 
   return (
     <Collapsible disabled={disabled} onOpenChange={setOpen} open={open}>
-      <CollapsibleTrigger className="w-full inline-flex items-center gap-1 text-sm justify-center data-panel-open:[&_svg]:rotate-180 text-center text-muted-foreground">
+      <CollapsibleTrigger className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-full text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-panel-open:[&_svg]:rotate-180 text-center text-muted-foreground">
         <span>{t(`${purpose}.otherOptions`)}</span>
         <Icon icon={ArrowDown01Icon} size={18} />
       </CollapsibleTrigger>

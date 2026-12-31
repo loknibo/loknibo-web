@@ -21,10 +21,11 @@ type OnboardingStepperProps = {
 };
 
 export function OnboardingStepper({ items, onEdit }: OnboardingStepperProps) {
-  const { t } = useTranslation("auth");
+  const { t, i18n } = useTranslation("auth");
+  const stepNumber = new Intl.NumberFormat(i18n.language);
 
   return (
-    <aside className="hidden lg:block lg:pt-1">
+    <aside className="hidden rounded-3xl bg-muted/50 p-7 lg:block">
       <h2 className="text-base font-semibold">{t("onboarding.stepper.title")}</h2>
       <nav aria-label={t("onboarding.progress.label")}>
         <ol className="mt-6 space-y-1">
@@ -50,7 +51,11 @@ export function OnboardingStepper({ items, onEdit }: OnboardingStepperProps) {
                   isComplete && "bg-brand-soft text-brand-primary",
                 )}
               >
-                {isComplete ? <Icon className="size-3.5" icon={Tick02Icon} /> : index + 1}
+                {isComplete ? (
+                  <Icon className="size-3.5" icon={Tick02Icon} />
+                ) : (
+                  stepNumber.format(index + 1)
+                )}
               </span>
             );
 

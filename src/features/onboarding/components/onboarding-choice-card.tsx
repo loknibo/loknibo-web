@@ -30,7 +30,7 @@ export function OnboardingChoiceCard({
   return (
     <FieldLabel
       className={cn(
-        "rounded-xl border-border bg-card transition-[border-color,background-color,box-shadow] duration-150 *:data-[slot=field]:p-4 sm:*:data-[slot=field]:p-5",
+        "rounded-2xl border-border bg-card transition-[border-color,background-color,box-shadow] duration-150 *:data-[slot=field]:p-4 sm:*:data-[slot=field]:p-5",
         "not-has-data-checked:hover:border-foreground/20 not-has-data-checked:hover:bg-muted/50",
         "has-data-checked:border-primary/70 has-data-checked:bg-primary/4 has-data-checked:shadow-[inset_0_0_0_1px_var(--primary)] dark:has-data-checked:bg-primary/8",
       )}
@@ -38,7 +38,7 @@ export function OnboardingChoiceCard({
       <Field orientation="horizontal">
         <span
           aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-foreground transition-colors duration-150 group-has-data-checked/field-label:bg-brand-soft group-has-data-checked/field-label:text-brand-primary"
+          className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-foreground transition-colors duration-150 group-has-data-checked/field-label:bg-brand-soft group-has-data-checked/field-label:text-brand-primary"
         >
           <Icon className="size-5" icon={icon} />
         </span>
