@@ -5,6 +5,7 @@ import {
   CheckmarkBadge01Icon,
   FilterHorizontalIcon,
 } from "@hugeicons/core-free-icons";
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -33,15 +34,15 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { FieldLabel } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useScrollFade } from "@/hooks/use-scroll-fade";
 
 import { useSearchQuery, useServiceAreasQuery } from "../hooks/use-seeker-discovery";
 import { type SeekerSearchParams, searchSortValues, toSearchFilters } from "../search";
 import type { ServiceCategory } from "../types";
 
-import { CategoryChips } from "./category-chips";
 import { filterChevronClassName, filterPill } from "./filter-pill";
 
 type FilterChange = (patch: Partial<SeekerSearchParams>) => void;
@@ -60,6 +61,12 @@ type FilterDraft = Pick<SeekerSearchParams, "category" | "area" | "rating" | "ve
 
 const AREA_ALL = "__all__";
 const ratingValues = ["0", "4", "4.5"] as const;
+
+// Full-width trigger for the drawer's Category and Area dropdowns, styled like a
+// form field (not the compact toolbar pill). `group/pill` lets the shared
+// chevron rotate when the popup is open.
+const drawerFieldTrigger =
+  "group/pill flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-input bg-popover px-3.5 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring data-[popup-open]:border-ring dark:bg-input/32 dark:hover:bg-input/64";
 
 function sortLabelKey(value: (typeof searchSortValues)[number]) {
   return `search.sort${value.charAt(0).toUpperCase()}${value.slice(1)}` as "search.sortRelevance";
@@ -362,6 +369,7 @@ function FilterDrawer({
   onChange: FilterChange;
 }) {
   const { t } = useTranslation("seeker");
+  const categoryList = useScrollFade();
   const areaList = useScrollFade();
   const body = useScrollFade();
   const sectionId = useId();
@@ -384,6 +392,8 @@ function FilterDrawer({
   const countKnown = !countPending && !preview.isError && preview.data !== undefined;
   const count = preview.data?.providers.length ?? 0;
 
+  const categoryName = (slug: string) => t(`categories.items.${slug}`, { defaultValue: slug });
+  const categorySlugs = categories.map((category) => category.slug);
   const areaLabel = (value: string) => (value === AREA_ALL ? t("search.areaAll") : value);
   const areaItems = [AREA_ALL, ...areaOptions];
   const draftRating = draft.rating ? String(draft.rating) : "0";
@@ -398,15 +408,6 @@ function FilterDrawer({
       setDraft(pickDraft(search));
     }
     setOpen(next);
-  };
-
-  const toggleCategory = (slug: string) => {
-    setDraft((current) => {
-      const next = (current.category ?? []).includes(slug)
-        ? (current.category ?? []).filter((value) => value !== slug)
-        : [...(current.category ?? []), slug];
-      return { ...current, category: next.length > 0 ? [...next].sort() : undefined };
-    });
   };
 
   const apply = () => {
@@ -464,12 +465,55 @@ function FilterDrawer({
               <h3 className="font-medium text-sm" id={categoryId}>
                 {t("search.categoryLabel")}
               </h3>
-              <CategoryChips
-                categories={categories}
-                onSelect={toggleCategory}
-                selected={draft.category ?? []}
-                wrap
-              />
+              <Combobox
+                items={categorySlugs}
+                itemToStringLabel={categoryName}
+                multiple
+                onValueChange={(value: string[]) =>
+                  setDraft((current) => ({
+                    ...current,
+                    category: value.length > 0 ? [...value].sort() : undefined,
+                  }))
+                }
+                value={draft.category ?? []}
+              >
+                <ComboboxTrigger aria-labelledby={categoryId} className={drawerFieldTrigger}>
+                  <ComboboxValue>
+                    {(value: string[]) => (
+                      <span
+                        className={cn(
+                          "min-w-0 truncate",
+                          value.length === 0 && "text-muted-foreground",
+                        )}
+                      >
+                        {value.length === 0
+                          ? t("search.allCategories")
+                          : value.map(categoryName).join(", ")}
+                      </span>
+                    )}
+                  </ComboboxValue>
+                  <Icon
+                    aria-hidden="true"
+                    className={filterChevronClassName}
+                    icon={ArrowDown01Icon}
+                  />
+                </ComboboxTrigger>
+                <ComboboxContent>
+                  <ComboboxInput placeholder={t("search.categoryPlaceholder")} />
+                  <ComboboxEmpty>{t("search.categoryEmpty")}</ComboboxEmpty>
+                  <ComboboxList
+                    className="scroll-fade"
+                    onScroll={categoryList.onScroll}
+                    ref={categoryList.ref}
+                  >
+                    {(slug: string) => (
+                      <ComboboxItem key={slug} value={slug}>
+                        {categoryName(slug)}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
             </section>
           ) : null}
 
@@ -479,7 +523,6 @@ function FilterDrawer({
                 {t("search.areaLabel")}
               </h3>
               <Combobox
-                inline
                 items={areaItems}
                 itemToStringLabel={areaLabel}
                 onValueChange={(value: string | null) =>
@@ -488,17 +531,32 @@ function FilterDrawer({
                     area: value && value !== AREA_ALL ? value : undefined,
                   }))
                 }
-                open
                 value={draft.area ?? AREA_ALL}
               >
-                <div className="rounded-2xl border border-input bg-popover p-1">
-                  <ComboboxInput
-                    aria-labelledby={areaId}
-                    placeholder={t("search.areaPlaceholder")}
+                <ComboboxTrigger aria-labelledby={areaId} className={drawerFieldTrigger}>
+                  <ComboboxValue>
+                    {(value: string | null) => (
+                      <span
+                        className={cn(
+                          "min-w-0 truncate",
+                          (!value || value === AREA_ALL) && "text-muted-foreground",
+                        )}
+                      >
+                        {value && value !== AREA_ALL ? value : t("search.areaAll")}
+                      </span>
+                    )}
+                  </ComboboxValue>
+                  <Icon
+                    aria-hidden="true"
+                    className={filterChevronClassName}
+                    icon={ArrowDown01Icon}
                   />
+                </ComboboxTrigger>
+                <ComboboxContent>
+                  <ComboboxInput placeholder={t("search.areaPlaceholder")} />
                   <ComboboxEmpty>{t("search.areaEmpty")}</ComboboxEmpty>
                   <ComboboxList
-                    className="scroll-fade max-h-56"
+                    className="scroll-fade"
                     onScroll={areaList.onScroll}
                     ref={areaList.ref}
                   >
@@ -508,7 +566,7 @@ function FilterDrawer({
                       </ComboboxItem>
                     )}
                   </ComboboxList>
-                </div>
+                </ComboboxContent>
               </Combobox>
             </section>
           ) : null}
@@ -517,27 +575,23 @@ function FilterDrawer({
             <h3 className="font-medium text-sm" id={ratingId}>
               {t("search.ratingLabel")}
             </h3>
-            <SegmentedControl aria-labelledby={ratingId} className="w-full" role="group">
-              {ratingValues.map((value) => {
-                const active = draftRating === value;
-                return (
-                  <SegmentedControlItem
-                    aria-pressed={active}
-                    className="flex-1"
-                    data-pressed={active ? "" : undefined}
-                    key={value}
-                    onClick={() =>
-                      setDraft((current) => ({
-                        ...current,
-                        rating: value === "0" ? undefined : value === "4" ? 4 : 4.5,
-                      }))
-                    }
-                  >
-                    {t(ratingLabelKey(value))}
-                  </SegmentedControlItem>
-                );
-              })}
-            </SegmentedControl>
+            <RadioGroup
+              aria-labelledby={ratingId}
+              onValueChange={(value) =>
+                setDraft((current) => ({
+                  ...current,
+                  rating: value === "0" ? undefined : value === "4" ? 4 : 4.5,
+                }))
+              }
+              value={draftRating}
+            >
+              {ratingValues.map((value) => (
+                <FieldLabel className="w-full items-center gap-3 py-0.5" key={value}>
+                  <RadioGroupItem value={value} />
+                  <span className="text-sm">{t(ratingLabelKey(value))}</span>
+                </FieldLabel>
+              ))}
+            </RadioGroup>
           </section>
 
           <section aria-labelledby={verifiedId} className="space-y-3 py-4">
