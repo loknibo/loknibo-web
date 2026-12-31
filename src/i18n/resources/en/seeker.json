@@ -88,7 +88,7 @@
     "reportComingBody": "The tools to report a provider aren't available yet. Please check back later.",
     "close": "Close",
     "aboutTitle": "About",
-    "servicesTitle": "Services offered",
+    "servicesTitle": "Services I offer",
     "coverageTitle": "Service coverage",
     "reviewsTitle": "Reviews",
     "availabilityTitle": "Availability",
@@ -100,7 +100,7 @@
     "backToSearch": "Back to search",
     "moreActions": "More actions",
     "ratingOutOf": "out of 5",
-    "galleryTitle": "Work gallery",
+    "galleryTitle": "A closer look at my work",
     "gallery": {
       "filterLabel": "Filter gallery",
       "filterAll": "All",
@@ -109,7 +109,10 @@
       "photoLabel": "Photo",
       "videoLabel": "Video",
       "viewItem": "View {{title}}"
-    }
+    },
+    "reviewsUnavailable": "Written reviews for this provider aren't available to show yet.",
+    "relatedTitle": "Similar professionals",
+    "summaryLabel": "Provider summary"
   },
   "category": {
     "providersTitle": "{{category}} providers near you",
