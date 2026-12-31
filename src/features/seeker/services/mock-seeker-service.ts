@@ -1,3 +1,5 @@
+import { type PhotoName, photos } from "@/lib/photography";
+
 import type {
   PriceUnit,
   PricingType,
@@ -14,6 +16,7 @@ import type {
   ServiceArea,
   ServiceCatalogEntry,
   ServiceCategory,
+  WorkHighlight,
 } from "../types";
 
 // Development-only stand-in for the seeker discovery endpoints. Like the auth
@@ -37,7 +40,7 @@ import type {
 //   not compute proximity; it must never use private residential coordinates.
 // - Server-side filtering and pagination of provider discovery.
 // - Provider portfolio (gallery) media. This mock stores items in memory with
-//   remote placeholder URLs and returns only PUBLISHED items for a seeker. The
+//   interim stock-photo URLs and returns only PUBLISHED items for a seeker. The
 //   real backend must serve media from object storage (never the app
 //   database), generate optimized image and video-poster thumbnails, validate
 //   media type/size/duration on upload, and enforce that a provider can read
@@ -602,14 +605,12 @@ type PortfolioItemSeed = {
   status: "draft" | "published" | "hidden";
 };
 
-// Lorem Picsum is a public placeholder-image service; deterministic `seed`
-// URLs keep the dev gallery stable without shipping real provider work. The
-// real backend serves object-storage URLs and real thumbnails instead.
-function placeholderImage(seed: string): { mediaUrl: string; thumbnailUrl: string } {
-  return {
-    mediaUrl: `https://picsum.photos/seed/${seed}/1600/1200`,
-    thumbnailUrl: `https://picsum.photos/seed/${seed}/600/450`,
-  };
+// Interim CC0 stock photography (see `src/lib/photography.ts`) stands in for
+// provider-uploaded work so the dev gallery shows realistic media without
+// shipping any real provider's work. The real backend serves object-storage
+// URLs and generated thumbnails instead.
+function stockImage(name: PhotoName): { mediaUrl: string; thumbnailUrl: string } {
+  return { mediaUrl: photos[name].src, thumbnailUrl: photos[name].srcSmall };
 }
 
 // A small public sample clip (W3C-hosted) stands in for a provider-uploaded
@@ -622,7 +623,7 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       id: "pf-ac-01-1",
       offeringId: "off-ac-01-servicing",
       mediaType: "image",
-      ...placeholderImage("loknibo-ac-clean"),
+      ...stockImage("workwear-tools"),
       title: "Split unit deep clean",
       description: "Indoor coil and blower cleaning for a Dhanmondi apartment.",
       displayOrder: 1,
@@ -632,7 +633,7 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       id: "pf-ac-01-2",
       offeringId: "off-ac-01-install",
       mediaType: "image",
-      ...placeholderImage("loknibo-ac-install"),
+      ...stockImage("tool-wall"),
       title: "New split installation",
       description: null,
       displayOrder: 2,
@@ -644,7 +645,7 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       offeringId: null,
       mediaType: "video",
       mediaUrl: PLACEHOLDER_VIDEO_URL,
-      thumbnailUrl: placeholderImage("loknibo-ac-video").thumbnailUrl,
+      thumbnailUrl: stockImage("workbench-drill").thumbnailUrl,
       title: "On-site tune-up walkthrough",
       description: "A short clip of a performance tune-up on a window unit.",
       displayOrder: 3,
@@ -655,7 +656,7 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       // Draft: must never reach a seeker.
       offeringId: "off-ac-01-repair",
       mediaType: "image",
-      ...placeholderImage("loknibo-ac-draft"),
+      ...stockImage("room-renovation"),
       title: "Unlisted draft",
       description: null,
       displayOrder: 4,
@@ -667,7 +668,7 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       id: "pf-multi-01-1",
       offeringId: "off-multi-01-wiring",
       mediaType: "image",
-      ...placeholderImage("loknibo-wiring"),
+      ...stockImage("electrical-panel"),
       title: "Distribution board rewire",
       description: "Replaced and labelled circuits for a two-bedroom flat in Uttara.",
       displayOrder: 1,
@@ -677,7 +678,7 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       id: "pf-multi-01-2",
       offeringId: "off-multi-01-ac-servicing",
       mediaType: "image",
-      ...placeholderImage("loknibo-multi-ac"),
+      ...stockImage("electrical-breakers"),
       title: "AC servicing in progress",
       description: null,
       displayOrder: 2,
@@ -688,11 +689,109 @@ const portfolioSeed: Record<string, PortfolioItemSeed[]> = {
       // Hidden: provider has taken it down; never shown to a seeker.
       offeringId: null,
       mediaType: "image",
-      ...placeholderImage("loknibo-multi-hidden"),
+      ...stockImage("paint-roller"),
       title: "Hidden item",
       description: null,
       displayOrder: 3,
       status: "hidden",
+    },
+  ],
+  "prov-elec-01": [
+    {
+      id: "pf-elec-01-1",
+      offeringId: "off-elec-01-wiring",
+      mediaType: "image",
+      ...stockImage("electrician-panel"),
+      title: "Consumer unit upgrade",
+      description: "Replaced an ageing fuse box with a labelled breaker panel.",
+      displayOrder: 1,
+      status: "published",
+    },
+    {
+      id: "pf-elec-01-2",
+      offeringId: "off-elec-01-wiring",
+      mediaType: "image",
+      ...stockImage("electrician-wiring"),
+      title: "Concealed wiring for a new room",
+      description: null,
+      displayOrder: 2,
+      status: "published",
+    },
+    {
+      id: "pf-elec-01-3",
+      offeringId: "off-elec-01-switch",
+      mediaType: "image",
+      ...stockImage("electrician-outlet"),
+      title: "Socket and switch replacement",
+      description: null,
+      displayOrder: 3,
+      status: "published",
+    },
+  ],
+  "prov-clean-01": [
+    {
+      id: "pf-clean-01-1",
+      offeringId: "off-clean-01-home",
+      mediaType: "image",
+      ...stockImage("floor-mopping"),
+      title: "Move-out deep clean",
+      description: "Full-flat clean before handover, floors and fittings included.",
+      displayOrder: 1,
+      status: "published",
+    },
+    {
+      id: "pf-clean-01-2",
+      offeringId: "off-clean-01-home",
+      mediaType: "image",
+      ...stockImage("bathroom-sink"),
+      title: "Bathroom descaling",
+      description: null,
+      displayOrder: 2,
+      status: "published",
+    },
+  ],
+  "prov-appliance-01": [
+    {
+      id: "pf-appliance-01-1",
+      offeringId: "off-appliance-01-washer",
+      mediaType: "image",
+      ...stockImage("washing-machine"),
+      title: "Front-loader drum bearing repair",
+      description: null,
+      displayOrder: 1,
+      status: "published",
+    },
+  ],
+  "prov-carpentry-01": [
+    {
+      id: "pf-carp-01-1",
+      offeringId: "off-carp-01-shelving",
+      mediaType: "image",
+      ...stockImage("woodworker-bench"),
+      title: "Built-in bookshelf",
+      description: "Measured, cut and fitted floor-to-ceiling shelving.",
+      displayOrder: 1,
+      status: "published",
+    },
+    {
+      id: "pf-carp-01-2",
+      offeringId: "off-carp-01-furniture",
+      mediaType: "image",
+      ...stockImage("hand-plane"),
+      title: "Restoring a teak door",
+      description: null,
+      displayOrder: 2,
+      status: "published",
+    },
+    {
+      id: "pf-carp-01-3",
+      offeringId: "off-carp-01-furniture",
+      mediaType: "image",
+      ...stockImage("carpenter-hands"),
+      title: "Hand-finished table edge",
+      description: null,
+      displayOrder: 3,
+      status: "published",
     },
   ],
 };
@@ -726,6 +825,8 @@ function shapePortfolio(providerId: string): ProviderPortfolioItem[] {
       };
     });
 }
+
+const WORK_HIGHLIGHT_LIMIT = 8;
 
 type MockSeekerServiceOptions = {
   delay?: number;
@@ -936,6 +1037,29 @@ export function createMockSeekerService({
         .map((provider) => toSummary(provider));
     },
 
+    async listWorkHighlights(signal) {
+      await wait(signal);
+      // A real backend would curate or rank published work server-side. The
+      // mock round-robins published photos across providers so no single
+      // provider dominates, attributing each item to its provider.
+      const perProvider = providerSeed
+        .filter((provider) => activeOfferingsFor(provider.id).length > 0)
+        .map((provider) =>
+          shapePortfolio(provider.id)
+            .filter((item) => item.mediaType === "image")
+            .map((item): WorkHighlight => ({ ...item, providerName: provider.name })),
+        );
+      const highlights: WorkHighlight[] = [];
+      for (let round = 0; highlights.length < WORK_HIGHLIGHT_LIMIT; round += 1) {
+        const batch = perProvider.flatMap((items) => (items[round] ? [items[round]] : []));
+        if (batch.length === 0) {
+          break;
+        }
+        highlights.push(...batch);
+      }
+      return clone(highlights.slice(0, WORK_HIGHLIGHT_LIMIT));
+    },
+
     async getProvider(providerId, signal) {
       await wait(signal);
       const provider = providerSeed.find((item) => item.id === providerId);
@@ -1065,6 +1189,7 @@ export function createUnavailableSeekerService(): SeekerService {
     listCatalogServices: unavailable,
     listServiceAreas: unavailable,
     listNearbyProviders: unavailable,
+    listWorkHighlights: unavailable,
     getProvider: unavailable,
     search: unavailable,
     matchProviders: unavailable,
