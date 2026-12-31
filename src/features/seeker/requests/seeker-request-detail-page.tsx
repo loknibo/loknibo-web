@@ -16,7 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -76,9 +76,12 @@ export function SeekerRequestDetailsPage() {
           {t("seeker:requests.detail.notFoundTitle")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("seeker:requests.detail.notFound")}</p>
-        <Button className="mt-6" render={<LocalizedLink to="/seeker/requests" />} variant="outline">
+        <LocalizedLink
+          className={buttonVariants({ className: "mt-6", variant: "outline" })}
+          to="/seeker/requests"
+        >
           {t("seeker:requests.detail.back")}
-        </Button>
+        </LocalizedLink>
       </div>
     );
   }
@@ -131,15 +134,17 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
 
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-6 sm:py-10">
-      <Button
-        className="-ml-2 text-muted-foreground"
-        render={<LocalizedLink to="/seeker/requests" />}
-        size="sm"
-        variant="ghost"
+      <LocalizedLink
+        className={buttonVariants({
+          className: "-ml-2 text-muted-foreground",
+          size: "sm",
+          variant: "ghost",
+        })}
+        to="/seeker/requests"
       >
         <Icon aria-hidden="true" icon={ArrowLeft01Icon} />
         {t("seeker:requests.detail.back")}
-      </Button>
+      </LocalizedLink>
 
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>
@@ -245,13 +250,12 @@ function RequestDetail({ request, locale }: { request: ServiceRequest; locale: s
             <p className="text-sm font-medium">
               {request.providerName ?? t("seeker:requests.card.openRequest")}
             </p>
-            <Button
-              render={<SeekerLink to={`/seeker/providers/${request.providerId}`} />}
-              size="sm"
-              variant="outline"
+            <SeekerLink
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+              to={`/seeker/providers/${request.providerId}`}
             >
               {t("seeker:requests.detail.viewProvider")}
-            </Button>
+            </SeekerLink>
           </div>
         </DetailSection>
       ) : null}

@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
@@ -283,14 +283,13 @@ function RequestForm({
   return (
     <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-6 sm:py-10">
       <div className="flex items-center gap-2">
-        <Button
+        <LocalizedLink
           aria-label={t("seeker:requestForm.back")}
-          render={<LocalizedLink to="/seeker/requests" />}
-          size="icon-sm"
-          variant="ghost"
+          className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
+          to="/seeker/requests"
         >
           <Icon aria-hidden="true" icon={ArrowLeft01Icon} />
-        </Button>
+        </LocalizedLink>
         <p className="text-sm font-medium text-muted-foreground">
           {t("seeker:requestForm.stepCounter", { current: step + 1, total: STEPS.length })}
         </p>

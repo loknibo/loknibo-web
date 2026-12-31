@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorState } from "@/components/common/error-state";
 import { LocalizedLink } from "@/components/common/localized-link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,10 +27,10 @@ export function SeekerRequestsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{t("seeker:requests.heading")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("seeker:requests.subtitle")}</p>
         </div>
-        <Button render={<LocalizedLink to="/seeker/requests/new" />}>
+        <LocalizedLink className={buttonVariants()} to="/seeker/requests/new">
           <Icon aria-hidden="true" icon={PlusSignIcon} />
           <span className="hidden sm:inline">{t("seeker:requests.new")}</span>
-        </Button>
+        </LocalizedLink>
       </div>
 
       {isLoading ? (
@@ -171,9 +171,12 @@ function EmptyState() {
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
         {t("requests.empty.body")}
       </p>
-      <Button className="mt-5" render={<LocalizedLink to="/seeker/categories" />} variant="outline">
+      <LocalizedLink
+        className={buttonVariants({ className: "mt-5", variant: "outline" })}
+        to="/seeker/categories"
+      >
         {t("requests.empty.cta")}
-      </Button>
+      </LocalizedLink>
     </div>
   );
 }
