@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const banglaLoginPattern = /\/bn\/auth\/login\?reason=authentication-required$/;
-const banglaClassPattern = /দৈনন্দিন প্রয়োজন মেটাতে/;
+const banglaClassPattern = /দৈনন্দিন মেরামত থেকে পেশাদার/;
 const banglaServerHtmlPattern = /<html[^>]*lang="bn"/;
 const banglaJobsUrlPattern = /\/bn\/jobs\?category=plumbing&page=2#filters$/;
 const englishJobsUrlPattern = /\/en\/jobs\?category=plumbing&page=2#filters$/;
@@ -25,7 +25,7 @@ test("renders Bangla SSR language and metadata", async ({ page }) => {
 
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await expect(page.getByText(banglaClassPattern)).toBeVisible();
-  await expect(page).toHaveTitle("লোকনিবো | এলাকার সঙ্গে সংযোগ, ভরসার সহায়তা");
+  await expect(page).toHaveTitle("লোকনিবো | ভালো কাজের শুরু সঠিক মানুষ দিয়ে");
   expect(html).toMatch(banglaServerHtmlPattern);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
@@ -87,7 +87,5 @@ test("renders the Bangla page without mobile overflow", async ({ page }) => {
   );
 
   expect(hasOverflow).toBe(false);
-  await expect(
-    page.getByRole("heading", { name: "যে কাজে সাহায্য দরকার, কাছের মানুষ খুঁজে নিন।" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ভালো কাজের শুরু সঠিক মানুষ দিয়ে।" })).toBeVisible();
 });

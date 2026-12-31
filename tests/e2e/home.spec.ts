@@ -34,9 +34,9 @@ test("uses one desktop navigation across public pages", async ({ page }) => {
 
   for (const [path, title] of [
     ["/en", "Loknibo | Good work starts with the right person"],
-    ["/en/discover", "Discover services | Loknibo"],
+    ["/en/discover", "Explore services | Loknibo"],
     ["/en/how-it-works", "How Loknibo works | Loknibo"],
-    ["/en/for-professionals", "For professionals | Loknibo"],
+    ["/en/for-professionals", "Become a provider | Loknibo"],
     ["/en/about", "About Loknibo | Loknibo"],
   ] as const) {
     // biome-ignore lint/performance/noAwaitInLoops: this test intentionally reuses one browser page.
@@ -103,6 +103,8 @@ test("uses a full-height mobile navigation without preference controls", async (
   await expect(panel.getByRole("combobox", { name: "Switch language" })).toHaveCount(0);
   await expect(panel.getByRole("button", { name: themeButtonNamePattern })).toHaveCount(0);
 
+  // Wait for the entrance animation to settle before measuring.
+  await expect.poll(async () => (await panel.boundingBox())?.y).toBeCloseTo(64, 1);
   const panelBox = await panel.boundingBox();
   expect(panelBox).not.toBeNull();
   if (panelBox) {
@@ -178,7 +180,7 @@ test("routes provider navigation to the shared professionals page", async ({ pag
 
   await expect(page).toHaveURL("/en/for-professionals");
   await expect(
-    page.getByRole("heading", { name: "Let more people discover what you do." }),
+    page.getByRole("heading", { name: "Turn your skills into opportunities." }),
   ).toBeVisible();
 });
 

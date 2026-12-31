@@ -1,5 +1,3 @@
-import { useTranslation } from "react-i18next";
-
 import {
   Accordion,
   AccordionContent,
@@ -7,21 +5,13 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-const questions = [
-  "what",
-  "find",
-  "pricing",
-  "multiple",
-  "categories",
-  "account",
-  "becomeProvider",
-  "work",
-  "signup",
-] as const;
+export type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
 
-export function FaqSection() {
-  const { t } = useTranslation("home");
-
+export function FaqSection({ items, title }: { items: FaqItem[]; title: string }) {
   return (
     <section aria-labelledby="faq-heading" className="section-y">
       <div className="site-container grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
@@ -29,14 +19,14 @@ export function FaqSection() {
           className="text-section-title max-w-[14ch] text-balance lg:sticky lg:top-28 lg:self-start"
           id="faq-heading"
         >
-          {t("faq.title")}
+          {title}
         </h2>
         <Accordion className="border-t border-border">
-          {questions.map((key) => (
-            <AccordionItem key={key} value={key}>
-              <AccordionTrigger>{t(`faq.items.${key}.question`)}</AccordionTrigger>
+          {items.map((item) => (
+            <AccordionItem key={item.id} value={item.id}>
+              <AccordionTrigger>{item.question}</AccordionTrigger>
               <AccordionContent>
-                <p>{t(`faq.items.${key}.answer`)}</p>
+                <p>{item.answer}</p>
               </AccordionContent>
             </AccordionItem>
           ))}
