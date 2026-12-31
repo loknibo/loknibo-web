@@ -10,7 +10,7 @@ import { DeleteAccountSection } from "./components/delete-account-section";
 import { EmailField } from "./components/email-field";
 import { FullNameField } from "./components/full-name-field";
 import { PhoneField } from "./components/phone-field";
-import { ProfileOverview } from "./components/profile-overview";
+import { ProfileCompleteness } from "./components/profile-completeness";
 import { WorkspaceSection } from "./components/workspace-section";
 import { useProfileQuery } from "./hooks/use-profile";
 
@@ -19,7 +19,7 @@ export function ProfilePage() {
   const { data: profile, error, isLoading, refetch } = useProfileQuery();
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
+    <section className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-10">
       <header className="mb-8">
         <h1 className="text-app-title">{t("profile:settings.heading")}</h1>
         <p className="mt-2 max-w-prose text-muted-foreground">{t("profile:settings.subheading")}</p>
@@ -37,67 +37,29 @@ export function ProfilePage() {
         />
       ) : (
         <>
-          <ProfileOverview profile={profile} />
+          <ProfileCompleteness profile={profile} />
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
-            <ProfileSectionNav />
-
-            <div className="min-w-0 max-w-3xl">
-              <section aria-labelledby="personal-heading" className="scroll-mt-24" id="personal">
-                <h2 className="text-app-section mb-4" id="personal-heading">
-                  {t("profile:settings.nav.personal")}
-                </h2>
-                <Card className="gap-0 py-0">
-                  <div className="divide-y divide-border">
-                    <AvatarField avatarUrl={profile.avatarUrl} name={profile.fullName} />
-                    <FullNameField fullName={profile.fullName} />
-                    <EmailField email={profile.email} />
-                    <PhoneField phone={profile.phone} />
-                  </div>
-                </Card>
-              </section>
-              <div className="scroll-mt-24" id="address">
-                <AddressSection address={profile.address} />
+          <section aria-labelledby="personal-heading" className="scroll-mt-24" id="personal">
+            <h2 className="text-app-section mb-4" id="personal-heading">
+              {t("profile:settings.personalHeading")}
+            </h2>
+            <Card className="gap-0 py-0">
+              <div className="divide-y divide-border">
+                <AvatarField avatarUrl={profile.avatarUrl} name={profile.fullName} />
+                <FullNameField fullName={profile.fullName} />
+                <EmailField email={profile.email} />
+                <PhoneField phone={profile.phone} />
               </div>
-              <div className="scroll-mt-24" id="workspace">
-                <WorkspaceSection />
-              </div>
-              <div className="scroll-mt-24" id="delete-account">
-                <DeleteAccountSection />
-              </div>
-            </div>
+            </Card>
+          </section>
+          <div className="scroll-mt-24" id="address">
+            <AddressSection address={profile.address} />
           </div>
+          <WorkspaceSection />
+          <DeleteAccountSection />
         </>
       )}
     </section>
-  );
-}
-
-const sectionLinks = [
-  { href: "#personal", labelKey: "personal" },
-  { href: "#address", labelKey: "address" },
-  { href: "#workspace", labelKey: "workspace" },
-  { href: "#delete-account", labelKey: "danger" },
-] as const;
-
-function ProfileSectionNav() {
-  const { t } = useTranslation("profile");
-
-  return (
-    <nav aria-label={t("settings.nav.label")} className="hidden lg:block">
-      <ul className="sticky top-24 space-y-1">
-        {sectionLinks.map((link) => (
-          <li key={link.href}>
-            <a
-              className="block rounded-xl px-3 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              href={link.href}
-            >
-              {t(`settings.nav.${link.labelKey}`)}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

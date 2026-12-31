@@ -79,8 +79,7 @@
       "area": "Area / thana",
       "city": "City",
       "postalCode": "Postal code",
-      "optional": "Optional",
-      "required": "Required",
+      "optional": "optional",
       "mapUnavailable": "Map location selection is unavailable. You can still save the address details.",
       "mapPreviewLabel": "Saved address location",
       "save": "Save address",
@@ -111,7 +110,10 @@
       },
       "toast": {
         "addressUpdated": "Address updated."
-      }
+      },
+      "houseValue": "House {{value}}",
+      "roadValue": "Road {{value}}",
+      "pinned": "Pinned on the map"
     },
     "status": {
       "unverified": "Not verified"
@@ -159,12 +161,6 @@
         "address": "Add your address"
       }
     },
-    "nav": {
-      "label": "Profile sections",
-      "personal": "Personal details",
-      "address": "Address",
-      "workspace": "Workspace",
-      "danger": "Delete account"
-    }
+    "personalHeading": "Personal details"
   }
 }

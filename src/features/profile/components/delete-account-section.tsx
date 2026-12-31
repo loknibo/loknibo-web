@@ -78,7 +78,7 @@ export function DeleteAccountSection() {
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-8 rounded-2xl border border-destructive/30 bg-destructive/4 p-5 sm:p-6"
+      className="mt-12 rounded-2xl border border-destructive/30 bg-destructive/4 p-5 sm:p-6"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
