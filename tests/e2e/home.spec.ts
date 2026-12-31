@@ -8,13 +8,11 @@ test("shows the public marketplace entry points", async ({ page }) => {
   await page.goto("/en");
 
   await expect(
-    page.getByRole("heading", { name: "Find trusted help for the things that matter." }),
+    page.getByRole("heading", { name: "Good work starts with the right person." }),
   ).toBeVisible();
+  await expect(page.getByRole("form", { name: "Search for a service" })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Find a service", exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Become a service provider", exact: true }),
+    page.getByRole("link", { name: "Become a provider", exact: true }).first(),
   ).toBeVisible();
   await expect(page.locator(".eyebrow")).toHaveCount(0);
 });
@@ -35,7 +33,7 @@ test("uses one desktop navigation across public pages", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   for (const [path, title] of [
-    ["/en", "Loknibo | A local connection. A trusted helping hand."],
+    ["/en", "Loknibo | Good work starts with the right person"],
     ["/en/discover", "Discover services | Loknibo"],
     ["/en/how-it-works", "How Loknibo works | Loknibo"],
     ["/en/for-professionals", "For professionals | Loknibo"],
@@ -45,9 +43,13 @@ test("uses one desktop navigation across public pages", async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveTitle(title);
     const navigation = page.locator("header nav").first();
-    await expect(navigation.getByRole("link", { name: "Discover", exact: true })).toBeVisible();
+    await expect(
+      navigation.getByRole("link", { name: "Explore services", exact: true }),
+    ).toBeVisible();
     await expect(navigation.getByRole("link", { name: "How it works" })).toBeVisible();
-    await expect(navigation.getByRole("link", { name: "For professionals" })).toBeVisible();
+    await expect(
+      navigation.getByRole("link", { name: "Become a provider", exact: true }),
+    ).toBeVisible();
     await expect(page.locator("header nav")).toHaveCount(1);
   }
 });
@@ -63,7 +65,7 @@ test("supports mobile navigation and Escape dismissal", async ({ page }) => {
   const closeMenu = page.getByRole("button", { name: "Close navigation menu" });
   await expect(closeMenu).toBeVisible();
   const panel = page.locator("#mobile-navigation-panel");
-  await expect(panel.getByRole("link", { name: "Discover", exact: true })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Explore services", exact: true })).toBeVisible();
   await expect(panel.getByRole("link", { name: "How it works" })).toBeVisible();
 
   await page.keyboard.press("Escape");
@@ -76,15 +78,14 @@ test("renders landing interactions without browser errors", async ({ page }) => 
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("/en");
 
-  const searchButton = page.getByRole("button", { name: "Search services" });
+  const searchButton = page.getByRole("button", { name: "Search", exact: true });
   await expect(searchButton).toBeEnabled();
   await page.getByLabel("What service do you need?").fill("AC repair");
-  await page.locator("form").evaluate((form: HTMLFormElement) => {
-    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-  });
-  await expect(page).toHaveURL("/en/workers?service=AC+repair");
+  await searchButton.click();
+  // Search submits to seeker discovery, which sits behind sign-in.
+  await expect(page).toHaveURL(loginUrlPattern);
   await page.goto("/en");
-  await page.getByRole("link", { name: "Discover", exact: true }).first().click();
+  await page.getByRole("link", { name: "Explore services", exact: true }).first().click();
   await expect(page).toHaveURL("/en/discover");
 
   expect(pageErrors).toEqual([]);
@@ -158,19 +159,22 @@ test("keeps the mobile footer theme control available outside navigation", async
   ).toBeVisible();
 });
 
-test("keeps category discovery informational until filtering exists", async ({ page }) => {
+test("links each popular service to its category", async ({ page }) => {
   await page.goto("/en");
 
   const categories = page.locator("#services");
-  await expect(categories.getByRole("listitem")).toHaveCount(4);
-  await expect(categories.getByRole("listitem").getByRole("link")).toHaveCount(0);
-  await expect(categories.getByRole("link", { name: "Explore local professionals" })).toBeVisible();
+  const categoryLinks = categories.locator('a[href^="/en/seeker/categories/"]');
+  await expect(categoryLinks).toHaveCount(7);
+  await expect(categories.getByRole("link", { name: "Explore all services" })).toBeVisible();
 });
 
 test("routes provider navigation to the shared professionals page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/en");
-  await page.getByRole("contentinfo").getByRole("link", { name: "For professionals" }).click();
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Become a provider", exact: true })
+    .click();
 
   await expect(page).toHaveURL("/en/for-professionals");
   await expect(
@@ -275,7 +279,7 @@ test("honors reduced motion while keeping menus functional", async ({ page }) =>
   await openMenu.evaluate((button: HTMLButtonElement) => button.click());
   const panel = page.locator("#mobile-navigation-panel");
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole("link", { name: "For professionals" })).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Become a provider", exact: true })).toBeVisible();
 });
 
 test("protects authenticated routes before authentication is connected", async ({ page }) => {

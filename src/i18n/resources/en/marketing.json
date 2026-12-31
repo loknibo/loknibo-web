@@ -18,11 +18,12 @@
     }
   },
   "search": {
+    "label": "Search for a service",
     "serviceLabel": "What service do you need?",
-    "servicePlaceholder": "Electrician, plumber, AC repair",
-    "locationLabel": "Area",
-    "locationPlaceholder": "Select or enter your area",
-    "submit": "Search services"
+    "servicePlaceholder": "Electrician, plumber, cleaner…",
+    "locationLabel": "Where do you need it?",
+    "locationPlaceholder": "Your area, e.g. Mirpur",
+    "submit": "Search"
   },
   "common": {
     "exploreServices": "Explore services",

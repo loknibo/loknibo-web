@@ -1,115 +1,132 @@
 {
   "meta": {
-    "title": "Loknibo | A local connection. A trusted helping hand.",
-    "description": "Find trusted local help for everyday services, share the work you need done, and connect with skilled service providers across Bangladesh."
+    "title": "Loknibo | Good work starts with the right person",
+    "description": "Discover skilled local professionals across Bangladesh, from everyday repairs to professional home services, and get the job done with confidence."
   },
   "hero": {
-    "title": "Find trusted help for the things that matter.",
-    "description": "From everyday home repairs to skilled local services, find the right people for the work you need done.",
-    "tagline": "A local connection. A trusted helping hand.",
-    "findService": "Find a service",
-    "becomeProvider": "Become a service provider",
-    "sceneLabel": "Illustration of a local technician servicing an air conditioner inside a Bangladesh home."
+    "title": "Good work starts with the right person.",
+    "description": "From everyday repairs to professional home services, discover skilled people near you and get the job done with confidence.",
+    "providerPrompt": "Offer a service?",
+    "providerLink": "Become a provider"
   },
   "services": {
-    "title": "Whatever needs fixing, start here.",
-    "description": "Find people with the skills to get everyday jobs done, from quick repairs to ongoing work.",
-    "browse": "Explore local professionals",
-    "categories": {
-      "home": {
-        "title": "Home services",
-        "description": "Cleaning and dependable support around the home."
-      },
-      "trades": {
-        "title": "Skilled trades",
-        "description": "Electrical, plumbing, AC, and appliance work."
-      },
-      "construction": {
-        "title": "Construction & repair",
-        "description": "Practical help for maintenance and building work."
-      },
-      "delivery": {
-        "title": "Moving & delivery",
-        "description": "Local transport and everyday moving support."
-      }
+    "title": "What do you need help with?",
+    "description": "Explore services people rely on every day.",
+    "exploreAll": "Explore all services",
+    "moreTitle": "More services",
+    "items": {
+      "electrical": "Wiring, fittings, switches, and fault finding.",
+      "plumbing": "Leaks, taps, pipes, and bathroom fittings.",
+      "cleaning": "Home, kitchen, and move-out cleaning.",
+      "painting": "Interior and exterior painting and touch-ups.",
+      "ac-cooling": "Servicing, repair, and installation.",
+      "appliance-repair": "Fridges, washing machines, and more.",
+      "carpentry": "Furniture repair, shelving, and fittings."
     }
   },
   "how": {
-    "title": "Getting the right help shouldn't be complicated.",
-    "description": "Keep the work clear from the first request to the final conversation.",
+    "title": "Getting things done shouldn't be complicated.",
+    "description": "Three steps from the job on your mind to the person who can do it.",
+    "learnMore": "See how it works",
     "steps": {
-      "describe": {
-        "title": "Tell us what you need",
-        "description": "Describe the work, add a location, and share the details that matter."
+      "find": {
+        "title": "Find what you need",
+        "description": "Search for a service or browse categories to see who offers it in your area."
       },
       "compare": {
         "title": "Compare your options",
-        "description": "Review relevant profiles and proposals, then choose someone who fits your needs."
+        "description": "Look through profiles, the services each person offers, their prices, and their past work."
       },
-      "connect": {
-        "title": "Get the work moving",
-        "description": "Discuss the details, agree on the work, and start when you are both ready."
+      "done": {
+        "title": "Get the job done",
+        "description": "Choose the person who fits the job, agree on the details, and get it done."
       }
     }
   },
-  "audiences": {
-    "title": "One place. Better opportunities on both sides.",
-    "seeker": {
-      "title": "Find the right person for the job.",
-      "description": "Share what you need, hear from service providers, compare your options, and choose the help that works for you.",
-      "action": "Find a service"
-    },
-    "provider": {
-      "title": "Let more people discover your skills.",
-      "description": "Create your professional profile, show the services you offer, and connect with people looking for your expertise.",
-      "action": "Join as a provider"
-    }
+  "professionals": {
+    "title": "Meet people who take their work seriously.",
+    "description": "Explore skilled professionals offering services in your area.",
+    "viewAll": "View all professionals"
+  },
+  "work": {
+    "title": "See the work before you make the call.",
+    "description": "Explore real projects, completed work, and professional craftsmanship.",
+    "viewItem": "View {{title}} by {{name}}",
+    "by": "By {{name}}",
+    "viewProfile": "View profile"
   },
   "why": {
-    "title": "Finding local help, made more straightforward.",
-    "description": "Loknibo keeps the important parts of a service connection clear, without overstating what happens next.",
+    "title": "A better way to find local professionals.",
     "items": {
       "local": {
-        "title": "Local connections",
-        "description": "Discover service providers based on the areas where you need help."
+        "title": "Discover local talent",
+        "description": "Find skilled people who serve the areas where you need help."
       },
-      "choices": {
-        "title": "More informed choices",
-        "description": "Review available profiles and proposals before deciding who to hire."
+      "pricing": {
+        "title": "Understand service pricing",
+        "description": "Providers price each service on its own, as a fixed price, a starting price, or a quote once they know the details."
       },
-      "conversation": {
-        "title": "Clear conversations",
-        "description": "Discuss the job and work out the details before getting started."
+      "work": {
+        "title": "Explore real work",
+        "description": "Look through photos and videos of a provider's past work before you get in touch."
       },
-      "flexibility": {
-        "title": "Flexible work",
-        "description": "Look for help with a one-time task or an ongoing service arrangement."
+      "confidence": {
+        "title": "Connect with confidence",
+        "description": "Review profiles, services, and reviews, then decide who is right for the job."
       }
     }
   },
-  "demo": {
-    "title": "See how a local connection comes together.",
-    "description": "A clear job request gives service providers enough context to respond with useful options. The seeker can compare those options before choosing a next step.",
-    "illustration": "Illustrative example. No real customer, provider, proposal, or rating is shown.",
-    "jobLabel": "Job request",
-    "jobTitle": "Service the AC at a Dhanmondi flat",
-    "jobDescription": "The split AC is running but not cooling well. The home is available on Friday afternoon.",
-    "jobLocation": "Dhanmondi, Dhaka",
-    "jobTiming": "One-time job",
-    "proposalsLabel": "Compare proposals",
-    "proposalOne": {
-      "label": "Option 1",
-      "description": "Can inspect the indoor and outdoor units, clean the filters, and check the cooling issue first."
-    },
-    "proposalTwo": {
-      "label": "Option 2",
-      "description": "Available Friday afternoon and can explain any repair or part replacement needed before work begins."
+  "provider": {
+    "title": "Your skills deserve to be discovered.",
+    "description": "Build your professional presence, showcase your work, and connect with people looking for the services you offer.",
+    "action": "Start offering services",
+    "note": "Create your profile and get started with Loknibo.",
+    "learnMore": "Learn more"
+  },
+  "faq": {
+    "title": "A few things you might want to know.",
+    "items": {
+      "what": {
+        "question": "What is Loknibo?",
+        "answer": "Loknibo is a local marketplace for services in Bangladesh. It helps people who need work done find skilled professionals nearby, and helps professionals get discovered."
+      },
+      "find": {
+        "question": "How do I find someone for a job?",
+        "answer": "Search for the service you need and add your area, or browse categories. Then compare profiles, services, prices, and past work before you choose."
+      },
+      "pricing": {
+        "question": "How is pricing shown?",
+        "answer": "Each provider sets a price for every service they offer. A service can have a fixed price, a starting price, or be priced by quote once the provider understands the job."
+      },
+      "multiple": {
+        "question": "Can I request more than one service at once?",
+        "answer": "Yes. A single request can include several services, and you can see which providers offer the whole combination."
+      },
+      "categories": {
+        "question": "Can one provider offer different kinds of service?",
+        "answer": "Yes. Providers can offer services across several categories, each with its own price."
+      },
+      "account": {
+        "question": "Can I use one account to hire and to offer services?",
+        "answer": "Yes. One account works for both. You choose how you want to start when you sign up and can switch modes later from your profile."
+      },
+      "becomeProvider": {
+        "question": "How do I start offering services?",
+        "answer": "Create an account and choose to offer services. Then add the services you provide, the areas you cover, your prices, and examples of your work."
+      },
+      "work": {
+        "question": "Can I see a provider's previous work?",
+        "answer": "Providers can add photos and videos of their work to their profile, so you can see what they do before you get in touch."
+      },
+      "signup": {
+        "question": "How do I sign up?",
+        "answer": "Sign up with Google or with your email address and verify it. We then ask how you plan to use Loknibo, and you can add your location and phone number."
+      }
     }
   },
-  "cta": {
-    "title": "Your next task starts with the right connection.",
-    "description": "Whether you need a hand or have skills to share, Loknibo helps bring the two together.",
-    "findService": "Find a service",
-    "becomeProvider": "Become a provider"
+  "closing": {
+    "title": "Let's get that job done.",
+    "description": "Discover local professionals and find the help you need.",
+    "action": "Explore services"
   }
 }

@@ -8,13 +8,13 @@
   "privacy": "Privacy",
   "terms": "Terms",
   "public": {
-    "discover": "Discover",
+    "discover": "Explore services",
     "findServices": "Find Services",
     "howItWorks": "How it works",
-    "forProfessionals": "For professionals",
+    "forProfessionals": "Become a provider",
     "forProviders": "For Service Providers",
     "about": "About",
-    "login": "Log in",
+    "login": "Sign in",
     "getStarted": "Get started",
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
@@ -36,16 +36,18 @@
     }
   },
   "footer": {
-    "about": "Loknibo connects people who need services with skilled local service providers across Bangladesh.",
+    "about": "Loknibo helps people across Bangladesh discover skilled local professionals, and helps professionals get discovered.",
     "explore": "Explore",
-    "professionals": "For professionals",
+    "professionals": "For providers",
     "company": "Company",
     "legal": "Legal",
     "browseCategories": "Browse categories",
     "providerBenefits": "Provider benefits",
     "language": "Language",
     "theme": "Appearance",
-    "copyright": "Loknibo. Made for local connections."
+    "copyright": "Loknibo. Made for local connections.",
+    "createAccount": "Create an account",
+    "navigation": "Footer navigation"
   },
   "app": {
     "account": "Account",

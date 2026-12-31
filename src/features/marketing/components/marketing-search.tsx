@@ -1,25 +1,29 @@
 import { useRouter } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useId, useState } from "react";
 
 import { Location01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
 import { getLocalizedPath } from "@/i18n/locale-utils";
 import { useLocale } from "@/i18n/use-locale";
 
-type MarketingSearchProps = {
-  compact?: boolean;
-};
+const fieldClass =
+  "group/field relative flex min-w-0 flex-1 items-center gap-3 rounded-xl px-4 py-3 transition-colors hover:bg-muted/60 has-[input:focus-visible]:bg-muted/60 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring";
 
-export function MarketingSearch({ compact = false }: MarketingSearchProps) {
+const inputClass =
+  "w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80 sm:text-sm";
+
+// Service + area search. Submits to the seeker search page, the product's real
+// discovery surface. Discovery sits behind sign-in, so an anonymous visitor is
+// asked to log in first (the guard does not yet carry the query through).
+export function MarketingSearch({ className }: { className?: string }) {
   const { t } = useTranslation("marketing");
   const locale = useLocale();
   const router = useRouter();
-  const [service, setService] = useState("");
-  const [location, setLocation] = useState("");
+  const id = useId();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -29,60 +33,69 @@ export function MarketingSearch({ compact = false }: MarketingSearchProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const submittedService = String(formData.get("service") ?? "");
-    const submittedLocation = String(formData.get("location") ?? "");
+    const query = String(formData.get("q") ?? "").trim();
+    const area = String(formData.get("area") ?? "").trim();
     const search = new URLSearchParams();
-    if (submittedService.trim()) search.set("service", submittedService.trim());
-    if (submittedLocation.trim()) search.set("location", submittedLocation.trim());
-    const query = search.toString();
+    if (query) search.set("q", query);
+    if (area) search.set("area", area);
+    const queryString = search.toString();
     void router.navigate({
-      href: `${getLocalizedPath("/workers", locale)}${query ? `?${query}` : ""}`,
+      href: `${getLocalizedPath("/seeker/search", locale)}${queryString ? `?${queryString}` : ""}`,
     });
   };
 
   return (
     <form
-      className={`grid gap-2 rounded-2xl border border-border items-center bg-card p-2 shadow-lg sm:grid-cols-[1fr_0.75fr_auto] ${
-        compact ? "" : "w-full"
-      }`}
+      aria-label={t("search.label")}
+      className={cn(
+        "flex flex-col gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.18)] sm:flex-row sm:items-center dark:shadow-none",
+        className,
+      )}
       onSubmit={handleSubmit}
     >
-      <label className="relative block" htmlFor="marketing-service-search">
-        <span className="sr-only">{t("search.serviceLabel")}</span>
+      <div className={fieldClass}>
         <Icon
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+          className="size-5 shrink-0 text-muted-foreground"
           icon={Search01Icon}
         />
-        <Input
-          className="h-11 border-transparent bg-background pl-10 shadow-none"
-          id="marketing-service-search"
-          name="service"
-          onChange={(event) => setService(event.target.value)}
-          placeholder={t("search.servicePlaceholder")}
-          value={service}
-        />
-      </label>
-      <label
-        className="relative block border-t border-border sm:border-t-0 sm:border-l"
-        htmlFor="marketing-location-search"
-      >
-        <span className="sr-only">{t("search.locationLabel")}</span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <label className="text-xs font-medium text-foreground" htmlFor={`${id}-q`}>
+            {t("search.serviceLabel")}
+          </label>
+          <input
+            autoComplete="off"
+            className={inputClass}
+            id={`${id}-q`}
+            name="q"
+            placeholder={t("search.servicePlaceholder")}
+            type="text"
+          />
+        </div>
+      </div>
+      <span aria-hidden="true" className="mx-4 h-px bg-border sm:mx-0 sm:h-8 sm:w-px" />
+      <div className={fieldClass}>
         <Icon
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+          className="size-5 shrink-0 text-muted-foreground"
           icon={Location01Icon}
         />
-        <Input
-          className="h-11 border-transparent bg-background pl-10 shadow-none"
-          id="marketing-location-search"
-          name="location"
-          onChange={(event) => setLocation(event.target.value)}
-          placeholder={t("search.locationPlaceholder")}
-          value={location}
-        />
-      </label>
-      <Button className="h-11 px-6" disabled={!ready} type="submit">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <label className="text-xs font-medium text-foreground" htmlFor={`${id}-area`}>
+            {t("search.locationLabel")}
+          </label>
+          <input
+            autoComplete="address-level2"
+            className={inputClass}
+            id={`${id}-area`}
+            name="area"
+            placeholder={t("search.locationPlaceholder")}
+            type="text"
+          />
+        </div>
+      </div>
+      <Button className="h-12 px-6 sm:ms-1" disabled={!ready} size="lg" type="submit">
+        <Icon aria-hidden="true" data-icon="inline-start" icon={Search01Icon} />
         {t("search.submit")}
       </Button>
     </form>

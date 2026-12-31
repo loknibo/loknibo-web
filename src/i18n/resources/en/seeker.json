@@ -216,7 +216,9 @@
       "visit": "per visit",
       "hour": "per hour",
       "job": "per job"
-    }
+    },
+    "serviceCount_one": "{{count}} service",
+    "serviceCount_other": "{{count}} services"
   },
   "states": {
     "retry": "Try again",

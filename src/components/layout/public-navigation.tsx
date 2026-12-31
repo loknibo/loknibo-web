@@ -53,20 +53,21 @@ export function PublicNavigation() {
         <LokniboBrand />
         <nav aria-label={t("primary")} className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {navigationItems.map((item) => (
-              <li key={item.href}>
-                <LocalizedLink
-                  aria-label={t(`public.${item.label}`)}
-                  className="inline-flex min-h-9 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
-                  data-active-page={
-                    location.pathname === getLocalizedPath(item.href, locale) || undefined
-                  }
-                  to={item.href}
-                >
-                  {t(`public.${item.label}`)}
-                </LocalizedLink>
-              </li>
-            ))}
+            {navigationItems.map((item) => {
+              const active = location.pathname === getLocalizedPath(item.href, locale);
+              return (
+                <li key={item.href}>
+                  <LocalizedLink
+                    aria-current={active ? "page" : undefined}
+                    className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
+                    data-active-page={active || undefined}
+                    to={item.href}
+                  >
+                    {t(`public.${item.label}`)}
+                  </LocalizedLink>
+                </li>
+              );
+            })}
           </ul>
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
