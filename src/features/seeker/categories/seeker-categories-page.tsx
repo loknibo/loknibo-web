@@ -165,7 +165,11 @@ function TopRatedProviders() {
       </div>
 
       {isLoading ? (
-        <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
+        <div
+          aria-busy="true"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          role="status"
+        >
           <span className="sr-only">{t("common:loading")}</span>
           {[0, 1, 2].map((item) => (
             <ProviderCardSkeleton key={item} />
@@ -180,7 +184,7 @@ function TopRatedProviders() {
           title={t("seeker:states.providersErrorTitle")}
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {topRated.map((provider) => (
             <li key={provider.id}>
               <ProviderCard provider={provider} />

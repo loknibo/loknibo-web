@@ -95,7 +95,11 @@ export function SeekerSearchPage() {
 
       <div className="mt-8">
         {isLoading ? (
-          <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status">
+          <div
+            aria-busy="true"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            role="status"
+          >
             <span className="sr-only">{t("common:loading")}</span>
             {[0, 1, 2, 3, 4, 5].map((item) => (
               <ProviderCardSkeleton key={item} />
@@ -137,7 +141,7 @@ export function SeekerSearchPage() {
             <p className="mb-4 text-sm text-muted-foreground">
               {t("seeker:search.resultCount", { count: providers.length })}
             </p>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {providers.map((provider) => (
                 <li key={provider.id}>
                   <ProviderCard provider={provider} />

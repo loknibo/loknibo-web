@@ -468,7 +468,7 @@ function ProviderReviews({ provider, locale }: { provider: ProviderProfile; loca
           {provider.rating === null ? t("profile.noReviews") : t("profile.reviewsUnavailable")}
         </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {provider.reviews.map((review) => (
             <li className="rounded-3xl bg-muted/50 p-5" key={review.id}>
               <div className="flex items-center justify-between gap-2">
@@ -519,7 +519,7 @@ function RelatedProviders({ provider }: { provider: ProviderProfile }) {
       <h2 className="text-app-section mb-5" id="related-heading">
         {t("profile.relatedTitle")}
       </h2>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {related.map((item) => (
           <li key={item.id}>
             <ProviderCard provider={item} />
