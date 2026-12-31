@@ -6,9 +6,13 @@ test("persists the selected locale and uses English when none exists", async ({ 
   await page.goto("/");
   await expect(page).toHaveURL("/en");
   await expect(
-    page.getByRole("heading", { name: "Find trusted help for the things that matter." }),
+    page.getByRole("heading", { name: "Good work starts with the right person." }),
   ).toBeVisible();
-  expect(await page.evaluate((key) => localStorage.getItem(key), localePreferenceKey)).toBe("en");
+  // The preference is written on the client, so wait for hydration rather than
+  // reading storage as soon as the server-rendered heading appears.
+  await expect
+    .poll(() => page.evaluate((key) => localStorage.getItem(key), localePreferenceKey))
+    .toBe("en");
 
   await page.getByRole("combobox", { name: "Switch language" }).click();
   await page.getByRole("option", { name: "বাংলা", exact: true }).click();

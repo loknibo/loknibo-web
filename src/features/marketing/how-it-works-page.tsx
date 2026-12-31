@@ -1,89 +1,129 @@
+import { UserSwitchIcon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
 
-import { FaqList } from "./components/faq-list";
-import { FinalCta, MarketingHeading, SectionHeading } from "./components/page-primitives";
-import { Reveal } from "./components/reveal";
+import { Photo } from "@/components/common/photo";
+import { Icon } from "@/components/ui/icon";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
+import type { PhotoName } from "@/lib/photography";
+
+import { FaqSection } from "./components/faq-section";
+import { type NumberedStep, NumberedSteps } from "./components/numbered-steps";
+import { FinalCta, MarketingHeading } from "./components/page-primitives";
+
+const seekerStepKeys = ["account", "location", "find", "compare", "request", "done"] as const;
+const providerStepKeys = [
+  "account",
+  "mode",
+  "profile",
+  "services",
+  "areas",
+  "work",
+  "respond",
+] as const;
+const faqKeys = ["accounts", "location", "contact", "guarantee"] as const;
 
 export function HowItWorksPage() {
   const { t } = useTranslation("marketing");
-  const faqs = t("how.faq", { returnObjects: true });
-  const seekerSteps = t("how.steps.seeker", { returnObjects: true });
-  const providerSteps = t("how.steps.provider", { returnObjects: true });
+
+  const seekerSteps = seekerStepKeys.map((key) => ({
+    id: key,
+    title: t(`how.steps.seeker.${key}.title`),
+    description: t(`how.steps.seeker.${key}.description`),
+  }));
+  const providerSteps = providerStepKeys.map((key) => ({
+    id: key,
+    title: t(`how.steps.provider.${key}.title`),
+    description: t(`how.steps.provider.${key}.description`),
+  }));
 
   return (
     <>
-      <section className="site-container py-14 sm:py-20 lg:py-28">
+      <section aria-labelledby="how-heading" className="site-container pt-12 pb-12 sm:pt-20">
         <MarketingHeading
           align="center"
           description={t("how.heroDescription")}
+          id="how-heading"
           title={t("how.heroTitle")}
         />
       </section>
 
-      <section className="border-y border-border py-16 sm:py-24">
-        <div className="site-container">
-          <SectionHeading
-            description={t("how.comparisonDescription")}
-            title={t("how.comparisonTitle")}
-          />
-          <div className="mt-12 grid overflow-hidden rounded-2xl border border-border lg:grid-cols-2">
-            <JourneyColumn eyebrow={t("how.seekers")} steps={seekerSteps} tone="neutral" />
-            <JourneyColumn
-              className="border-t border-border lg:border-t-0 lg:border-l"
-              eyebrow={t("how.providers")}
+      <section className="site-container pb-20 sm:pb-28">
+        <Tabs className="gap-10" defaultValue="seeker">
+          <TabsList aria-label={t("how.journeyLabel")} className="mx-auto" size="lg">
+            <TabsTab value="seeker">{t("how.seekers")}</TabsTab>
+            <TabsTab value="provider">{t("how.providers")}</TabsTab>
+          </TabsList>
+          <TabsPanel value="seeker">
+            <Journey photo="electrician-outlet" steps={seekerSteps} title={t("how.seekerTitle")} />
+          </TabsPanel>
+          <TabsPanel value="provider">
+            <Journey
+              photo="woodworker-bench"
               steps={providerSteps}
-              tone="brand"
+              title={t("how.providerTitle")}
             />
+          </TabsPanel>
+        </Tabs>
+      </section>
+
+      <section aria-labelledby="account-heading" className="bg-muted/45 py-14 sm:py-16">
+        <div className="site-container flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-primary">
+            <Icon aria-hidden="true" className="size-6" icon={UserSwitchIcon} />
+          </span>
+          <div>
+            <h2
+              className="text-2xl font-semibold tracking-tight [&:lang(bn)]:tracking-normal"
+              id="account-heading"
+            >
+              {t("how.accountTitle")}
+            </h2>
+            <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">
+              {t("how.accountDescription")}
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="site-container py-16 sm:py-24">
-        <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
-          <SectionHeading title={t("common.faq")} />
-          <FaqList items={faqs} />
-        </div>
-      </section>
+      <FaqSection
+        items={faqKeys.map((key) => ({
+          id: key,
+          question: t(`how.faq.${key}.question`),
+          answer: t(`how.faq.${key}.answer`),
+        }))}
+        title={t("common.faq")}
+      />
 
       <FinalCta
-        description={t("how.heroDescription")}
+        description={t("discover.heroDescription")}
         primaryLabel={t("common.exploreServices")}
         primaryTo="/discover"
-        secondaryLabel={t("common.joinAsProfessional")}
-        secondaryTo="/auth/register"
-        title={t("common.startHere")}
+        secondaryLabel={t("common.startOffering")}
+        secondaryTo="/for-professionals"
+        title={t("discover.heroTitle")}
       />
     </>
   );
 }
 
-function JourneyColumn({
-  className = "",
-  eyebrow,
+function Journey({
+  photo,
   steps,
-  tone,
+  title,
 }: {
-  className?: string;
-  eyebrow: string;
-  steps: { description: string; title: string }[];
-  tone: "brand" | "neutral";
+  photo: PhotoName;
+  steps: NumberedStep[];
+  title: string;
 }) {
   return (
-    <div className={`${tone === "brand" ? "bg-brand-soft" : "bg-card"} p-6 sm:p-10 ${className}`}>
-      <h2 className="text-2xl font-semibold">{eyebrow}</h2>
-      <ol className="mt-8 border-t border-border">
-        {steps.map((step, index) => (
-          <li className="border-b border-border" key={step.title}>
-            <Reveal className="grid gap-4 py-6 sm:grid-cols-[2.5rem_1fr]">
-              <span className="text-sm font-medium text-primary">0{index + 1}</span>
-              <div>
-                <h3 className="text-lg font-medium">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
-              </div>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+      <div className="lg:sticky lg:top-28 lg:self-start">
+        <h2 className="text-section-title text-balance">{title}</h2>
+        <div className="photo-frame mt-8 hidden aspect-[4/3] rounded-3xl lg:block">
+          <Photo name={photo} sizes="(min-width: 1280px) 500px, 40vw" />
+        </div>
+      </div>
+      <NumberedSteps steps={steps} />
     </div>
   );
 }
