@@ -27,7 +27,7 @@ export function SeekerRequestsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{t("seeker:requests.heading")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("seeker:requests.subtitle")}</p>
         </div>
-        <LocalizedLink className={buttonVariants()} to="/seeker/requests/new">
+        <LocalizedLink className={buttonVariants({ size: "lg" })} to="/seeker/requests/new">
           <Icon aria-hidden="true" icon={PlusSignIcon} />
           <span className="hidden sm:inline">{t("seeker:requests.new")}</span>
         </LocalizedLink>
@@ -172,7 +172,7 @@ function EmptyState() {
         {t("requests.empty.body")}
       </p>
       <LocalizedLink
-        className={buttonVariants({ className: "mt-5", variant: "outline" })}
+        className={buttonVariants({ className: "mt-5", size: "lg", variant: "outline" })}
         to="/seeker/categories"
       >
         {t("requests.empty.cta")}

@@ -24,7 +24,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -102,9 +102,12 @@ export function SeekerProviderPage() {
           {t("seeker:profile.notFoundTitle")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("seeker:profile.notFound")}</p>
-        <Button className="mt-6" render={<LocalizedLink to="/seeker/search" />} variant="outline">
+        <LocalizedLink
+          className={buttonVariants({ className: "mt-6", size: "lg", variant: "outline" })}
+          to="/seeker/search"
+        >
           {t("seeker:profile.backToSearch")}
-        </Button>
+        </LocalizedLink>
       </div>
     );
   }
@@ -165,13 +168,12 @@ function ProviderProfileView({ provider, locale }: { provider: ProviderProfile; 
   );
 
   const requestButton = (fullWidth: boolean) => (
-    <Button
-      className={cn(fullWidth && "flex-1")}
-      render={<LocalizedLink to={`/seeker/requests/new?providerId=${provider.id}`} />}
-      size="lg"
+    <LocalizedLink
+      className={buttonVariants({ className: cn(fullWidth && "flex-1"), size: "lg" })}
+      to={`/seeker/requests/new?providerId=${provider.id}`}
     >
       {t("seeker:profile.requestService")}
-    </Button>
+    </LocalizedLink>
   );
 
   return (

@@ -77,7 +77,7 @@ export function SeekerRequestDetailsPage() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("seeker:requests.detail.notFound")}</p>
         <LocalizedLink
-          className={buttonVariants({ className: "mt-6", variant: "outline" })}
+          className={buttonVariants({ className: "mt-6", size: "lg", variant: "outline" })}
           to="/seeker/requests"
         >
           {t("seeker:requests.detail.back")}
