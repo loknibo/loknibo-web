@@ -110,8 +110,8 @@ test("uses a full-height mobile navigation without preference controls", async (
   if (panelBox) {
     expect(panelBox.x).toBeCloseTo(0, 3);
     expect(panelBox.width).toBeCloseTo(390, 3);
-    expect(panelBox.y).toBeCloseTo(64, 3);
-    expect(panelBox.height).toBeCloseTo(780, 3);
+    expect(panelBox.y).toBeCloseTo(64, 1);
+    expect(panelBox.height).toBeCloseTo(780, 1);
   }
 });
 

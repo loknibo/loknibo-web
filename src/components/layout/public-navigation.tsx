@@ -44,11 +44,18 @@ export function PublicNavigation() {
   return (
     <header
       className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
-        scrolled
-          ? "border-border bg-background/95 backdrop-blur-xl"
-          : "border-transparent bg-background"
+        scrolled ? "border-border" : "border-transparent"
       }`}
     >
+      {/* The blur lives on this layer, not the header: a backdrop-filter on the
+          header would make it the containing block for the fixed mobile menu,
+          shrinking the menu to the header's height once the page scrolls. */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 -z-10 transition-colors duration-200 ${
+          scrolled ? "bg-background/95 backdrop-blur-xl" : "bg-background"
+        }`}
+      />
       <div className="site-container flex min-h-16 items-center justify-between gap-4 lg:min-h-18">
         <LokniboBrand />
         <nav aria-label={t("primary")} className="hidden lg:block">
@@ -94,8 +101,18 @@ function MobileNavigation({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Lock page scroll while the menu is open. When a scrollbar takes up space,
+    // `scrollbar-gutter: stable` keeps that space reserved so hiding it does
+    // not widen the page and shift the layout. Overlay or hidden scrollbars
+    // take no space, and reserving a gutter there would shift it instead.
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousScrollbarGutter = root.style.scrollbarGutter;
+    const scrollbarTakesSpace = window.innerWidth > root.clientWidth;
+    root.style.overflow = "hidden";
+    if (scrollbarTakesSpace) {
+      root.style.scrollbarGutter = "stable";
+    }
     const firstLink = window.setTimeout(
       () => panelRef.current?.querySelector<HTMLAnchorElement>("a")?.focus(),
       0,
@@ -127,7 +144,8 @@ function MobileNavigation({ ready }: { ready: boolean }) {
     document.addEventListener("keydown", closeWithEscape);
     return () => {
       window.clearTimeout(firstLink);
-      document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousOverflow;
+      root.style.scrollbarGutter = previousScrollbarGutter;
       document.removeEventListener("keydown", closeWithEscape);
     };
   }, [open]);
