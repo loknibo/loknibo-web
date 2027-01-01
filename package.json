@@ -9,6 +9,7 @@
     "pnpm": ">=11.5.1"
   },
   "scripts": {
+    "prepare": "node scripts/setup-git-hooks.mjs",
     "dev": "vite dev --mode development --host 127.0.0.1 --port 3000",
     "build:dev": "pnpm check:env:dev && vite build --mode development",
     "build:prod": "pnpm check:env:prod && vite build --mode production",

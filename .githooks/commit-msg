@@ -1,0 +1,14 @@
+#!/bin/sh
+# Strips co-author trailers added by AI tools (Claude, Copilot) so GitHub
+# credits only the people who made the commit. Enabled by `pnpm install`,
+# which points core.hooksPath at this folder.
+message_file="$1"
+
+awk '
+  tolower($0) ~ /^co-authored-by:.*(claude|copilot|anthropic)/ { next }
+  { lines[++count] = $0 }
+  END {
+    while (count > 0 && lines[count] ~ /^[[:space:]]*$/) count--
+    for (i = 1; i <= count; i++) print lines[i]
+  }
+' "$message_file" > "$message_file.tmp" && mv "$message_file.tmp" "$message_file"
