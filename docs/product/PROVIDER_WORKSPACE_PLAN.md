@@ -285,6 +285,36 @@ Verified: `pnpm check` (Biome + tsc), `pnpm check:i18n`, `pnpm test` (298 passin
 rendered/visual and Playwright e2e verification of the provider flow (requires a running browser);
 recommend a manual pass or an e2e run before merge. Phases 2–7 remain as scoped above.
 
+## 11c. Phase 2 — Gigs — delivered
+
+Implemented on branch `feat/provider-workspace`, same discipline. A gig is the provider's own
+authored data, so CRUD and the draft→published→paused→archived lifecycle are genuine authoring
+operations — not the Open cross-actor state machines.
+
+- Gig domain (`src/features/provider/gigs`): `ProviderGig`, provider-local `GigPricingModel`
+  (richer than the seeker's 3-type enum) with a `toSeekerPricing` projection for later discovery —
+  the shared `PricingType`/`PriceUnit` are **not** widened (C4). `PROD`-guarded mock service
+  (local-persisted, CRUD + validated lifecycle transitions + publish-completeness gate), query
+  hooks, wizard schema, shared action hook. Unit-tested (18 cases: service, lifecycle, pricing
+  helpers, schema).
+- My Gigs list (`/provider/gigs`): search, status segmented control, category + sort selects, gig
+  cards with a contextual actions menu (view/edit/publish/pause/resume/duplicate/archive), archive
+  confirmation, honest empty states. Reuses `ProviderCover`, `formatTaka`, category i18n.
+- Create/edit wizard (`/provider/gigs/new`, `/provider/gigs/$gigId/edit`): 5 steps
+  (service → details → pricing → areas → review). Pricing supports a base price + unit, options
+  (variants), and additional charges. Review step shows live publish readiness; publishing is gated
+  on account phone verification **and** content completeness (enforced in the service too). Drafts
+  can always be saved incomplete.
+- Gig detail (`/provider/gigs/$gigId`): read view of pricing/options/charges, included/excluded,
+  service areas, with the same lifecycle actions.
+- Media upload is intentionally **not** authored yet (no storage boundary) — the data model carries
+  it for later; the editor never fabricates media, and edits preserve any existing media.
+
+Verified: `pnpm check` (Biome + tsc), `pnpm check:i18n`, `pnpm test` (316 passing), and a production
+`vite build` (client + server). **Not yet done:** rendered/visual and Playwright e2e verification of
+the gig flow (the auth + provider-onboarding gate must be driven in a live browser; not completed in
+this session). Recommend a manual visual pass or e2e run before merge. Phases 3–7 remain as scoped.
+
 ## 11. Risks to existing functionality
 
 - **Shared enum/type widening** (`PricingType`, `ProviderProfile`) can break seeker discovery,
