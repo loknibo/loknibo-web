@@ -151,7 +151,8 @@
       "load": "Something went wrong while loading your profile, try again"
     },
     "completeness": {
-      "title": "Profile completeness",
+      "title": "Complete your profile",
+      "subtitle": "A fuller profile helps people trust and reach you.",
       "progress": "{{done}} of {{total}} done",
       "complete": "Your profile is complete.",
       "items": {
@@ -161,7 +162,8 @@
         "address": "Add your address"
       },
       "status": {
-        "done": "Done"
+        "done": "Done",
+        "todo": "Not done yet"
       }
     },
     "personalHeading": "Personal details"
