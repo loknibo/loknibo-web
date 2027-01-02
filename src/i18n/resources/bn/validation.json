@@ -11,5 +11,15 @@
   "invalidOtp": "সঠিক OTP লিখুন।",
   "modeRequired": "আপনি কীভাবে শুরু করবেন তা বেছে নিন।",
   "areaTooShort": "কমপক্ষে ২টি অক্ষর লিখুন।",
-  "areaTooLong": "১২০টি অক্ষরের মধ্যে লিখুন।"
+  "areaTooLong": "১২০টি অক্ষরের মধ্যে লিখুন।",
+  "providerTypeRequired": "আপনি কীভাবে কাজ করেন তা বেছে নিন।",
+  "displayNameTooShort": "কমপক্ষে ২টি অক্ষর লিখুন।",
+  "displayNameTooLong": "৮০টি অক্ষরের মধ্যে লিখুন।",
+  "businessNameRequired": "আপনার ব্যবসার নাম লিখুন।",
+  "businessNameTooLong": "১২০টি অক্ষরের মধ্যে লিখুন।",
+  "bioTooLong": "৬০০টি অক্ষরের মধ্যে লিখুন।",
+  "workStyleRequired": "আপনি কীভাবে কাজ করেন তা বেছে নিন।",
+  "experienceRange": "বছরের পূর্ণ সংখ্যা লিখুন।",
+  "teamSizeRange": "একটি সঠিক টিম সংখ্যা লিখুন।",
+  "skillsTooLong": "২৪০টি অক্ষরের মধ্যে লিখুন।"
 }

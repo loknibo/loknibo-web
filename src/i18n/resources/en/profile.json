@@ -159,6 +159,9 @@
         "email": "Verify your email",
         "phone": "Add and verify a phone number",
         "address": "Add your address"
+      },
+      "status": {
+        "done": "Done"
       }
     },
     "personalHeading": "Personal details"

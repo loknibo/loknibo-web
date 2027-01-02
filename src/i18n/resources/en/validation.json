@@ -11,5 +11,15 @@
   "invalidOtp": "Enter a valid OTP.",
   "modeRequired": "Choose how you'll start.",
   "areaTooShort": "Enter at least 2 characters.",
-  "areaTooLong": "Use 120 characters or fewer."
+  "areaTooLong": "Use 120 characters or fewer.",
+  "providerTypeRequired": "Choose how you operate.",
+  "displayNameTooShort": "Enter at least 2 characters.",
+  "displayNameTooLong": "Use 80 characters or fewer.",
+  "businessNameRequired": "Enter your business name.",
+  "businessNameTooLong": "Use 120 characters or fewer.",
+  "bioTooLong": "Use 600 characters or fewer.",
+  "workStyleRequired": "Choose how you work.",
+  "experienceRange": "Enter a whole number of years.",
+  "teamSizeRange": "Enter a valid team size.",
+  "skillsTooLong": "Use 240 characters or fewer."
 }

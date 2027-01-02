@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "overview": {
+      "title": "Provider overview",
+      "description": "Your provider workspace: setup tasks, requests, jobs and gig performance."
+    },
+    "onboarding": {
+      "title": "Set up your provider profile",
+      "description": "Tell customers who you are and start offering your services on Loknibo."
+    },
+    "gigs": {
+      "title": "My gigs",
+      "description": "Create and manage the services you offer."
+    },
+    "requests": {
+      "title": "Requests",
+      "description": "Incoming customer requests and your quotations."
+    },
+    "jobs": {
+      "title": "Jobs",
+      "description": "Accepted work, schedules and completion."
+    },
+    "availability": {
+      "title": "Availability",
+      "description": "Set when you are available to work."
+    },
+    "profile": {
+      "title": "Provider profile",
+      "description": "Your public identity across all of your gigs."
+    },
+    "settings": {
+      "title": "Provider settings",
+      "description": "Account, notification and privacy preferences."
+    }
+  },
+  "onboarding": {
+    "title": "Set up your provider profile",
+    "subtitle": "A few quick details and your workspace is ready. You can refine everything later.",
+    "steps": {
+      "identity": "Identity",
+      "professional": "Experience",
+      "review": "Review"
+    },
+    "identity": {
+      "title": "Who are you offering services as?",
+      "description": "This is how customers will recognise you across your gigs.",
+      "typeLabel": "I operate as",
+      "typeIndividual": "Individual professional",
+      "typeIndividualDescription": "You offer services under your own name.",
+      "typeBusiness": "Service business",
+      "typeBusinessDescription": "You operate under a business or team name.",
+      "displayNameLabel": "Display name",
+      "displayNamePlaceholder": "e.g. Rahim Ahmed",
+      "displayNameHelp": "Shown on your profile and every gig.",
+      "businessNameLabel": "Business name",
+      "businessNamePlaceholder": "e.g. Ahmed Home Services",
+      "bioLabel": "Short introduction",
+      "bioPlaceholder": "Briefly describe the work you do and what sets you apart.",
+      "bioHelp": "Optional. You can add this later."
+    },
+    "professional": {
+      "title": "Your experience",
+      "description": "All optional — add what you can now and complete the rest anytime.",
+      "workStyleLabel": "How do you work?",
+      "solo": "On my own",
+      "soloDescription": "You handle jobs individually.",
+      "team": "With a team",
+      "teamDescription": "You work with others.",
+      "experienceLabel": "Years of experience",
+      "experiencePlaceholder": "e.g. 5",
+      "teamSizeLabel": "Team size",
+      "teamSizePlaceholder": "e.g. 4",
+      "skillsLabel": "Skills",
+      "skillsPlaceholder": "e.g. AC servicing, wiring, pipe repair",
+      "skillsHelp": "Separate skills with commas."
+    },
+    "review": {
+      "title": "Review and finish",
+      "description": "Confirm your details. You can edit everything from your profile later.",
+      "typeRow": "Operating as",
+      "nameRow": "Display name",
+      "businessRow": "Business name",
+      "bioRow": "Introduction",
+      "experienceRow": "Experience",
+      "experienceValue": "{{count}} years",
+      "workStyleRow": "Work style",
+      "teamRow": "Team size",
+      "teamValue": "{{count}} people",
+      "skillsRow": "Skills",
+      "none": "Not added"
+    },
+    "actions": {
+      "continue": "Continue",
+      "back": "Back",
+      "finish": "Finish setup"
+    },
+    "complete": {
+      "title": "You're all set",
+      "body": "Your provider workspace is ready. Create your first gig whenever you are.",
+      "enter": "Go to workspace"
+    },
+    "errors": {
+      "generic": "Something went wrong setting up your profile. Please try again."
+    }
+  },
+  "overview": {
+    "greeting": "Welcome, {{name}}",
+    "subtitle": "Here's what's happening in your provider workspace.",
+    "createGig": "Create a gig",
+    "setup": {
+      "title": "Finish setting up",
+      "description": "Complete these to start receiving work.",
+      "progress": "{{done}} of {{total}} done",
+      "required": "Required to publish",
+      "optional": "Recommended",
+      "items": {
+        "completeProfile": "Complete your profile",
+        "verifyPhone": "Verify your phone number",
+        "createGig": "Create your first gig",
+        "serviceAreas": "Add service areas",
+        "publishGig": "Publish your first gig"
+      }
+    },
+    "performance": {
+      "title": "Performance",
+      "publishedGigs": "Published gigs",
+      "requests": "Total requests",
+      "pendingQuotes": "Pending quotations",
+      "activeJobs": "Active jobs",
+      "completedJobs": "Completed jobs",
+      "rating": "Average rating",
+      "empty": "Figures appear here once you have activity. Nothing is estimated."
+    },
+    "requests": {
+      "title": "Requests",
+      "empty": "No requests yet. Publish a gig so customers can find you.",
+      "pending": "Request handling arrives with the requests workspace."
+    },
+    "jobs": {
+      "title": "Active jobs",
+      "empty": "No active jobs yet."
+    },
+    "gigs": {
+      "title": "Your gigs",
+      "empty": "You haven't created any gigs yet.",
+      "create": "Create your first gig"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "empty": "Activity from requests, jobs and reviews will show here."
+    }
+  },
+  "profile": {
+    "title": "Provider profile",
+    "description": "Your public identity across all of your gigs.",
+    "edit": "Edit profile",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saved": "Profile updated.",
+    "saveError": "Your changes could not be saved. Please try again.",
+    "sections": {
+      "identity": "Identity",
+      "professional": "Experience",
+      "verification": "Verification"
+    },
+    "fields": {
+      "type": "Operating as",
+      "typeIndividual": "Individual professional",
+      "typeBusiness": "Service business",
+      "displayName": "Display name",
+      "businessName": "Business name",
+      "bio": "Introduction",
+      "experience": "Years of experience",
+      "workStyle": "Work style",
+      "workStyleSolo": "Works individually",
+      "workStyleTeam": "Works with a team",
+      "teamSize": "Team size",
+      "skills": "Skills"
+    },
+    "empty": {
+      "bio": "No introduction added yet.",
+      "experience": "Not added",
+      "skills": "No skills added yet."
+    },
+    "verification": {
+      "description": "Verification is account-level and applies across all of your gigs.",
+      "phone": "Phone",
+      "identity": "Identity",
+      "business": "Business",
+      "statusVerified": "Verified",
+      "statusPending": "Pending",
+      "statusUnverified": "Not verified",
+      "phoneHint": "Verify your phone number before publishing a gig.",
+      "futureHint": "Coming soon — not required for the initial release.",
+      "verifyPhone": "Verify phone"
+    }
+  },
+  "inProgress": {
+    "badge": "In progress",
+    "body": "This part of the provider workspace is being built next. The plan and scope are set; the screen isn't wired yet."
+  }
+}

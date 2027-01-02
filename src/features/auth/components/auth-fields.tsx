@@ -64,6 +64,13 @@ export function AuthField({
 const validationErrorKeys = {
   areaTooLong: "areaTooLong",
   areaTooShort: "areaTooShort",
+  bioTooLong: "bioTooLong",
+  businessNameRequired: "businessNameRequired",
+  businessNameTooLong: "businessNameTooLong",
+  displayNameTooLong: "displayNameTooLong",
+  // biome-ignore lint/security/noSecrets: validation message key, not a credential.
+  displayNameTooShort: "displayNameTooShort",
+  experienceRange: "experienceRange",
   invalidEmail: "invalidEmail",
   invalidOtp: "invalidOtp",
   invalidPhone: "invalidPhone",
@@ -74,7 +81,11 @@ const validationErrorKeys = {
   passwordMismatch: "passwordMismatch",
   passwordNumberRequired: "passwordNumberRequired",
   passwordTooShort: "passwordTooShort",
+  providerTypeRequired: "providerTypeRequired",
   required: "required",
+  skillsTooLong: "skillsTooLong",
+  teamSizeRange: "teamSizeRange",
+  workStyleRequired: "workStyleRequired",
 } as const;
 
 export function useValidationErrorMessage() {
