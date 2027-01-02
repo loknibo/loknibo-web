@@ -425,6 +425,70 @@
       }
     }
   },
+  "availability": {
+    "title": "Availability",
+    "subtitle": "Set the hours you're available to work. Customers see this on your gigs.",
+    "save": "Save availability",
+    "saved": "Availability updated.",
+    "saveError": "Your availability could not be saved. Please try again.",
+    "weekly": {
+      "title": "Weekly hours",
+      "description": "Turn on the days you work and add one or more time ranges.",
+      "unavailable": "Unavailable",
+      "addSlot": "Add hours",
+      "removeSlot": "Remove time range",
+      "from": "From",
+      "to": "To",
+      "dayOn": "Toggle {{day}}"
+    },
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "daysShort": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "exceptions": {
+      "title": "Date exceptions",
+      "description": "Override specific dates — a day off or different hours for a holiday or event.",
+      "add": "Add a date",
+      "dateLabel": "Date",
+      "datePlaceholder": "Choose a date",
+      "typeLabel": "On this date",
+      "typeUnavailable": "Unavailable all day",
+      "typeCustom": "Different hours",
+      "noteLabel": "Note",
+      "notePlaceholder": "Optional, e.g. Eid holiday",
+      "remove": "Remove exception",
+      "empty": "No date exceptions. Your weekly hours apply every week.",
+      "unavailableBadge": "Unavailable"
+    },
+    "preview": {
+      "title": "Next 7 days",
+      "description": "How your weekly hours and exceptions combine, starting today.",
+      "closed": "Closed",
+      "today": "Today"
+    },
+    "errors": {
+      "invalidRange": "End time must be after start time.",
+      "overlap": "Time ranges can't overlap.",
+      "empty": "Add at least one time range, or turn the day off.",
+      "exceptionEmpty": "Add hours, or set the day to unavailable.",
+      "fix": "Fix the highlighted time ranges before saving."
+    },
+    "note": "Availability is provider-set. Enforcement against bookings happens on the server once the backend is connected."
+  },
   "inProgress": {
     "badge": "In progress",
     "body": "This part of the provider workspace is being built next. The plan and scope are set; the screen isn't wired yet."
