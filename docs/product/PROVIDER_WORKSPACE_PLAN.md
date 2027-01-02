@@ -315,6 +315,34 @@ Verified: `pnpm check` (Biome + tsc), `pnpm check:i18n`, `pnpm test` (316 passin
 the gig flow (the auth + provider-onboarding gate must be driven in a live browser; not completed in
 this session). Recommend a manual visual pass or e2e run before merge. Phases 3–7 remain as scoped.
 
+## 11d. Phase 3 — Availability — delivered
+
+Implemented on branch `feat/provider-workspace`, same discipline. Availability is the provider's own
+authored data (no cross-actor state machine): a weekly recurring schedule plus date overrides.
+
+- Availability domain (`src/features/provider/availability`): `ProviderAvailability` (a `WeeklyDay`
+  per `DayOfWeek` with `TimeRange` slots) + `AvailabilityException` (`unavailable` | `custom` slots
+  for a date). Week rendered Saturday-first for BD (`WEEK_DISPLAY_ORDER`). Pure validation helpers
+  (`slotsIssue`/`weeklyDayIssue`/`exceptionIssue`/`isAvailabilityValid`) shared by the UI and the
+  service. `PROD`-guarded mock service (local-persisted, Zod-validated on read, rejects invalid
+  schedules, assigns exception ids, clears slots for `unavailable`, sorts exceptions by date), query
+  hooks. Unit-tested (12 cases: slot/day/exception validation, service default/persist/reject/ids).
+- Availability editor (`/provider/availability`): per-day toggle (enabling seeds a default
+  09:00–17:00 range), add/remove multiple time ranges, date exceptions (day-off or custom hours with
+  an optional note), and a **Next 7 days** preview that combines weekly hours with exceptions.
+  Validation surfaces only on save (invalid range / overlap / empty enabled day) with a blocking
+  toast; a valid save persists and toasts success.
+- New shared `Switch` primitive (`src/components/ui/switch.tsx`) wrapping Base UI's switch, used for
+  the per-day toggles (accessible via `aria-labelledby`).
+- Gig-level availability overrides are intentionally **deferred** (gig `availabilityMode` stays
+  `inherit`); only the account schedule is authored here.
+
+Verified: `pnpm check` (Biome + tsc), `pnpm check:i18n` (14/14), `pnpm test` (328 passing), **and** a
+live rendered pass in the browser — signed in, switched to the provider workspace, completed provider
+onboarding, then exercised the availability page: weekly toggle seeds the default slot, the preview
+updates live with correct time formatting, and save shows the success toast and persists to the mock
+store. Phases 4–7 remain as scoped.
+
 ## 11. Risks to existing functionality
 
 - **Shared enum/type widening** (`PricingType`, `ProviderProfile`) can break seeker discovery,
