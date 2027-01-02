@@ -7,6 +7,7 @@ import {
   Edit02Icon,
   UserCircleIcon,
   UserMultiple02Icon,
+  ViewIcon,
   Wrench01Icon,
 } from "@hugeicons/core-free-icons";
 import { Controller, useForm } from "react-hook-form";
@@ -22,6 +23,7 @@ import { useValidationErrorMessage } from "@/features/auth/components/auth-field
 import { OnboardingChoiceCard } from "@/features/onboarding/components/onboarding-choice-card";
 
 import { ProviderTextArea, ProviderTextField } from "./components/provider-fields";
+import { ProviderLink } from "./components/provider-link";
 import { ProviderPage, ProviderPageHeader } from "./components/provider-page";
 import { useProviderIdentityQuery, useUpdateProviderIdentity } from "./hooks/use-provider-identity";
 import {
@@ -59,10 +61,19 @@ export function ProviderProfilePage() {
       <ProviderPageHeader
         actions={
           isEditing ? undefined : (
-            <Button onClick={() => setIsEditing(true)} variant="outline">
-              <Icon aria-hidden="true" icon={Edit02Icon} />
-              {t("profile.edit")}
-            </Button>
+            <>
+              <ProviderLink
+                className={buttonVariants({ variant: "outline" })}
+                to="/provider/profile/preview"
+              >
+                <Icon aria-hidden="true" icon={ViewIcon} />
+                {t("preview.open")}
+              </ProviderLink>
+              <Button onClick={() => setIsEditing(true)} variant="outline">
+                <Icon aria-hidden="true" icon={Edit02Icon} />
+                {t("profile.edit")}
+              </Button>
+            </>
           )
         }
         description={t("profile.description")}

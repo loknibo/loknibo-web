@@ -343,6 +343,44 @@ onboarding, then exercised the availability page: weekly toggle seeds the defaul
 updates live with correct time formatting, and save shows the success toast and persists to the mock
 store. Phases 4–7 remain as scoped.
 
+## 11e. Phase 4 — Public provider experience — delivered
+
+Implemented on branch `feat/provider-workspace`, same discipline. There is no backend linking the
+current provider's authored data into seeker discovery, and the seeker `ProviderProfile` read model
+(ratings, reviews, portfolio, offerings) has no source in this workspace. Fabricating one would
+violate the honesty rule, so Phase 4 is delivered as the one repo-disciplined slice: a **read-only
+"Public profile preview"** that composes the provider's *own* authored data into the public
+presentation.
+
+- New pure projection module (`src/features/provider/public-preview.ts`): `publishedGigs`,
+  `previewCategorySlugs`, `previewServiceAreas`, `groupGigsByCategory`, `previewCoverGig`,
+  `previewPrimaryCategorySlug`. Unit-tested (6 cases: published-only filter, distinct categories,
+  area union, category grouping, cover selection, primary-category theming).
+- Preview page (`/provider/profile/preview`, `ProviderPublicPreviewPage`): composes
+  `ProviderIdentity` + the provider's **published** gigs into a customer-facing card. Cover = first
+  published gig's image (`GigCover`) else the generated category banner; avatar/initials, name
+  (business name when set); category chips and service areas derived from published gigs; services
+  grouped by category with the shared gig price label; About from the identity bio. Honest empty
+  states throughout (no published gigs, no areas, no reviews) plus a "not discoverable" note when
+  nothing is published.
+- **Privacy:** no phone or address is rendered; an explicit note states they stay private until a
+  job is accepted (already a repo rule).
+- **Verification:** the `VerifiedBadge` shows **only** when `ProviderIdentity.verification.phone`
+  is genuinely `"verified"` (the single level wired for the initial release) — never inferred.
+- **Reviews:** no backend review source exists, so the section is an honest "no reviews yet" empty
+  state; ratings/counts are never fabricated.
+- Entry points: a "Preview public profile" link in the provider profile header and the existing
+  "Public profile" sidebar item; the preview links back to the profile. Profile route converted to a
+  directory (`profile/index` + `profile/preview`); route tree regenerated. New `provider` i18n keys
+  (`meta.profilePreview`, `preview.*`) in en + bn; SEO page key `providerProfilePreview`.
+
+Verified: `pnpm check` (Biome + tsc), `pnpm check:i18n` (14/14), `pnpm test` (336 passing), **and** a
+live rendered pass in the browser — signed in, switched to the provider workspace, and exercised the
+preview in both states: the reachable empty state (no published gigs → fallback banner, no verified
+badge since phone is unverified, honest empty sections) and, via temporary local mock data, the
+populated state (cover image, verified badge once phone is verified, category chips, grouped services
+with correct price labels, unioned service areas). Phases 5–7 remain as scoped.
+
 ## 11. Risks to existing functionality
 
 - **Shared enum/type widening** (`PricingType`, `ProviderProfile`) can break seeker discovery,

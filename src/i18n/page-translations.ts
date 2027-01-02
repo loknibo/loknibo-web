@@ -99,6 +99,10 @@ export const pageTranslationKeys = {
     title: "provider:meta.profile.title",
     description: "provider:meta.profile.description",
   },
+  providerProfilePreview: {
+    title: "provider:meta.profilePreview.title",
+    description: "provider:meta.profilePreview.description",
+  },
   providerSettings: {
     title: "provider:meta.settings.title",
     description: "provider:meta.settings.description",

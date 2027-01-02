@@ -40,6 +40,10 @@
       "title": "Provider profile",
       "description": "Your public identity across all of your gigs."
     },
+    "profilePreview": {
+      "title": "Public profile preview",
+      "description": "See how your profile appears to customers."
+    },
     "settings": {
       "title": "Provider settings",
       "description": "Account, notification and privacy preferences."
@@ -206,6 +210,28 @@
       "futureHint": "Coming soon — not required for the initial release.",
       "verifyPhone": "Verify phone"
     }
+  },
+  "preview": {
+    "open": "Preview public profile",
+    "title": "Public profile preview",
+    "subtitle": "This is how customers see you across your published gigs. Only published gigs appear.",
+    "backToProfile": "Back to profile",
+    "frameLabel": "Customer preview",
+    "privacyNote": "Your phone number and exact address stay private until you accept a job.",
+    "notDiscoverable": "You have no published gigs yet, so customers can't find you in search. Publish a gig to appear.",
+    "verified": "Verified",
+    "experience_one": "{{count}} year experience",
+    "experience_other": "{{count}} years experience",
+    "noReviewsShort": "No reviews yet",
+    "aboutTitle": "About",
+    "noAbout": "Add an introduction from your profile so customers know who you are.",
+    "servicesTitle": "Services",
+    "noServices": "Publish a gig and it appears here for customers to find.",
+    "coverageTitle": "Service areas",
+    "noCoverage": "Add service areas to your gigs so nearby customers can find you.",
+    "reviewsTitle": "Reviews",
+    "noReviewsTitle": "No reviews yet",
+    "noReviews": "Reviews from customers appear here once you complete jobs."
   },
   "gigs": {
     "title": "My gigs",
