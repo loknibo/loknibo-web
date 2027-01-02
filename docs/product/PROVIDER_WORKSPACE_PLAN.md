@@ -264,6 +264,27 @@ full `pnpm test` once at the end of a phase; update the decision log + checklist
   read model.
 - **Mode switch:** stays in the profile `WorkspaceSection`; not added to provider app chrome.
 
+## 11b. Phase 1 — delivered
+
+Implemented on branch `feat/provider-workspace`, built in the repo's discipline (mock-isolated,
+honest, no invented state machines):
+
+- `provider` i18n namespace (en + bn) and new shared `validation` keys.
+- `ProviderIdentity` domain, `PROD`-guarded mock service (resumable, local-persisted), and query
+  hooks (`src/features/provider`). Unit-tested (service + schemas).
+- Provider nav set added to the shared sidebar (no new shell, no bottom-nav).
+- Route skeleton under `/provider` with an onboarding gate; `gigs`/`requests`/`jobs`/
+  `availability`/`settings` render an honest "in progress" placeholder (later phases).
+- Resumable provider onboarding (identity + professional + review) reusing the onboarding
+  primitives.
+- Provider profile view/edit.
+- Dashboard overview: setup checklist computed only from real fields; empty states for
+  performance/requests/activity (no fabricated analytics).
+
+Verified: `pnpm check` (Biome + tsc), `pnpm check:i18n`, `pnpm test` (298 passing). **Not yet done:**
+rendered/visual and Playwright e2e verification of the provider flow (requires a running browser);
+recommend a manual pass or an e2e run before merge. Phases 2–7 remain as scoped above.
+
 ## 11. Risks to existing functionality
 
 - **Shared enum/type widening** (`PricingType`, `ProviderProfile`) can break seeker discovery,
