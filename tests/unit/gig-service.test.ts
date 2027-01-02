@@ -190,14 +190,16 @@ describe("gig pricing helpers", () => {
 });
 
 describe("gig form schema", () => {
-  it("requires a price or option for a priced model", () => {
+  it("accepts a minimal draft so an incomplete gig can be saved", () => {
+    // The form enforces structure only; publish completeness is a separate gate.
+    const result = gigFormSchema.safeParse(emptyGigFormValues("home-cleaning"));
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a malformed amount", () => {
     const result = gigFormSchema.safeParse({
       ...emptyGigFormValues("home-cleaning"),
-      title: "Deep clean",
-      shortDescription: "Short",
-      description: "Longer description",
-      pricingModel: "fixed",
-      price: "",
+      price: "12.999",
     });
     expect(result.success).toBe(false);
   });

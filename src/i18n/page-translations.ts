@@ -71,6 +71,18 @@ export const pageTranslationKeys = {
     title: "provider:meta.gigs.title",
     description: "provider:meta.gigs.description",
   },
+  providerGigNew: {
+    title: "provider:meta.gigNew.title",
+    description: "provider:meta.gigNew.description",
+  },
+  providerGigDetail: {
+    title: "provider:meta.gigDetail.title",
+    description: "provider:meta.gigDetail.description",
+  },
+  providerGigEdit: {
+    title: "provider:meta.gigEdit.title",
+    description: "provider:meta.gigEdit.description",
+  },
   providerRequests: {
     title: "provider:meta.requests.title",
     description: "provider:meta.requests.description",

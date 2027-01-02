@@ -12,6 +12,18 @@
       "title": "My gigs",
       "description": "Create and manage the services you offer."
     },
+    "gigNew": {
+      "title": "Create a gig",
+      "description": "Describe a service you offer and set your pricing."
+    },
+    "gigDetail": {
+      "title": "Gig details",
+      "description": "Review and manage one of your gigs."
+    },
+    "gigEdit": {
+      "title": "Edit gig",
+      "description": "Update the details of your gig."
+    },
     "requests": {
       "title": "Requests",
       "description": "Incoming customer requests and your quotations."

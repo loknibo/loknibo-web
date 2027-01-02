@@ -1,13 +1,6 @@
 import { z } from "zod";
 
-import type {
-  GigAdditionalCharge,
-  GigDraftInput,
-  GigPriceUnit,
-  GigPricingModel,
-  GigPricingVariant,
-  ProviderGig,
-} from "./types";
+import type { GigAdditionalCharge, GigDraftInput, GigPricingVariant, ProviderGig } from "./types";
 import { defaultUnitForModel, isPricedModel } from "./types";
 
 // Validation messages are keys resolved through the shared `validation` i18n
@@ -18,18 +11,12 @@ import { defaultUnitForModel, isPricedModel } from "./types";
 // strings and parsed to numbers by `buildGigDraftInput`.
 const amountPattern = /^\d{1,7}(\.\d{1,2})?$/;
 
-const gigPricingModelSchema: z.ZodType<GigPricingModel> = z.enum(
+const gigPricingModelSchema = z.enum(
   ["fixed", "starting", "hourly", "per_unit", "per_sqft", "inspection", "quote", "negotiable"],
   { message: "pricingModelRequired" },
 );
 
-const gigPriceUnitSchema: z.ZodType<GigPriceUnit> = z.enum([
-  "job",
-  "hour",
-  "unit",
-  "sqft",
-  "visit",
-]);
+const gigPriceUnitSchema = z.enum(["job", "hour", "unit", "sqft", "visit"]);
 
 const optionalAmount = z
   .string()
@@ -59,36 +46,25 @@ const additionalChargeFormSchema = z.object({
   note: z.string().trim().max(200, "chargeNoteTooLong").optional().or(z.literal("")),
 });
 
-export const gigFormSchema = z
-  .object({
-    serviceSlug: z.string().min(1, "serviceRequired"),
-    title: z.string().trim().min(3, "gigTitleTooShort").max(100, "gigTitleTooLong"),
-    shortDescription: z
-      .string()
-      .trim()
-      .min(1, "shortDescriptionRequired")
-      .max(160, "shortDescriptionTooLong"),
-    description: z.string().trim().min(1, "descriptionRequired").max(2000, "descriptionTooLong"),
-    included: z.string().trim().max(1000, "includedTooLong").optional().or(z.literal("")),
-    excluded: z.string().trim().max(1000, "excludedTooLong").optional().or(z.literal("")),
-    pricingModel: gigPricingModelSchema,
-    price: optionalAmount,
-    priceUnit: gigPriceUnitSchema.optional(),
-    variants: z.array(variantFormSchema).max(10, "tooManyVariants"),
-    additionalCharges: z.array(additionalChargeFormSchema).max(10, "tooManyCharges"),
-    serviceAreas: z.array(z.string().trim().min(1)).max(20, "tooManyServiceAreas"),
-  })
-  .superRefine((values, ctx) => {
-    // A priced model needs at least one amount: a base price or a priced
-    // variant. Quote/negotiable models carry no amount at all.
-    if (isPricedModel(values.pricingModel)) {
-      const hasBase = Boolean(values.price && amountPattern.test(values.price));
-      const hasVariant = values.variants.length > 0;
-      if (!hasBase && !hasVariant) {
-        ctx.addIssue({ code: "custom", message: "priceRequired", path: ["price"] });
-      }
-    }
-  });
+// The form validates structural correctness only: a gig must be tied to a
+// service, amounts must be well-formed, and text fields stay within length
+// limits. It does not require the fields that make a gig *publishable* (title,
+// descriptions, a price, a service area) — those are enforced separately by
+// `gigPublishingGaps`, so a provider can always save an incomplete draft.
+export const gigFormSchema = z.object({
+  serviceSlug: z.string().min(1, "serviceRequired"),
+  title: z.string().trim().max(100, "gigTitleTooLong"),
+  shortDescription: z.string().trim().max(160, "shortDescriptionTooLong"),
+  description: z.string().trim().max(2000, "descriptionTooLong"),
+  included: z.string().trim().max(1000, "includedTooLong").optional().or(z.literal("")),
+  excluded: z.string().trim().max(1000, "excludedTooLong").optional().or(z.literal("")),
+  pricingModel: gigPricingModelSchema,
+  price: optionalAmount,
+  priceUnit: gigPriceUnitSchema.optional(),
+  variants: z.array(variantFormSchema).max(10, "tooManyVariants"),
+  additionalCharges: z.array(additionalChargeFormSchema).max(10, "tooManyCharges"),
+  serviceAreas: z.array(z.string().trim().min(1)).max(20, "tooManyServiceAreas"),
+});
 
 export type GigFormValues = z.infer<typeof gigFormSchema>;
 

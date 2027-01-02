@@ -37,7 +37,6 @@ import { Route as LocaleOnboardingIndexRouteImport } from './routes/$locale/onbo
 import { Route as LocaleAuthenticatedAppIndexRouteImport } from './routes/$locale/_authenticated/app/index'
 import { Route as LocaleAuthenticatedProviderIndexRouteImport } from './routes/$locale/_authenticated/provider/index'
 import { Route as LocaleAuthenticatedProviderAvailabilityRouteImport } from './routes/$locale/_authenticated/provider/availability'
-import { Route as LocaleAuthenticatedProviderGigsRouteImport } from './routes/$locale/_authenticated/provider/gigs'
 import { Route as LocaleAuthenticatedProviderJobsRouteImport } from './routes/$locale/_authenticated/provider/jobs'
 import { Route as LocaleAuthenticatedProviderOnboardingRouteImport } from './routes/$locale/_authenticated/provider/onboarding'
 import { Route as LocaleAuthenticatedProviderProfileRouteImport } from './routes/$locale/_authenticated/provider/profile'
@@ -51,12 +50,16 @@ import { Route as LocalePublicJobsJobIdRouteImport } from './routes/$locale/_pub
 import { Route as LocalePublicLegalPrivacyRouteImport } from './routes/$locale/_public/legal/privacy'
 import { Route as LocalePublicLegalTermsRouteImport } from './routes/$locale/_public/legal/terms'
 import { Route as LocaleAuthGoogleCallbackRouteImport } from './routes/$locale/auth/google/callback'
+import { Route as LocaleAuthenticatedProviderGigsIndexRouteImport } from './routes/$locale/_authenticated/provider/gigs/index'
+import { Route as LocaleAuthenticatedProviderGigsNewRouteImport } from './routes/$locale/_authenticated/provider/gigs/new'
 import { Route as LocaleAuthenticatedSeekerCategoriesIndexRouteImport } from './routes/$locale/_authenticated/seeker/categories/index'
 import { Route as LocaleAuthenticatedSeekerCategoriesSlugRouteImport } from './routes/$locale/_authenticated/seeker/categories/$slug'
 import { Route as LocaleAuthenticatedSeekerProvidersProviderIdRouteImport } from './routes/$locale/_authenticated/seeker/providers/$providerId'
 import { Route as LocaleAuthenticatedSeekerRequestsIndexRouteImport } from './routes/$locale/_authenticated/seeker/requests/index'
 import { Route as LocaleAuthenticatedSeekerRequestsRequestIdRouteImport } from './routes/$locale/_authenticated/seeker/requests/$requestId'
 import { Route as LocaleAuthenticatedSeekerRequestsNewRouteImport } from './routes/$locale/_authenticated/seeker/requests/new'
+import { Route as LocaleAuthenticatedProviderGigsGigIdIndexRouteImport } from './routes/$locale/_authenticated/provider/gigs/$gigId/index'
+import { Route as LocaleAuthenticatedProviderGigsGigIdEditRouteImport } from './routes/$locale/_authenticated/provider/gigs/$gigId/edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -206,12 +209,6 @@ const LocaleAuthenticatedProviderAvailabilityRoute =
     path: '/availability',
     getParentRoute: () => LocaleAuthenticatedProviderRoute,
   } as any)
-const LocaleAuthenticatedProviderGigsRoute =
-  LocaleAuthenticatedProviderGigsRouteImport.update({
-    id: '/gigs',
-    path: '/gigs',
-    getParentRoute: () => LocaleAuthenticatedProviderRoute,
-  } as any)
 const LocaleAuthenticatedProviderJobsRoute =
   LocaleAuthenticatedProviderJobsRouteImport.update({
     id: '/jobs',
@@ -287,6 +284,18 @@ const LocaleAuthGoogleCallbackRoute =
     path: '/google/callback',
     getParentRoute: () => LocaleAuthRoute,
   } as any)
+const LocaleAuthenticatedProviderGigsIndexRoute =
+  LocaleAuthenticatedProviderGigsIndexRouteImport.update({
+    id: '/gigs/',
+    path: '/gigs/',
+    getParentRoute: () => LocaleAuthenticatedProviderRoute,
+  } as any)
+const LocaleAuthenticatedProviderGigsNewRoute =
+  LocaleAuthenticatedProviderGigsNewRouteImport.update({
+    id: '/gigs/new',
+    path: '/gigs/new',
+    getParentRoute: () => LocaleAuthenticatedProviderRoute,
+  } as any)
 const LocaleAuthenticatedSeekerCategoriesIndexRoute =
   LocaleAuthenticatedSeekerCategoriesIndexRouteImport.update({
     id: '/categories/',
@@ -323,6 +332,18 @@ const LocaleAuthenticatedSeekerRequestsNewRoute =
     path: '/requests/new',
     getParentRoute: () => LocaleAuthenticatedSeekerRoute,
   } as any)
+const LocaleAuthenticatedProviderGigsGigIdIndexRoute =
+  LocaleAuthenticatedProviderGigsGigIdIndexRouteImport.update({
+    id: '/gigs/$gigId/',
+    path: '/gigs/$gigId/',
+    getParentRoute: () => LocaleAuthenticatedProviderRoute,
+  } as any)
+const LocaleAuthenticatedProviderGigsGigIdEditRoute =
+  LocaleAuthenticatedProviderGigsGigIdEditRouteImport.update({
+    id: '/gigs/$gigId/edit',
+    path: '/gigs/$gigId/edit',
+    getParentRoute: () => LocaleAuthenticatedProviderRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -349,7 +370,6 @@ export interface FileRoutesByFullPath {
   '/$locale/': typeof LocalePublicIndexRoute
   '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
   '/$locale/provider/availability': typeof LocaleAuthenticatedProviderAvailabilityRoute
-  '/$locale/provider/gigs': typeof LocaleAuthenticatedProviderGigsRoute
   '/$locale/provider/jobs': typeof LocaleAuthenticatedProviderJobsRoute
   '/$locale/provider/onboarding': typeof LocaleAuthenticatedProviderOnboardingRoute
   '/$locale/provider/profile': typeof LocaleAuthenticatedProviderProfileRoute
@@ -365,12 +385,16 @@ export interface FileRoutesByFullPath {
   '/$locale/provider/': typeof LocaleAuthenticatedProviderIndexRoute
   '/$locale/seeker/': typeof LocaleAuthenticatedSeekerIndexRoute
   '/$locale/jobs/': typeof LocalePublicJobsIndexRoute
+  '/$locale/provider/gigs/new': typeof LocaleAuthenticatedProviderGigsNewRoute
   '/$locale/seeker/categories/$slug': typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
   '/$locale/seeker/providers/$providerId': typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
   '/$locale/seeker/requests/$requestId': typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
   '/$locale/seeker/requests/new': typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  '/$locale/provider/gigs/': typeof LocaleAuthenticatedProviderGigsIndexRoute
   '/$locale/seeker/categories/': typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
   '/$locale/seeker/requests/': typeof LocaleAuthenticatedSeekerRequestsIndexRoute
+  '/$locale/provider/gigs/$gigId/edit': typeof LocaleAuthenticatedProviderGigsGigIdEditRoute
+  '/$locale/provider/gigs/$gigId/': typeof LocaleAuthenticatedProviderGigsGigIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -392,7 +416,6 @@ export interface FileRoutesByTo {
   '/$locale/auth/verify-email': typeof LocaleAuthVerifyEmailRoute
   '/$locale/onboarding': typeof LocaleOnboardingIndexRoute
   '/$locale/provider/availability': typeof LocaleAuthenticatedProviderAvailabilityRoute
-  '/$locale/provider/gigs': typeof LocaleAuthenticatedProviderGigsRoute
   '/$locale/provider/jobs': typeof LocaleAuthenticatedProviderJobsRoute
   '/$locale/provider/onboarding': typeof LocaleAuthenticatedProviderOnboardingRoute
   '/$locale/provider/profile': typeof LocaleAuthenticatedProviderProfileRoute
@@ -408,12 +431,16 @@ export interface FileRoutesByTo {
   '/$locale/provider': typeof LocaleAuthenticatedProviderIndexRoute
   '/$locale/seeker': typeof LocaleAuthenticatedSeekerIndexRoute
   '/$locale/jobs': typeof LocalePublicJobsIndexRoute
+  '/$locale/provider/gigs/new': typeof LocaleAuthenticatedProviderGigsNewRoute
   '/$locale/seeker/categories/$slug': typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
   '/$locale/seeker/providers/$providerId': typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
   '/$locale/seeker/requests/$requestId': typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
   '/$locale/seeker/requests/new': typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  '/$locale/provider/gigs': typeof LocaleAuthenticatedProviderGigsIndexRoute
   '/$locale/seeker/categories': typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
   '/$locale/seeker/requests': typeof LocaleAuthenticatedSeekerRequestsIndexRoute
+  '/$locale/provider/gigs/$gigId/edit': typeof LocaleAuthenticatedProviderGigsGigIdEditRoute
+  '/$locale/provider/gigs/$gigId': typeof LocaleAuthenticatedProviderGigsGigIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -443,7 +470,6 @@ export interface FileRoutesById {
   '/$locale/_public/': typeof LocalePublicIndexRoute
   '/$locale/onboarding/': typeof LocaleOnboardingIndexRoute
   '/$locale/_authenticated/provider/availability': typeof LocaleAuthenticatedProviderAvailabilityRoute
-  '/$locale/_authenticated/provider/gigs': typeof LocaleAuthenticatedProviderGigsRoute
   '/$locale/_authenticated/provider/jobs': typeof LocaleAuthenticatedProviderJobsRoute
   '/$locale/_authenticated/provider/onboarding': typeof LocaleAuthenticatedProviderOnboardingRoute
   '/$locale/_authenticated/provider/profile': typeof LocaleAuthenticatedProviderProfileRoute
@@ -459,12 +485,16 @@ export interface FileRoutesById {
   '/$locale/_authenticated/provider/': typeof LocaleAuthenticatedProviderIndexRoute
   '/$locale/_authenticated/seeker/': typeof LocaleAuthenticatedSeekerIndexRoute
   '/$locale/_public/jobs/': typeof LocalePublicJobsIndexRoute
+  '/$locale/_authenticated/provider/gigs/new': typeof LocaleAuthenticatedProviderGigsNewRoute
   '/$locale/_authenticated/seeker/categories/$slug': typeof LocaleAuthenticatedSeekerCategoriesSlugRoute
   '/$locale/_authenticated/seeker/providers/$providerId': typeof LocaleAuthenticatedSeekerProvidersProviderIdRoute
   '/$locale/_authenticated/seeker/requests/$requestId': typeof LocaleAuthenticatedSeekerRequestsRequestIdRoute
   '/$locale/_authenticated/seeker/requests/new': typeof LocaleAuthenticatedSeekerRequestsNewRoute
+  '/$locale/_authenticated/provider/gigs/': typeof LocaleAuthenticatedProviderGigsIndexRoute
   '/$locale/_authenticated/seeker/categories/': typeof LocaleAuthenticatedSeekerCategoriesIndexRoute
   '/$locale/_authenticated/seeker/requests/': typeof LocaleAuthenticatedSeekerRequestsIndexRoute
+  '/$locale/_authenticated/provider/gigs/$gigId/edit': typeof LocaleAuthenticatedProviderGigsGigIdEditRoute
+  '/$locale/_authenticated/provider/gigs/$gigId/': typeof LocaleAuthenticatedProviderGigsGigIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -493,7 +523,6 @@ export interface FileRouteTypes {
     | '/$locale/'
     | '/$locale/onboarding/'
     | '/$locale/provider/availability'
-    | '/$locale/provider/gigs'
     | '/$locale/provider/jobs'
     | '/$locale/provider/onboarding'
     | '/$locale/provider/profile'
@@ -509,12 +538,16 @@ export interface FileRouteTypes {
     | '/$locale/provider/'
     | '/$locale/seeker/'
     | '/$locale/jobs/'
+    | '/$locale/provider/gigs/new'
     | '/$locale/seeker/categories/$slug'
     | '/$locale/seeker/providers/$providerId'
     | '/$locale/seeker/requests/$requestId'
     | '/$locale/seeker/requests/new'
+    | '/$locale/provider/gigs/'
     | '/$locale/seeker/categories/'
     | '/$locale/seeker/requests/'
+    | '/$locale/provider/gigs/$gigId/edit'
+    | '/$locale/provider/gigs/$gigId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -536,7 +569,6 @@ export interface FileRouteTypes {
     | '/$locale/auth/verify-email'
     | '/$locale/onboarding'
     | '/$locale/provider/availability'
-    | '/$locale/provider/gigs'
     | '/$locale/provider/jobs'
     | '/$locale/provider/onboarding'
     | '/$locale/provider/profile'
@@ -552,12 +584,16 @@ export interface FileRouteTypes {
     | '/$locale/provider'
     | '/$locale/seeker'
     | '/$locale/jobs'
+    | '/$locale/provider/gigs/new'
     | '/$locale/seeker/categories/$slug'
     | '/$locale/seeker/providers/$providerId'
     | '/$locale/seeker/requests/$requestId'
     | '/$locale/seeker/requests/new'
+    | '/$locale/provider/gigs'
     | '/$locale/seeker/categories'
     | '/$locale/seeker/requests'
+    | '/$locale/provider/gigs/$gigId/edit'
+    | '/$locale/provider/gigs/$gigId'
   id:
     | '__root__'
     | '/'
@@ -586,7 +622,6 @@ export interface FileRouteTypes {
     | '/$locale/_public/'
     | '/$locale/onboarding/'
     | '/$locale/_authenticated/provider/availability'
-    | '/$locale/_authenticated/provider/gigs'
     | '/$locale/_authenticated/provider/jobs'
     | '/$locale/_authenticated/provider/onboarding'
     | '/$locale/_authenticated/provider/profile'
@@ -602,12 +637,16 @@ export interface FileRouteTypes {
     | '/$locale/_authenticated/provider/'
     | '/$locale/_authenticated/seeker/'
     | '/$locale/_public/jobs/'
+    | '/$locale/_authenticated/provider/gigs/new'
     | '/$locale/_authenticated/seeker/categories/$slug'
     | '/$locale/_authenticated/seeker/providers/$providerId'
     | '/$locale/_authenticated/seeker/requests/$requestId'
     | '/$locale/_authenticated/seeker/requests/new'
+    | '/$locale/_authenticated/provider/gigs/'
     | '/$locale/_authenticated/seeker/categories/'
     | '/$locale/_authenticated/seeker/requests/'
+    | '/$locale/_authenticated/provider/gigs/$gigId/edit'
+    | '/$locale/_authenticated/provider/gigs/$gigId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -813,13 +852,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthenticatedProviderAvailabilityRouteImport
       parentRoute: typeof LocaleAuthenticatedProviderRoute
     }
-    '/$locale/_authenticated/provider/gigs': {
-      id: '/$locale/_authenticated/provider/gigs'
-      path: '/gigs'
-      fullPath: '/$locale/provider/gigs'
-      preLoaderRoute: typeof LocaleAuthenticatedProviderGigsRouteImport
-      parentRoute: typeof LocaleAuthenticatedProviderRoute
-    }
     '/$locale/_authenticated/provider/jobs': {
       id: '/$locale/_authenticated/provider/jobs'
       path: '/jobs'
@@ -911,6 +943,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthGoogleCallbackRouteImport
       parentRoute: typeof LocaleAuthRoute
     }
+    '/$locale/_authenticated/provider/gigs/': {
+      id: '/$locale/_authenticated/provider/gigs/'
+      path: '/gigs'
+      fullPath: '/$locale/provider/gigs/'
+      preLoaderRoute: typeof LocaleAuthenticatedProviderGigsIndexRouteImport
+      parentRoute: typeof LocaleAuthenticatedProviderRoute
+    }
+    '/$locale/_authenticated/provider/gigs/new': {
+      id: '/$locale/_authenticated/provider/gigs/new'
+      path: '/gigs/new'
+      fullPath: '/$locale/provider/gigs/new'
+      preLoaderRoute: typeof LocaleAuthenticatedProviderGigsNewRouteImport
+      parentRoute: typeof LocaleAuthenticatedProviderRoute
+    }
     '/$locale/_authenticated/seeker/categories/': {
       id: '/$locale/_authenticated/seeker/categories/'
       path: '/categories'
@@ -953,25 +999,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAuthenticatedSeekerRequestsNewRouteImport
       parentRoute: typeof LocaleAuthenticatedSeekerRoute
     }
+    '/$locale/_authenticated/provider/gigs/$gigId/': {
+      id: '/$locale/_authenticated/provider/gigs/$gigId/'
+      path: '/gigs/$gigId'
+      fullPath: '/$locale/provider/gigs/$gigId/'
+      preLoaderRoute: typeof LocaleAuthenticatedProviderGigsGigIdIndexRouteImport
+      parentRoute: typeof LocaleAuthenticatedProviderRoute
+    }
+    '/$locale/_authenticated/provider/gigs/$gigId/edit': {
+      id: '/$locale/_authenticated/provider/gigs/$gigId/edit'
+      path: '/gigs/$gigId/edit'
+      fullPath: '/$locale/provider/gigs/$gigId/edit'
+      preLoaderRoute: typeof LocaleAuthenticatedProviderGigsGigIdEditRouteImport
+      parentRoute: typeof LocaleAuthenticatedProviderRoute
+    }
   }
 }
 
 interface LocaleAuthenticatedProviderRouteChildren {
   LocaleAuthenticatedProviderAvailabilityRoute: typeof LocaleAuthenticatedProviderAvailabilityRoute
-  LocaleAuthenticatedProviderGigsRoute: typeof LocaleAuthenticatedProviderGigsRoute
   LocaleAuthenticatedProviderJobsRoute: typeof LocaleAuthenticatedProviderJobsRoute
   LocaleAuthenticatedProviderOnboardingRoute: typeof LocaleAuthenticatedProviderOnboardingRoute
   LocaleAuthenticatedProviderProfileRoute: typeof LocaleAuthenticatedProviderProfileRoute
   LocaleAuthenticatedProviderRequestsRoute: typeof LocaleAuthenticatedProviderRequestsRoute
   LocaleAuthenticatedProviderSettingsRoute: typeof LocaleAuthenticatedProviderSettingsRoute
   LocaleAuthenticatedProviderIndexRoute: typeof LocaleAuthenticatedProviderIndexRoute
+  LocaleAuthenticatedProviderGigsNewRoute: typeof LocaleAuthenticatedProviderGigsNewRoute
+  LocaleAuthenticatedProviderGigsIndexRoute: typeof LocaleAuthenticatedProviderGigsIndexRoute
+  LocaleAuthenticatedProviderGigsGigIdEditRoute: typeof LocaleAuthenticatedProviderGigsGigIdEditRoute
+  LocaleAuthenticatedProviderGigsGigIdIndexRoute: typeof LocaleAuthenticatedProviderGigsGigIdIndexRoute
 }
 
 const LocaleAuthenticatedProviderRouteChildren: LocaleAuthenticatedProviderRouteChildren =
   {
     LocaleAuthenticatedProviderAvailabilityRoute:
       LocaleAuthenticatedProviderAvailabilityRoute,
-    LocaleAuthenticatedProviderGigsRoute: LocaleAuthenticatedProviderGigsRoute,
     LocaleAuthenticatedProviderJobsRoute: LocaleAuthenticatedProviderJobsRoute,
     LocaleAuthenticatedProviderOnboardingRoute:
       LocaleAuthenticatedProviderOnboardingRoute,
@@ -983,6 +1045,14 @@ const LocaleAuthenticatedProviderRouteChildren: LocaleAuthenticatedProviderRoute
       LocaleAuthenticatedProviderSettingsRoute,
     LocaleAuthenticatedProviderIndexRoute:
       LocaleAuthenticatedProviderIndexRoute,
+    LocaleAuthenticatedProviderGigsNewRoute:
+      LocaleAuthenticatedProviderGigsNewRoute,
+    LocaleAuthenticatedProviderGigsIndexRoute:
+      LocaleAuthenticatedProviderGigsIndexRoute,
+    LocaleAuthenticatedProviderGigsGigIdEditRoute:
+      LocaleAuthenticatedProviderGigsGigIdEditRoute,
+    LocaleAuthenticatedProviderGigsGigIdIndexRoute:
+      LocaleAuthenticatedProviderGigsGigIdIndexRoute,
   }
 
 const LocaleAuthenticatedProviderRouteWithChildren =
