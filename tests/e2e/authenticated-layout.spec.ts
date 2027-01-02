@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
 const seekerUrlPattern = /\/en\/seeker$/;
-const providerUrlPattern = /\/en\/provider$/;
 const exploreUrlPattern = /\/en\/seeker\/categories$/;
 const requestsUrlPattern = /\/en\/seeker\/requests$/;
 const savedUrlPattern = /\/en\/seeker\/saved$/;
@@ -150,7 +149,7 @@ test("exposes an account menu with profile, settings, and guarded logout", async
   await expect(page).toHaveURL(loginUrlPattern);
 });
 
-test("switches workspace from the profile and lands on the provider placeholder", async ({
+test("switches workspace from the profile and is guided through provider onboarding", async ({
   page,
 }) => {
   await signIn(page);
@@ -164,15 +163,12 @@ test("switches workspace from the profile and lands on the provider placeholder"
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Switch" }).click();
 
-  // Provider mode is reserved: an honest coming-soon state, not a dashboard.
-  await expect(page).toHaveURL(providerUrlPattern);
+  // A first-time provider has no identity yet, so the workspace guard routes to
+  // provider onboarding rather than a fabricated dashboard.
+  await expect(page).toHaveURL(/\/en\/provider\/onboarding$/);
   await expect(
-    page.getByRole("heading", { name: "Service provider workspace is coming soon" }),
+    page.getByRole("heading", { name: "Who are you offering services as?" }),
   ).toBeVisible();
-
-  // Switching back returns to the seeker workspace.
-  await page.getByRole("button", { name: "Go to the seeker workspace" }).click();
-  await expect(page).toHaveURL(seekerUrlPattern);
 });
 
 test("uses a rounded left drawer for mobile navigation", async ({ page }) => {
