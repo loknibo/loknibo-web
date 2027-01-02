@@ -59,6 +59,38 @@ export const pageTranslationKeys = {
     title: "profile:provider.title",
     description: "profile:provider.description",
   },
+  providerOverview: {
+    title: "provider:meta.overview.title",
+    description: "provider:meta.overview.description",
+  },
+  providerOnboarding: {
+    title: "provider:meta.onboarding.title",
+    description: "provider:meta.onboarding.description",
+  },
+  providerGigs: {
+    title: "provider:meta.gigs.title",
+    description: "provider:meta.gigs.description",
+  },
+  providerRequests: {
+    title: "provider:meta.requests.title",
+    description: "provider:meta.requests.description",
+  },
+  providerJobs: {
+    title: "provider:meta.jobs.title",
+    description: "provider:meta.jobs.description",
+  },
+  providerAvailability: {
+    title: "provider:meta.availability.title",
+    description: "provider:meta.availability.description",
+  },
+  providerProfile: {
+    title: "provider:meta.profile.title",
+    description: "provider:meta.profile.description",
+  },
+  providerSettings: {
+    title: "provider:meta.settings.title",
+    description: "provider:meta.settings.description",
+  },
   register: {
     title: "auth:register.title",
     description: "auth:register.description",

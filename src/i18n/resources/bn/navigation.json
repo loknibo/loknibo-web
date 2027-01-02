@@ -75,7 +75,13 @@
       "saved": "সংরক্ষিত"
     },
     "provider": {
-      "overview": "সংক্ষিপ্ত পরিচিতি"
+      "overview": "সংক্ষিপ্ত পরিচিতি",
+      "gigs": "আমার গিগ",
+      "requests": "অনুরোধ",
+      "jobs": "জব",
+      "availability": "সহজলভ্যতা",
+      "profile": "প্রোফাইল",
+      "settings": "সেটিংস"
     }
   }
 }

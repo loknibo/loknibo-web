@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ProviderOnboardingInput } from "./types";
+import type { ProviderIdentity, ProviderIdentityPatch, ProviderOnboardingInput } from "./types";
 
 const experienceYearsPattern = /^\d{1,2}$/;
 const teamSizePattern = /^\d{1,3}$/;
@@ -103,5 +103,68 @@ export function buildOnboardingInput(
     worksIndividually,
     teamSize: !worksIndividually && professional.teamSize ? Number(professional.teamSize) : null,
     skills: parseSkills(professional.skills),
+  };
+}
+
+// The profile edit form validates every identity field at once. Rules mirror
+// the onboarding steps so a value accepted at onboarding stays valid on edit.
+export const providerProfileFormSchema = z
+  .object({
+    providerType: providerTypeSchema,
+    // biome-ignore lint/security/noSecrets: validation message keys, not credentials.
+    displayName: z.string().trim().min(2, "displayNameTooShort").max(80, "displayNameTooLong"),
+    businessName: z.string().trim().max(120, "businessNameTooLong").optional().or(z.literal("")),
+    bio: z.string().trim().max(600, "bioTooLong").optional().or(z.literal("")),
+    workStyle: providerWorkStyleSchema,
+    yearsOfExperience: z
+      .string()
+      .trim()
+      .optional()
+      .refine((value) => !value || experienceYearsPattern.test(value), "experienceRange"),
+    teamSize: z
+      .string()
+      .trim()
+      .optional()
+      .refine((value) => !value || teamSizePattern.test(value), "teamSizeRange"),
+    skills: z.string().trim().max(240, "skillsTooLong").optional().or(z.literal("")),
+  })
+  .superRefine((values, ctx) => {
+    if (values.providerType === "business" && !values.businessName?.trim()) {
+      ctx.addIssue({ code: "custom", message: "businessNameRequired", path: ["businessName"] });
+    }
+  });
+
+export type ProviderProfileFormValues = z.infer<typeof providerProfileFormSchema>;
+
+// Seeds the edit form from the stored identity, converting nulls/numbers to the
+// string form the inputs use.
+export function profileFormDefaults(identity: ProviderIdentity): ProviderProfileFormValues {
+  return {
+    providerType: identity.providerType,
+    displayName: identity.displayName,
+    businessName: identity.businessName ?? "",
+    bio: identity.bio ?? "",
+    workStyle: identity.worksIndividually ? "solo" : "team",
+    yearsOfExperience:
+      identity.yearsOfExperience === null ? "" : String(identity.yearsOfExperience),
+    teamSize: identity.teamSize === null ? "" : String(identity.teamSize),
+    skills: identity.skills.join(", "),
+  };
+}
+
+// Converts validated edit-form values into the service patch.
+export function buildIdentityPatch(values: ProviderProfileFormValues): ProviderIdentityPatch {
+  const worksIndividually = values.workStyle === "solo";
+
+  return {
+    providerType: values.providerType,
+    displayName: values.displayName.trim(),
+    businessName:
+      values.providerType === "business" ? (values.businessName?.trim() ?? null) || null : null,
+    bio: values.bio?.trim() ? values.bio.trim() : null,
+    worksIndividually,
+    yearsOfExperience: values.yearsOfExperience ? Number(values.yearsOfExperience) : null,
+    teamSize: !worksIndividually && values.teamSize ? Number(values.teamSize) : null,
+    skills: parseSkills(values.skills),
   };
 }

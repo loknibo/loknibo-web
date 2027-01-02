@@ -2,10 +2,15 @@ import { useRouterState } from "@tanstack/react-router";
 
 import {
   Bookmark01Icon,
+  BriefcaseBusinessIcon,
+  Calendar03Icon,
   Compass01Icon,
   DashboardSquare02Icon,
   Home09Icon,
+  PackageIcon,
+  Settings01Icon,
   Task01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -38,7 +43,17 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { stripLocalePrefix } from "@/i18n/locale-utils";
 
 type NavigationLabelKey =
-  "seeker.home" | "seeker.explore" | "seeker.requests" | "seeker.saved" | "provider.overview";
+  | "seeker.home"
+  | "seeker.explore"
+  | "seeker.requests"
+  | "seeker.saved"
+  | "provider.overview"
+  | "provider.gigs"
+  | "provider.requests"
+  | "provider.jobs"
+  | "provider.availability"
+  | "provider.profile"
+  | "provider.settings";
 
 type NavigationItem = {
   exact?: boolean;
@@ -78,6 +93,36 @@ const providerItems = [
     href: "/provider",
     icon: DashboardSquare02Icon,
     labelKey: "provider.overview",
+  },
+  {
+    href: "/provider/gigs",
+    icon: PackageIcon,
+    labelKey: "provider.gigs",
+  },
+  {
+    href: "/provider/requests",
+    icon: Task01Icon,
+    labelKey: "provider.requests",
+  },
+  {
+    href: "/provider/jobs",
+    icon: BriefcaseBusinessIcon,
+    labelKey: "provider.jobs",
+  },
+  {
+    href: "/provider/availability",
+    icon: Calendar03Icon,
+    labelKey: "provider.availability",
+  },
+  {
+    href: "/provider/profile",
+    icon: UserCircleIcon,
+    labelKey: "provider.profile",
+  },
+  {
+    href: "/provider/settings",
+    icon: Settings01Icon,
+    labelKey: "provider.settings",
   },
 ] as const satisfies readonly NavigationItem[];
 

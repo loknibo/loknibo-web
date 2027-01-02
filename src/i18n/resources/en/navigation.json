@@ -75,7 +75,13 @@
       "saved": "Saved"
     },
     "provider": {
-      "overview": "Overview"
+      "overview": "Overview",
+      "gigs": "My gigs",
+      "requests": "Requests",
+      "jobs": "Jobs",
+      "availability": "Availability",
+      "profile": "Profile",
+      "settings": "Settings"
     }
   }
 }
