@@ -195,6 +195,224 @@
       "verifyPhone": "Verify phone"
     }
   },
+  "gigs": {
+    "title": "My gigs",
+    "subtitle": "Create and manage the services you offer.",
+    "new": "Create a gig",
+    "searchPlaceholder": "Search your gigs",
+    "filters": {
+      "all": "All",
+      "draft": "Drafts",
+      "published": "Published",
+      "paused": "Paused",
+      "archived": "Archived",
+      "categoryLabel": "Category",
+      "allCategories": "All categories",
+      "sortLabel": "Sort by",
+      "sortRecent": "Recently updated",
+      "sortTitle": "Title (A–Z)",
+      "sortPriceLow": "Price: low to high",
+      "sortPriceHigh": "Price: high to low"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "count_one": "{{count}} gig",
+    "count_other": "{{count}} gigs",
+    "empty": {
+      "title": "No gigs yet",
+      "body": "A gig describes a service you offer, with its pricing. Create one and publish it so customers can find you.",
+      "action": "Create your first gig",
+      "noResultsTitle": "No matching gigs",
+      "noResultsBody": "No gigs match your current search or filters.",
+      "clear": "Clear filters"
+    },
+    "card": {
+      "noPrice": "Price on quotation",
+      "from": "From {{price}}",
+      "options_one": "{{count}} option",
+      "options_other": "{{count}} options"
+    },
+    "actions": {
+      "edit": "Edit",
+      "view": "View details",
+      "publish": "Publish",
+      "pause": "Pause",
+      "resume": "Resume",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "menu": "Gig actions"
+    },
+    "archiveConfirm": {
+      "title": "Archive this gig?",
+      "body": "Archiving removes the gig from customers. You can still find it in the archived filter, but it can't be republished.",
+      "confirm": "Archive",
+      "cancel": "Keep gig"
+    },
+    "toast": {
+      "published": "Gig published.",
+      "paused": "Gig paused.",
+      "resumed": "Gig resumed.",
+      "archived": "Gig archived.",
+      "duplicated": "Gig duplicated as a draft.",
+      "created": "Gig saved as a draft.",
+      "updated": "Gig updated.",
+      "error": "That action could not be completed. Please try again.",
+      "publishBlocked": "Complete the required details before publishing."
+    },
+    "detail": {
+      "back": "Back to gigs",
+      "includes": "What's included",
+      "excludes": "Not included",
+      "pricing": "Pricing",
+      "options": "Options",
+      "charges": "Additional charges",
+      "chargeOptional": "Optional add-on",
+      "chargeConditional": "Only if needed",
+      "serviceAreas": "Service areas",
+      "noAreas": "No service areas added.",
+      "noPrice": "Price on quotation"
+    },
+    "editor": {
+      "newTitle": "Create a gig",
+      "editTitle": "Edit gig",
+      "newSubtitle": "Describe a service you offer. Save a draft anytime; publish when it's ready.",
+      "editSubtitle": "Update the details of this gig.",
+      "saveDraft": "Save draft",
+      "publish": "Publish gig",
+      "saveChanges": "Save changes",
+      "cancel": "Cancel",
+      "next": "Continue",
+      "back": "Back",
+      "stepProgress": "Step {{current}} of {{total}}",
+      "steps": {
+        "service": "Service",
+        "details": "Details",
+        "pricing": "Pricing",
+        "areas": "Areas",
+        "review": "Review"
+      },
+      "service": {
+        "title": "What service is this gig for?",
+        "description": "Pick the closest match. This decides where your gig appears in search.",
+        "categoryLabel": "Category",
+        "serviceLabel": "Service",
+        "selectCategory": "Select a category",
+        "selectService": "Select a service",
+        "categoryFirst": "Choose a category first."
+      },
+      "details": {
+        "title": "Describe your gig",
+        "titleLabel": "Gig title",
+        "titlePlaceholder": "e.g. Split AC servicing and gas refill",
+        "titleHelp": "A clear, specific title customers will search for.",
+        "shortLabel": "Short description",
+        "shortPlaceholder": "One line customers see in search results.",
+        "descriptionLabel": "Full description",
+        "descriptionPlaceholder": "Explain what the service covers, your process and anything customers should know.",
+        "includedLabel": "What's included",
+        "includedPlaceholder": "Optional. List what the price covers.",
+        "excludedLabel": "Not included",
+        "excludedPlaceholder": "Optional. List anything charged separately or out of scope."
+      },
+      "pricing": {
+        "title": "Set your pricing",
+        "description": "Choose how you charge. You can add options and extra charges.",
+        "modelLabel": "Pricing type",
+        "modelGroup": "Charge model",
+        "quoteGroup": "No set price",
+        "models": {
+          "fixed": "Fixed price",
+          "starting": "Starting from",
+          "hourly": "Hourly rate",
+          "per_unit": "Per unit",
+          "per_sqft": "Per square foot",
+          "inspection": "Inspection fee",
+          "quote": "Price on quotation",
+          "negotiable": "Negotiable"
+        },
+        "modelHelp": {
+          "fixed": "One set price for the whole job.",
+          "starting": "A base price; the final amount depends on the job.",
+          "hourly": "Charged by the hour.",
+          "per_unit": "Charged per item or unit.",
+          "per_sqft": "Charged per square foot.",
+          "inspection": "A fee to inspect before quoting the full job.",
+          "quote": "No advertised price; you quote after seeing the request.",
+          "negotiable": "Open to negotiation with the customer."
+        },
+        "priceLabel": "Amount (৳)",
+        "pricePlaceholder": "e.g. 1500",
+        "unitLabel": "Per",
+        "units": {
+          "job": "job",
+          "hour": "hour",
+          "unit": "unit",
+          "sqft": "sq ft",
+          "visit": "visit"
+        },
+        "variants": {
+          "title": "Options",
+          "description": "Offer tiers or variations at different prices. Optional.",
+          "add": "Add an option",
+          "nameLabel": "Option name",
+          "namePlaceholder": "e.g. 1.5 ton AC",
+          "descriptionLabel": "Description",
+          "descriptionPlaceholder": "Optional",
+          "amountLabel": "Amount (৳)",
+          "remove": "Remove option"
+        },
+        "charges": {
+          "title": "Additional charges",
+          "description": "Extra charges a customer may incur. Optional.",
+          "add": "Add a charge",
+          "nameLabel": "Charge name",
+          "namePlaceholder": "e.g. Spare parts",
+          "amountLabel": "Amount (৳)",
+          "kindLabel": "When it applies",
+          "kindOptional": "Optional add-on",
+          "kindConditional": "Only if needed",
+          "noteLabel": "Note",
+          "notePlaceholder": "Optional",
+          "remove": "Remove charge"
+        }
+      },
+      "areas": {
+        "title": "Where do you offer this?",
+        "description": "Add the areas you serve for this gig. Map-based service areas will expand in a later update.",
+        "label": "Service area",
+        "placeholder": "Type an area and press Enter",
+        "add": "Add",
+        "empty": "No areas added yet.",
+        "remove": "Remove {{area}}"
+      },
+      "review": {
+        "title": "Review your gig",
+        "description": "Check everything, then save a draft or publish.",
+        "noPrice": "Price on quotation",
+        "readyTitle": "Ready to publish",
+        "readyBody": "This gig meets the publishing requirements.",
+        "missingTitle": "Before you can publish",
+        "missing": {
+          "service": "Choose a service",
+          "title": "Add a title",
+          "shortDescription": "Add a short description",
+          "description": "Add a full description",
+          "pricing": "Add a price",
+          "serviceAreas": "Add at least one service area",
+          "phone": "Verify your phone number"
+        }
+      },
+      "errors": {
+        "generic": "Your gig could not be saved. Please try again.",
+        "loadFailed": "This gig could not be loaded.",
+        "notFound": "Gig not found."
+      }
+    }
+  },
   "inProgress": {
     "badge": "In progress",
     "body": "This part of the provider workspace is being built next. The plan and scope are set; the screen isn't wired yet."
