@@ -164,11 +164,10 @@ const allowedTransitions: Record<GigStatus, readonly GigStatus[]> = {
   archived: [],
 };
 
-// The authored content fields, excluding media (not authored here yet) and the
-// service-owned id/status/timestamps.
+// The authored content fields, excluding the service-owned id/status/timestamps.
 type NormalizedGigContent = Omit<
   ProviderGig,
-  "id" | "status" | "createdAt" | "updatedAt" | "publishedAt" | "media" | "coverMediaId"
+  "id" | "status" | "createdAt" | "updatedAt" | "publishedAt"
 >;
 
 function normalizeInput(input: GigDraftInput): NormalizedGigContent {
@@ -181,6 +180,12 @@ function normalizeInput(input: GigDraftInput): NormalizedGigContent {
   }
 
   const priced = isPricedModel(input.pricingModel);
+  // The cover must reference a media item actually present; otherwise fall back
+  // to the first item (or null) so a dangling id can never be persisted.
+  const coverMediaId =
+    input.coverMediaId && input.media.some((item) => item.id === input.coverMediaId)
+      ? input.coverMediaId
+      : (input.media[0]?.id ?? null);
 
   return {
     serviceSlug: catalogEntry.slug,
@@ -196,6 +201,8 @@ function normalizeInput(input: GigDraftInput): NormalizedGigContent {
     priceUnit: priced ? input.priceUnit : null,
     variants: priced ? input.variants : [],
     additionalCharges: input.additionalCharges,
+    media: input.media,
+    coverMediaId,
     serviceAreas: input.serviceAreas,
     availabilityMode: input.availabilityMode,
   };
@@ -238,8 +245,6 @@ export function createMockGigService({
       const gig: ProviderGig = {
         id: createId("gig"),
         ...normalizeInput(input),
-        media: [],
-        coverMediaId: null,
         status: "draft",
         createdAt: now,
         updatedAt: now,

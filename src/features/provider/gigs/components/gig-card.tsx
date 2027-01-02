@@ -18,12 +18,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
-import { ProviderCover } from "@/features/seeker/components/provider-cover";
 
 import { ProviderLink } from "../../components/provider-link";
 import { useGigPriceLabel } from "../gig-display";
 import type { GigStatus, ProviderGig } from "../types";
 
+import { GigCover } from "./gig-cover";
 import { GigStatusBadge } from "./gig-status-badge";
 
 export type GigCardProps = {
@@ -54,10 +54,7 @@ export function GigCard({
 
   return (
     <li className="group relative flex gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-border/80 sm:p-5">
-      <ProviderCover
-        categorySlug={gig.categorySlug}
-        className="hidden h-24 w-28 shrink-0 rounded-xl sm:block"
-      />
+      <GigCover className="hidden h-24 w-28 shrink-0 rounded-xl sm:block" gig={gig} />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-2">

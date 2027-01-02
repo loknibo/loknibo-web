@@ -163,7 +163,7 @@
     }
   },
   "profile": {
-    "title": "Provider profile",
+    "title": "Public profile",
     "description": "Your public identity across all of your gigs.",
     "edit": "Edit profile",
     "save": "Save changes",
@@ -299,6 +299,8 @@
       "cancel": "Cancel",
       "next": "Continue",
       "back": "Back",
+      "exitToGig": "Back to gig",
+      "exitToList": "Back to gigs",
       "stepProgress": "Step {{current}} of {{total}}",
       "steps": {
         "service": "Service",
@@ -318,6 +320,17 @@
       },
       "details": {
         "title": "Describe your gig",
+        "cover": {
+          "label": "Cover image",
+          "help": "Optional. A clear photo of your work shown on the gig card and page. JPG, PNG or WebP, up to 2 MB.",
+          "add": "Add a cover image",
+          "change": "Change",
+          "remove": "Remove cover image",
+          "previewAlt": "Gig cover preview",
+          "coverType": "Use a JPG, PNG or WebP image.",
+          "coverSize": "That image is too large. Use one under 2 MB.",
+          "readError": "That image couldn't be read. Try another file."
+        },
         "titleLabel": "Gig title",
         "titlePlaceholder": "e.g. Split AC servicing and gas refill",
         "titleHelp": "A clear, specific title customers will search for.",

@@ -110,9 +110,11 @@ export type ProviderGig = {
 
 // Everything the client authors for a gig. Status, timestamps and id are
 // service-owned. Category/subcategory are derived from the chosen catalog
-// service by the service boundary, so the client cannot mislabel a gig. Media
-// is not authored here yet (upload is a documented backend gap), so create
-// defaults it empty and update leaves any existing media untouched.
+// service by the service boundary, so the client cannot mislabel a gig. The
+// cover image is held in `media` as a data URL (the mock stand-in for object
+// storage — see `GigMedia`); `coverMediaId` points at the entry used as the
+// card/detail banner. Real upload, validation and optimized delivery remain
+// documented backend gaps.
 export type GigDraftInput = {
   serviceSlug: string;
   title: string;
@@ -125,6 +127,8 @@ export type GigDraftInput = {
   priceUnit: GigPriceUnit | null;
   variants: GigPricingVariant[];
   additionalCharges: GigAdditionalCharge[];
+  media: GigMedia[];
+  coverMediaId: string | null;
   serviceAreas: string[];
   availabilityMode: GigAvailabilityMode;
 };

@@ -1,7 +1,45 @@
 import { z } from "zod";
 
-import type { GigAdditionalCharge, GigDraftInput, GigPricingVariant, ProviderGig } from "./types";
+import type {
+  GigAdditionalCharge,
+  GigDraftInput,
+  GigMedia,
+  GigPricingVariant,
+  ProviderGig,
+} from "./types";
 import { defaultUnitForModel, isPricedModel } from "./types";
+
+// Cover image upload constraints. The mock holds the image as a data URL (see
+// `GigMedia`); real object-storage upload and optimization are backend gaps.
+const coverAllowedTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+const coverMaxBytes = 2 * 1024 * 1024;
+
+export type CoverImageError = "coverType" | "coverSize";
+
+export function validateCoverImageFile(file: File): CoverImageError | null {
+  if (!coverAllowedTypes.includes(file.type as (typeof coverAllowedTypes)[number])) {
+    return "coverType";
+  }
+  if (file.size > coverMaxBytes) {
+    return "coverSize";
+  }
+  return null;
+}
+
+export function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(reader.result as string));
+    reader.addEventListener("error", () => reject(reader.error ?? new Error("read-failed")));
+    reader.readAsDataURL(file);
+  });
+}
+
+const coverMediaSchema = z.object({
+  id: z.string(),
+  dataUrl: z.string(),
+  name: z.string(),
+});
 
 // Validation messages are keys resolved through the shared `validation` i18n
 // namespace (see `useValidationErrorMessage`). Keep new keys registered there
@@ -63,6 +101,7 @@ export const gigFormSchema = z.object({
   priceUnit: gigPriceUnitSchema.optional(),
   variants: z.array(variantFormSchema).max(10, "tooManyVariants"),
   additionalCharges: z.array(additionalChargeFormSchema).max(10, "tooManyCharges"),
+  cover: coverMediaSchema.nullable(),
   serviceAreas: z.array(z.string().trim().min(1)).max(20, "tooManyServiceAreas"),
 });
 
@@ -81,8 +120,15 @@ export function emptyGigFormValues(serviceSlug = ""): GigFormValues {
     priceUnit: "job",
     variants: [],
     additionalCharges: [],
+    cover: null,
     serviceAreas: [],
   };
+}
+
+// The gig's cover media item, if one is set (or the first media item as a
+// fallback for legacy records that never recorded a cover id).
+function gigCover(gig: ProviderGig): GigMedia | null {
+  return gig.media.find((item) => item.id === gig.coverMediaId) ?? gig.media[0] ?? null;
 }
 
 // Seeds the edit form from a stored gig, converting numbers/nulls to the string
@@ -110,6 +156,7 @@ export function gigFormDefaults(gig: ProviderGig): GigFormValues {
       kind: charge.kind,
       note: charge.note ?? "",
     })),
+    cover: gigCover(gig),
     serviceAreas: [...gig.serviceAreas],
   };
 }
@@ -152,6 +199,8 @@ export function buildGigDraftInput(values: GigFormValues): GigDraftInput {
     priceUnit: priced ? (values.priceUnit ?? null) : null,
     variants: priced ? values.variants.map(toVariant) : [],
     additionalCharges: values.additionalCharges.map(toCharge),
+    media: values.cover ? [values.cover] : [],
+    coverMediaId: values.cover?.id ?? null,
     serviceAreas: values.serviceAreas.map((area) => area.trim()).filter(Boolean),
     availabilityMode: "inherit",
   };

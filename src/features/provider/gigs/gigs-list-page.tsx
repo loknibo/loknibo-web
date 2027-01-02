@@ -70,9 +70,21 @@ function sortGigs(gigs: ProviderGig[], sort: SortOption): ProviderGig[] {
   }
 }
 
+const sortOptions: SortOption[] = ["recent", "title", "priceLow", "priceHigh"];
+
 export function GigsListPage() {
   const { t } = useTranslation("provider");
+  const { t: tSeeker } = useTranslation("seeker");
   const { data: gigs, isLoading } = useGigsQuery();
+
+  // Resolved sort labels, so the trigger shows the label (not the raw value)
+  // and the list stays a single source of option text.
+  const sortLabels: Record<SortOption, string> = {
+    recent: t("gigs.filters.sortRecent"),
+    title: t("gigs.filters.sortTitle"),
+    priceLow: t("gigs.filters.sortPriceLow"),
+    priceHigh: t("gigs.filters.sortPriceHigh"),
+  };
   const { changeStatus, duplicateGig, actionPending } = useGigActions();
 
   const [search, setSearch] = useState("");
@@ -178,7 +190,15 @@ export function GigsListPage() {
                     value={categoryFilter}
                   >
                     <SelectTrigger aria-label={t("gigs.filters.categoryLabel")} size="sm">
-                      <SelectValue />
+                      <SelectValue>
+                        {(value) =>
+                          value && value !== "all"
+                            ? tSeeker(`categories.items.${value}`, {
+                                defaultValue: value as string,
+                              })
+                            : t("gigs.filters.allCategories")
+                        }
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
@@ -194,14 +214,17 @@ export function GigsListPage() {
                   value={sort}
                 >
                   <SelectTrigger aria-label={t("gigs.filters.sortLabel")} size="sm">
-                    <SelectValue />
+                    <SelectValue>
+                      {(value) => sortLabels[(value as SortOption | null) ?? "recent"]}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="recent">{t("gigs.filters.sortRecent")}</SelectItem>
-                      <SelectItem value="title">{t("gigs.filters.sortTitle")}</SelectItem>
-                      <SelectItem value="priceLow">{t("gigs.filters.sortPriceLow")}</SelectItem>
-                      <SelectItem value="priceHigh">{t("gigs.filters.sortPriceHigh")}</SelectItem>
+                      {sortOptions.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {sortLabels[option]}
+                        </SelectItem>
+                      ))}
                     </SelectGroup>
                   </SelectContent>
                 </Select>

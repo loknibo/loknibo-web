@@ -43,6 +43,8 @@ function draft(overrides: Partial<GigDraftInput> = {}): GigDraftInput {
     priceUnit: "job",
     variants: [],
     additionalCharges: [],
+    media: [],
+    coverMediaId: null,
     serviceAreas: ["Dhanmondi"],
     availabilityMode: "inherit",
     ...overrides,
@@ -132,22 +134,26 @@ describe("mock gig service", () => {
     expect(copy.title).toBe(gig.title);
   });
 
-  it("keeps media on update even though the editor does not author it", async () => {
+  it("persists an authored cover image and points coverMediaId at it", async () => {
     const storage = createStorage();
     const service = createMockGigService({ delay: 0, storage });
-    const gig = await service.createGig(draft());
-    // Simulate server-provided media by writing it directly to the store.
-    const withMedia = {
-      ...gig,
-      media: [{ id: "m1", dataUrl: "data:image/png;base64,AAAA", name: "cover.png" }],
-      coverMediaId: "m1",
-    };
-    storage.setItem("loknibo:provider-gigs:v1", JSON.stringify([withMedia]));
+    const cover = { id: "m1", dataUrl: "data:image/png;base64,AAAA", name: "cover.png" };
+    const gig = await service.createGig(draft({ media: [cover], coverMediaId: "m1" }));
+    expect(gig.media).toHaveLength(1);
+    expect(gig.coverMediaId).toBe("m1");
 
-    const updated = await service.updateGig(gig.id, draft({ title: "Updated title" }));
-    expect(updated.title).toBe("Updated title");
-    expect(updated.media).toHaveLength(1);
-    expect(updated.coverMediaId).toBe("m1");
+    // The editor authors the cover, so an update replaces it (here, removes it).
+    const updated = await service.updateGig(gig.id, draft({ media: [], coverMediaId: null }));
+    expect(updated.media).toHaveLength(0);
+    expect(updated.coverMediaId).toBeNull();
+  });
+
+  it("drops a coverMediaId that does not reference a stored media item", async () => {
+    const storage = createStorage();
+    const service = createMockGigService({ delay: 0, storage });
+    // A dangling cover id falls back to the first media item, or null when empty.
+    const gig = await service.createGig(draft({ media: [], coverMediaId: "missing" }));
+    expect(gig.coverMediaId).toBeNull();
   });
 
   it("stays unavailable in the production build", async () => {
@@ -220,6 +226,17 @@ describe("gig form schema", () => {
     expect(input.price).toBeNull();
     expect(input.priceUnit).toBeNull();
     expect(input.serviceAreas).toEqual(["Dhanmondi"]);
+    expect(input.media).toEqual([]);
+    expect(input.coverMediaId).toBeNull();
+  });
+
+  it("carries an authored cover into media and sets coverMediaId", () => {
+    const cover = { id: "m1", dataUrl: "data:image/png;base64,AAAA", name: "cover.png" };
+    const values = gigFormSchema.parse({ ...emptyGigFormValues("home-cleaning"), cover });
+
+    const input = buildGigDraftInput(values);
+    expect(input.media).toEqual([cover]);
+    expect(input.coverMediaId).toBe("m1");
   });
 
   it("flags every unmet publishing requirement", () => {

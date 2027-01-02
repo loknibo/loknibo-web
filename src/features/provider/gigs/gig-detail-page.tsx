@@ -32,13 +32,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProviderCover } from "@/features/seeker/components/provider-cover";
 import { useLocale } from "@/i18n/use-locale";
 import { formatTaka } from "@/utils/locale-formatters";
 
 import { ProviderLink } from "../components/provider-link";
 import { ProviderPage } from "../components/provider-page";
 
+import { GigCover } from "./components/gig-cover";
 import { GigStatusBadge } from "./components/gig-status-badge";
 import { useGigPriceLabel } from "./gig-display";
 import type { GigPriceUnit, ProviderGig } from "./types";
@@ -98,7 +98,7 @@ function GigDetail({ gig }: { gig: ProviderGig }) {
       <BackLink />
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
-        <ProviderCover categorySlug={gig.categorySlug} className="h-32 w-full rounded-none" />
+        <GigCover className="h-32 w-full rounded-none" gig={gig} />
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">
