@@ -102,7 +102,7 @@ Cross-cutting behavior to reuse, never duplicate:
 ## 4. Existing backend entities and endpoints
 
 None. There is **no backend and no API contract** in this repository. All domains run behind
-mock-service boundaries; `docs/api/FRONTEND_API_REQUIREMENTS.md` documents *proposed* contracts only.
+mock-service boundaries; `docs/api/FRONTEND_API_REQUIREMENTS.md` documents _proposed_ contracts only.
 Any provider work is frontend + a new mock boundary + a documented proposed contract. We do not write
 migrations, tables, or transactions here (the brief's section 16 is delivered as a contract proposal,
 not as database code).
@@ -251,6 +251,18 @@ full `pnpm test` once at the end of a phase; update the decision log + checklist
   gated on DEC-009/012/013; read-only until approved.
 - **Phase 7 — Quality:** notifications surface (DEC-014), dashboard metrics from real data only,
   settings (DEC-015), responsive/a11y/theme passes, regression on seeker flows.
+
+## 11a. Approved decisions (this session)
+
+- **Fidelity:** build in repo discipline — real UI and mock-persisted authoring, honest
+  "pending backend" affordances, submission/state transitions blocked where the decision is `Open`.
+- **Scope now:** Phase 1 only, then review.
+- **Navigation:** reuse the shared sidebar with a provider nav set (no new bottom-nav pattern).
+- **Pricing:** provider-local pricing type mapped down to the seeker enum for discovery; the shared
+  `PricingType`/`PriceUnit` are not widened.
+- **Naming:** the editable entity is `ProviderIdentity`; seeker `ProviderProfile` stays the public
+  read model.
+- **Mode switch:** stays in the profile `WorkspaceSection`; not added to provider app chrome.
 
 ## 11. Risks to existing functionality
 
