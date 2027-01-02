@@ -438,8 +438,7 @@
       "addSlot": "Add hours",
       "removeSlot": "Remove time range",
       "from": "From",
-      "to": "To",
-      "dayOn": "Toggle {{day}}"
+      "to": "To"
     },
     "days": {
       "0": "Sunday",

@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ProviderInProgress } from "@/features/provider/components/provider-page";
+import { AvailabilityPage } from "@/features/provider/availability/availability-page";
 import { createPageHead } from "@/i18n/seo";
 
 export const Route = createFileRoute("/$locale/_authenticated/provider/availability")({
-  component: () => <ProviderInProgress page="availability" />,
+  component: AvailabilityPage,
   head: ({ match }) =>
     createPageHead({
       i18n: match.context.i18n,

@@ -5,6 +5,7 @@ const exploreUrlPattern = /\/en\/seeker\/categories$/;
 const requestsUrlPattern = /\/en\/seeker\/requests$/;
 const savedUrlPattern = /\/en\/seeker\/saved$/;
 const profileUrlPattern = /\/en\/profile$/;
+const providerOnboardingUrlPattern = /\/en\/provider\/onboarding$/;
 const settingsUrlPattern = /\/en\/settings$/;
 const loginUrlPattern = /\/en\/auth\/login/;
 const verifyEmailLoginPattern = /\/en\/auth\/verify\?method=email&purpose=login$/;
@@ -165,7 +166,7 @@ test("switches workspace from the profile and is guided through provider onboard
 
   // A first-time provider has no identity yet, so the workspace guard routes to
   // provider onboarding rather than a fabricated dashboard.
-  await expect(page).toHaveURL(/\/en\/provider\/onboarding$/);
+  await expect(page).toHaveURL(providerOnboardingUrlPattern);
   await expect(
     page.getByRole("heading", { name: "Who are you offering services as?" }),
   ).toBeVisible();
